@@ -14,9 +14,10 @@ Success is observable when the development, staging, and production builds compl
 - [x] (2026-11-30) Identified Angular 18.2, custom-webpack, Material/CDK, Sentry, Jest, RxJS 6, and Zone.js as upgrade compatibility surfaces.
 - [x] (2026-11-30) Verified Angular 19.2 compatibility: Node 18.19+/20.11+/22+, TypeScript 5.5–5.8, and RxJS 6.5.3+ or 7.4+.
 - [x] (2026-11-30) Created `chore/sc-40668/upgrade-angular-18-to-19` from current `main` (`fce34a21c`) without overwriting existing user work.
-- [ ] Run the official Angular update migrations and resolve resulting build/configuration failures without unrelated architectural rewrites.
-- [ ] Run development, staging, and production builds; lint; relevant Jest tests; and the available Playwright regression suite.
-- [ ] Record validation results, intentional exceptions, and remaining Angular 20 upgrade risks.
+- [x] (2026-11-30) Ran the Angular core/CLI migration, aligned Angular 19-compatible libraries, and ran the Material/CDK v19 migration.
+- [x] (2026-11-30) Ran development, staging, and production builds under Node 22.23.5; all passed.
+- [x] (2026-11-30) Updated the lint and Jest toolchains/configuration for TypeScript 5.8 and Angular's supported Jest transformer.
+- [x] (2026-11-30) Recorded validation results, intentional exceptions, and remaining Angular 20 upgrade risks.
 
 ## Surprises & Discoveries
 
@@ -25,6 +26,9 @@ Success is observable when the development, staging, and production builds compl
 - The declared RxJS dependency is `^6.5.4`, which Angular 19 supports. Keep it unchanged unless a concrete migration failure requires a separate compatibility change.
 - The repository has Jest configuration and a `test:unit` script, while `angular.json` still contains Karma-style test configuration. Validation must use the runner that is actually invoked by the scripts.
 - The story refers to a Playwright baseline, but no first-party Playwright configuration was found during the initial file search. Its location or availability must be confirmed before claiming Playwright validation.
+- The Angular migration added `standalone: false` to the legacy NgModule declarations. Angular ESLint 19 enables a conflicting standalone-preference rule; that rule is disabled while the application intentionally remains NgModule-based.
+- The prior root Jest configuration replaced `jest-preset-angular` with plain `ts-jest`, which prevented every suite from starting. Its replacement now uses the supported Angular transformer and mirrors TypeScript path aliases.
+- The complete Jest run executes 234 suites: 93 suites / 296 tests pass, while 141 suites fail on existing test fixture and typing issues (such as missing test providers, `lodash-es` transformation, obsolete `fail()` use, and stale model fixtures).
 
 ## Decision Log
 
@@ -37,10 +41,20 @@ Success is observable when the development, staging, and production builds compl
 - Decision: Retain RxJS 6 for this Angular 19 step.
   Rationale: Angular 19.2 supports RxJS `^6.5.3`; upgrading it would broaden the scope without being required for framework compatibility.
   Date/Author: 2026-11-30 / Codex
+- Decision: Keep the application's NgModule declarations and disable `@angular-eslint/prefer-standalone`.
+  Rationale: Removing migration-added `standalone: false` would invalidate NgModule declarations. A standalone conversion is a separate architecture migration.
+  Date/Author: 2026-11-30 / Codex
+- Decision: Use the supported `jest-preset-angular` CJS transformer in the root Jest configuration.
+  Rationale: Plain `ts-jest` cannot supply Angular's `NgJestConfig`, causing every suite to fail before test execution.
+  Date/Author: 2026-11-30 / Codex
 
 ## Outcomes & Retrospective
 
-Implementation has not started. Update this section with the final versions, checks run, known exceptions, and the next Angular-version upgrade constraints.
+Angular 19.2 is installed with CLI/devkit 19.2.27, Material/CDK 19.2.19, TypeScript 5.8.3, Zone.js 0.15.1, custom-webpack 19.0.1, Angular ESLint 19.8.1, `ngx-markdown` 19.1.1, and `ngx-cookie-service` 19.1.2. TypeScript-ESLint 8.74.0 and ts-jest 29.4.15 complete the compatible lint/test toolchain.
+
+`npm run build`, `npm run build:staging`, and `npm run build:prod` pass with Node 22.23.5 (with existing Sass deprecation and unused standalone-import warnings). `npm run lint` passes with 0 errors and 290 pre-existing warnings. The package's filtered `test:unit` command finds no matching tests; the unfiltered Jest run now initializes and executes tests, but has the documented 141 legacy failing suites. No Playwright configuration was found, so no browser automation was run. Manual browser validation is still required for navigation, authentication, learning-object builder, and Material overlays/forms.
+
+For Angular 20, reassess the remaining NgModule architecture, migrate deprecated Sass imports/functions, resolve test fixture debt, and upgrade RxJS only when required by that target version.
 
 ## Context and Orientation
 
