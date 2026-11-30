@@ -6,7 +6,6 @@ import { NgClass, NgIf, DatePipe } from "@angular/common";
     selector: "clark-collection-learning-object-card",
     templateUrl: "./collection-learning-object-card.component.html",
     styleUrls: ["./collection-learning-object-card.component.scss"],
-    standalone: true,
     imports: [RouterLink, NgClass, NgIf, DatePipe],
 })
 export class CollectionLearningObjectCardComponent implements OnInit {

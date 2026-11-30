@@ -30,7 +30,6 @@ import {
     templateUrl: "./revision.component.html",
     styleUrls: ["./revision.component.scss"],
     animations: [card, nullAnimation],
-    standalone: true,
     imports: [
         NgIf,
         TipDirective,
@@ -102,10 +101,7 @@ export class RevisionComponent implements OnChanges {
     actionPermissions(action: string) {
         const permissions = {
             edit: ["unreleased", "rejected"],
-            editChildren: [
-                "unreleased",
-                this.revision.length !== "nanomodule",
-            ],
+            editChildren: ["unreleased", this.revision.length !== "nanomodule"],
             manageMaterials: ["unreleased"],
             submit: ["unreleased"],
             view: ["released"],

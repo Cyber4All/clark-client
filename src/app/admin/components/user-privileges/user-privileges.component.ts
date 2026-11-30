@@ -24,7 +24,6 @@ import { CollectionsGridComponent } from "../../../shared/components/collections
     templateUrl: "./user-privileges.component.html",
     styleUrls: ["./user-privileges.component.scss"],
     animations: userPrivilegesAnimations,
-    standalone: true,
     imports: [
         CarouselComponent,
         ActivateDirective,

@@ -14,7 +14,6 @@ import { CheckBoxComponent } from "../../../../shared/components/checkbox/checkb
     selector: "clark-filter-section",
     templateUrl: "./filter-section.component.html",
     styleUrls: ["./filter-section.component.scss"],
-    standalone: true,
     imports: [NgIf, NgFor, TipDirective, CheckBoxComponent, LowerCasePipe],
 })
 export class FilterSectionComponent implements OnInit, DoCheck {

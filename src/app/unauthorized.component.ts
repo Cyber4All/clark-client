@@ -7,7 +7,6 @@ import { AuthService } from "./core/auth-module/auth.service";
     selector: "clark-unauthorized",
     templateUrl: "./unauthorized.component.html",
     styleUrls: ["./unauthorized.component.scss"],
-    standalone: true,
     imports: [NgIf, RouterLink],
 })
 export class UnauthorizedComponent implements OnInit {

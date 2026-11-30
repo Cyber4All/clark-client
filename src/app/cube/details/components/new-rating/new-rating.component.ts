@@ -23,7 +23,6 @@ import { RatingStarsComponent } from "../../../../shared/components/rating-stars
     selector: "clark-new-rating",
     templateUrl: "./new-rating.component.html",
     styleUrls: ["./new-rating.component.scss"],
-    standalone: true,
     imports: [
         NgClass,
         NgFor,

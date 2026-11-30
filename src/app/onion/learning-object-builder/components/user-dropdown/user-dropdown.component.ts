@@ -32,7 +32,6 @@ import { SearchInputComponent } from "../../../../shared/components/search-input
     selector: "clark-user-dropdown",
     templateUrl: "./user-dropdown.component.html",
     styleUrls: ["./user-dropdown.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         NgTemplateOutlet,

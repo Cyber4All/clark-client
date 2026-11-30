@@ -27,7 +27,6 @@ export function createPlaylistMetadataForm() {
 
 @Component({
     selector: "clark-playlist-metadata-form",
-    standalone: true,
     imports: [NgIf, ReactiveFormsModule, MatDialogModule],
     templateUrl: "./playlist-metadata-form.component.html",
     styleUrls: ["./playlist-metadata-form.component.scss"],

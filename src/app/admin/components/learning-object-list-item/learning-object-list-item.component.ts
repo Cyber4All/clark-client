@@ -37,7 +37,6 @@ import {
     templateUrl: "./learning-object-list-item.component.html",
     styleUrls: ["./learning-object-list-item.component.scss"],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
     imports: [
         CheckBoxComponent,
         NgClass,

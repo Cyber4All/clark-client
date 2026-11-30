@@ -13,7 +13,6 @@ import { RouterLink } from "@angular/router";
     selector: "cube-featured",
     templateUrl: "./featured.component.html",
     styleUrls: ["./featured.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         NgFor,

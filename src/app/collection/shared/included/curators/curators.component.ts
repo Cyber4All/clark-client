@@ -7,7 +7,6 @@ import { CuratorCardComponent } from "./curator-card/curator-card.component";
     selector: "clark-curators",
     templateUrl: "./curators.component.html",
     styleUrls: ["./curators.component.scss"],
-    standalone: true,
     imports: [NgClass, NgIf, NgFor, CuratorCardComponent],
 })
 export class CuratorsComponent implements OnInit {

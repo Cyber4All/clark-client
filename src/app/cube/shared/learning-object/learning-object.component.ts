@@ -33,7 +33,6 @@ import * as Sentry from "@sentry/angular";
     templateUrl: "learning-object.component.html",
     styleUrls: ["./learning-object.component.scss"],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
     imports: [
         RouterLink,
         NgClass,

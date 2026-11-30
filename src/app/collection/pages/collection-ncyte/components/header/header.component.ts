@@ -7,7 +7,6 @@ import { NgIf } from "@angular/common";
     selector: "clark-ncyte-header",
     templateUrl: "./header.component.html",
     styleUrls: ["./header.component.scss"],
-    standalone: true,
     imports: [ActivateDirective, NgIf],
 })
 export class HeaderComponent implements OnInit {

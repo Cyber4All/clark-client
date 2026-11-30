@@ -6,7 +6,6 @@ import { NgIf, SlicePipe, TitleCasePipe, DatePipe } from "@angular/common";
     selector: "clark-feature-cards-fiveotwo",
     templateUrl: "./feature-cards-fiveotwo.component.html",
     styleUrls: ["./feature-cards-fiveotwo.component.scss"],
-    standalone: true,
     imports: [NgIf, SlicePipe, TitleCasePipe, DatePipe],
 })
 export class FeatureCardsFiveotwoComponent implements OnInit {

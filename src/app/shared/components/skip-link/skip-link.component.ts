@@ -5,7 +5,6 @@ import { ActivateDirective } from "../../directives/activate.directive";
     selector: "clark-skip-link",
     templateUrl: "./skip-link.component.html",
     styleUrls: ["./skip-link.component.scss"],
-    standalone: true,
     imports: [ActivateDirective],
 })
 export class SkipLinkComponent implements OnInit {

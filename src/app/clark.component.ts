@@ -67,7 +67,6 @@ import { MaintenancePageComponent } from "./maintenance-page/maintenance-page.co
             ]),
         ]),
     ],
-    standalone: true,
     imports: [
         NgTemplateOutlet,
         MessageComponent,

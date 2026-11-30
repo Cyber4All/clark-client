@@ -1,17 +1,23 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { Organization } from 'app/core/organization-module/organization.types';
-import { NgIf } from '@angular/common';
-import { PopupComponent } from '../../../../shared/modules/popups/popup.component';
-import { MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
-import { MatCheckbox } from '@angular/material/checkbox';
-import { FormsModule } from '@angular/forms';
+import {
+    Component,
+    EventEmitter,
+    Input,
+    OnChanges,
+    Output,
+    SimpleChanges,
+} from "@angular/core";
+import { Organization } from "app/core/organization-module/organization.types";
+import { NgIf } from "@angular/common";
+import { PopupComponent } from "../../../../shared/modules/popups/popup.component";
+import { MatButton } from "@angular/material/button";
+import { MatIcon } from "@angular/material/icon";
+import { MatCheckbox } from "@angular/material/checkbox";
+import { FormsModule } from "@angular/forms";
 
 @Component({
     selector: "clark-organization-delete-modal",
     templateUrl: "./organization-delete-modal.component.html",
     styleUrls: ["./organization-delete-modal.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         PopupComponent,
@@ -31,11 +37,14 @@ export class OrganizationDeleteModalComponent implements OnChanges {
     certified = false;
 
     ngOnChanges(changes: SimpleChanges): void {
-        const opened = changes.isVisible?.currentValue && !changes.isVisible?.previousValue;
+        const opened =
+            changes.isVisible?.currentValue &&
+            !changes.isVisible?.previousValue;
         const organizationChangedWhileOpen =
             this.isVisible &&
             !!changes.organization &&
-            changes.organization.currentValue?._id !== changes.organization.previousValue?._id;
+            changes.organization.currentValue?._id !==
+                changes.organization.previousValue?._id;
 
         if (opened || organizationChangedWhileOpen) {
             this.certified = false;

@@ -27,7 +27,6 @@ import { PopupComponent } from "../../../../shared/modules/popups/popup.componen
     selector: "clark-learning-object-ratings",
     templateUrl: "./learning-object-ratings.component.html",
     styleUrls: ["./learning-object-ratings.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         RatingStarsComponent,

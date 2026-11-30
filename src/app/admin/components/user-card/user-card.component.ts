@@ -22,7 +22,6 @@ import { AddEvaluatorComponent } from "../add-evaluator/add-evaluator.component"
     styleUrls: ["./user-card.component.scss"],
     changeDetection: ChangeDetectionStrategy.OnPush,
     animations: userCardAnimations,
-    standalone: true,
     imports: [
         NgIf,
         ActivateDirective,

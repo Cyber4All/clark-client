@@ -6,7 +6,6 @@ import { ActivateDirective } from "../../../../../../shared/directives/activate.
     selector: "clark-tab-menu",
     templateUrl: "./tab-menu.component.html",
     styleUrls: ["./tab-menu.component.scss"],
-    standalone: true,
     imports: [NgFor, NgClass, ActivateDirective],
 })
 export class TabMenuComponent {

@@ -12,7 +12,6 @@ import { FormsModule } from "@angular/forms";
     selector: "clark-dashboard-search",
     templateUrl: "./search.component.html",
     styleUrls: ["./search.component.scss"],
-    standalone: true,
     imports: [FormsModule],
 })
 export class SearchComponent implements OnDestroy {

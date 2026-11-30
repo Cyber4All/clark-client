@@ -16,7 +16,6 @@ import { FooterComponent } from "../../../cube/shared/footer/footer.component";
     selector: "clark-collection-ncyte",
     templateUrl: "./collection-ncyte.component.html",
     styleUrls: ["./collection-ncyte.component.scss"],
-    standalone: true,
     imports: [
         HeaderComponent,
         CollectionFeatureComponent,

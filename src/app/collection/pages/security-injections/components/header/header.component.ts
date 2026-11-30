@@ -6,7 +6,6 @@ import { ActivateDirective } from "../../../../../shared/directives/activate.dir
     selector: "clark-secinj-header",
     templateUrl: "./header.component.html",
     styleUrls: ["./header.component.scss"],
-    standalone: true,
     imports: [ActivateDirective],
 })
 export class SecurityInjectionsHeaderComponent implements OnInit {

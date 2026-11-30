@@ -39,7 +39,6 @@ export interface OrganizationFormData {
     selector: "clark-organization-edit-modal",
     templateUrl: "./organization-edit-modal.component.html",
     styleUrls: ["./organization-edit-modal.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         PopupComponent,

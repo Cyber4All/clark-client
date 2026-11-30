@@ -27,7 +27,6 @@ import { switchMap, tap, takeUntil } from "rxjs/operators";
     selector: "clark-add-to-playlist-modal",
     templateUrl: "./add-to-playlist-modal.component.html",
     styleUrls: ["./add-to-playlist-modal.component.scss"],
-    standalone: true,
     imports: [NgFor, NgIf, MatDialogModule, PlaylistMetadataFormComponent],
 })
 export class AddToPlaylistModalComponent implements OnInit, OnDestroy {

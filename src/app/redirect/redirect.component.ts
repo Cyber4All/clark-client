@@ -5,7 +5,6 @@ import { RouterLink } from "@angular/router";
     selector: "clark-redirect",
     templateUrl: "./redirect.component.html",
     styleUrls: ["./redirect.component.scss"],
-    standalone: true,
     imports: [RouterLink],
 })
 export class RedirectComponent implements OnInit {

@@ -5,7 +5,6 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
     selector: "clark-pill",
     templateUrl: "./pill.component.html",
     styleUrls: ["./pill.component.scss"],
-    standalone: true,
     imports: [NgIf],
 })
 export class PillComponent {

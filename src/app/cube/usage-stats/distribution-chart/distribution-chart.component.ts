@@ -6,7 +6,6 @@ import { NgChartsModule } from "ng2-charts";
     selector: "cube-distribution-chart",
     templateUrl: "distribution-chart.component.html",
     styleUrls: ["distribution-chart.component.scss"],
-    standalone: true,
     imports: [NgIf, NgChartsModule],
 })
 export class DistributionChartComponent implements OnInit {

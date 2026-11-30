@@ -6,7 +6,6 @@ import { ActivateDirective } from "../../../../../shared/directives/activate.dir
     selector: "clark-header",
     templateUrl: "./header.component.html",
     styleUrls: ["./header.component.scss"],
-    standalone: true,
     imports: [ActivateDirective],
 })
 export class HeaderComponent implements OnInit {

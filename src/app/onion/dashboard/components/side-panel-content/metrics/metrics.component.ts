@@ -6,7 +6,6 @@ import { RatingStarsComponent } from "../../../../../shared/components/rating-st
     selector: "clark-metrics",
     templateUrl: "./metrics.component.html",
     styleUrls: ["./metrics.component.scss"],
-    standalone: true,
     imports: [RatingStarsComponent],
 })
 export class MetricsComponent implements OnInit {

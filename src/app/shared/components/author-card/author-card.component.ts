@@ -9,7 +9,6 @@ import { NgClass, AsyncPipe, TitleCasePipe } from "@angular/common";
     selector: "clark-author-card",
     templateUrl: "./author-card.component.html",
     styleUrls: ["./author-card.component.scss"],
-    standalone: true,
     imports: [RouterLink, NgClass, AsyncPipe, TitleCasePipe],
 })
 export class AuthorCardComponent implements OnInit {

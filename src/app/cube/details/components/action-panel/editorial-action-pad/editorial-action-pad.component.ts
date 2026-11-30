@@ -19,7 +19,6 @@ import { CreateRelevancyPopupComponent } from "../../../../../shared/modules/pop
     selector: "clark-editorial-action-pad",
     templateUrl: "./editorial-action-pad.component.html",
     styleUrls: ["./editorial-action-pad.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         ActivateDirective,

@@ -40,7 +40,6 @@ import { AddChildComponent } from "./add-child/add-child.component";
     selector: "clark-scaffold",
     templateUrl: "./scaffold.component.html",
     styleUrls: ["./scaffold.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         ToggleSwitchComponent,

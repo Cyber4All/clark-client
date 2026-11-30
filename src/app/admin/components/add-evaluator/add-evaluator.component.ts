@@ -12,7 +12,6 @@ import { ActivateDirective } from "../../../shared/directives/activate.directive
     selector: "clark-admin-add-evaluator",
     templateUrl: "./add-evaluator.component.html",
     styleUrls: ["./add-evaluator.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         SelectedUserComponent,

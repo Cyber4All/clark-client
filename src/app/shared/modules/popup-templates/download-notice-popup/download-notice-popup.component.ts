@@ -7,7 +7,6 @@ import { ActivateDirective } from "../../../directives/activate.directive";
     selector: "clark-download-notice-popup",
     templateUrl: "./download-notice-popup.component.html",
     styleUrls: ["./download-notice-popup.component.scss"],
-    standalone: true,
     imports: [NgIf, ActivateDirective],
 })
 export class DownloadNoticePopupComponent implements OnInit {

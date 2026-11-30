@@ -7,7 +7,6 @@ import { LearningObjectListingComponent } from "../../../shared/learning-object/
     selector: "clark-profile-learning-objects",
     templateUrl: "./profile-learning-objects.component.html",
     styleUrls: ["./profile-learning-objects.component.scss"],
-    standalone: true,
     imports: [NgIf, NgFor, LearningObjectListingComponent],
 })
 export class ProfileLearningObjectsComponent {

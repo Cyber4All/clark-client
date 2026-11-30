@@ -15,7 +15,6 @@ import { ActivateDirective } from "../../../shared/directives/activate.directive
     selector: "clark-draggable-learning-object",
     templateUrl: "./draggable-learning-object.component.html",
     styleUrls: ["./draggable-learning-object.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         ActivateDirective,

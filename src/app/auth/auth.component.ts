@@ -5,7 +5,6 @@ import { RouterOutlet } from "@angular/router";
     selector: "clark-auth",
     templateUrl: "./auth.component.html",
     styleUrls: ["./auth.component.scss"],
-    standalone: true,
     imports: [RouterOutlet],
 })
 export class AuthComponent implements OnInit {

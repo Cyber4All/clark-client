@@ -7,7 +7,6 @@ import { LearningObjectListingComponent } from "../../../../../../shared/learnin
     selector: "clark-side-panel-content",
     templateUrl: "./side-panel-content.component.html",
     styleUrls: ["./side-panel-content.component.scss"],
-    standalone: true,
     imports: [NgIf, NgFor, LearningObjectListingComponent],
 })
 export class SidePanelContentComponent implements OnInit {

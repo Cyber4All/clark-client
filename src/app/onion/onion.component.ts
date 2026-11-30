@@ -72,7 +72,6 @@ export const onionTransitions = trigger("onionTransitions", [
     templateUrl: "./onion.component.html",
     styleUrls: ["./onion.component.scss"],
     animations: [onionTransitions],
-    standalone: true,
     imports: [
         ContextMenuComponent,
         DialogMenuComponent,

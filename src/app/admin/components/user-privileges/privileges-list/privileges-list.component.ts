@@ -10,7 +10,6 @@ import { ActivateDirective } from "../../../../shared/directives/activate.direct
     templateUrl: "./privileges-list.component.html",
     styleUrls: ["./privileges-list.component.scss"],
     animations: privilegesListAnimations,
-    standalone: true,
     imports: [NgFor, NgIf, ActivateDirective, NgClass],
 })
 export class PrivilegesListComponent implements OnInit {

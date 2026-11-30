@@ -25,7 +25,6 @@ import {
 
 @Component({
     selector: "clark-rating-editor",
-    standalone: true,
     imports: [NgFor, FormsModule, NgxSimpleTextEditorModule],
     templateUrl: "./rating-editor.component.html",
     styleUrls: ["./rating-editor.component.scss"],

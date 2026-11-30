@@ -32,7 +32,6 @@ import { MatIcon } from "@angular/material/icon";
     selector: "clark-admin",
     templateUrl: "./admin.component.html",
     styleUrls: ["./admin.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         SidebarComponent,

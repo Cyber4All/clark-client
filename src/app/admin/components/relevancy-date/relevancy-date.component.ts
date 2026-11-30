@@ -9,7 +9,6 @@ import { DatePipe } from "@angular/common";
     selector: "clark-relevancy-date",
     templateUrl: "./relevancy-date.component.html",
     styleUrls: ["./relevancy-date.component.scss"],
-    standalone: true,
     imports: [MatCalendar, ActivateDirective, DatePipe],
 })
 export class RelevancyDateComponent implements OnInit {

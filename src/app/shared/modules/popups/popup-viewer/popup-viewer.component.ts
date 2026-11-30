@@ -74,7 +74,6 @@ import { ActivateDirective } from "../../../directives/activate.directive";
             </div>
         </div>
     `,
-    standalone: true,
     imports: [TrapFocusDirective, NgClass, ActivateDirective],
 })
 export class PopupViewerComponent {

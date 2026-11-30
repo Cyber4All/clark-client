@@ -34,7 +34,6 @@ import { MetadataComponent } from "./metadata/metadata.component";
     selector: "clark-info-page",
     templateUrl: "./info-page.component.html",
     styleUrls: ["./info-page.component.scss"],
-    standalone: true,
     imports: [
         ColumnWrapperComponent,
         NgIf,

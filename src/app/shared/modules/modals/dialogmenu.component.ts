@@ -42,12 +42,12 @@ import { ActivateDirective } from "../../directives/activate.directive";
             </div>
         </div>
     `,
-    standalone: true,
     imports: [NgIf, NgClass, ClickOutsideModule, ActivateDirective, NgFor],
 })
 export class DialogMenuComponent
     extends ModalDirective
-    implements DoCheck, AfterViewChecked {
+    implements DoCheck, AfterViewChecked
+{
     type = "dialog";
 
     tryClose(event) {

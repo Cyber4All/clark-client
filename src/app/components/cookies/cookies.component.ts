@@ -5,7 +5,6 @@ import { RouterLink } from "@angular/router";
     selector: "clark-cookies",
     templateUrl: "./cookies.component.html",
     styleUrls: ["./cookies.component.scss"],
-    standalone: true,
     imports: [RouterLink],
 })
 export class CookiesComponent {

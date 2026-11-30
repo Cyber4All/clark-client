@@ -18,7 +18,6 @@ import { NgFor, NgIf, NgTemplateOutlet } from "@angular/common";
     templateUrl: "./carousel.component.html",
     styleUrls: ["./carousel.component.scss"],
     animations: [carousel],
-    standalone: true,
     imports: [NgFor, NgIf, NgTemplateOutlet],
 })
 export class CarouselComponent implements AfterViewInit, OnDestroy {

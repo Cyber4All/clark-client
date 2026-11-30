@@ -8,7 +8,6 @@ import { GoogleTagService } from "../google-tag.service";
     selector: "clark-cyber-awareness-banner",
     templateUrl: "./cyber-awareness-banner.component.html",
     styleUrls: ["./cyber-awareness-banner.component.scss"],
-    standalone: true,
     imports: [RouterLink, DecimalPipe],
 })
 export class CyberAwarenessBannerComponent implements OnInit {

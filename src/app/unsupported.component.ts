@@ -16,7 +16,6 @@ import { NgIf } from "@angular/common";
             }
         `,
     ],
-    standalone: true,
     imports: [NgIf],
 })
 export class UnsupportedComponent {

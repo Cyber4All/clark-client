@@ -17,7 +17,6 @@ import { ActivateDirective } from "../../shared/directives/activate.directive";
     selector: "clark-search",
     templateUrl: "./search.component.html",
     styleUrls: ["./search.component.scss"],
-    standalone: true,
     imports: [FormsModule, ActivateDirective],
 })
 export class SearchComponent implements OnInit, OnDestroy {

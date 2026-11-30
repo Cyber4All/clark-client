@@ -16,7 +16,6 @@ import { FeatureCardsComponent } from "./components/feature-cards/feature-cards.
     selector: "clark-collection-feature",
     templateUrl: "./collection-feature.component.html",
     styleUrls: ["./collection-feature.component.scss"],
-    standalone: true,
     imports: [
         NgTemplateOutlet,
         NgFor,

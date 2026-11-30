@@ -34,7 +34,6 @@ import {
     selector: "clark-admin-filter-search",
     templateUrl: "./filter-search.component.html",
     styleUrls: ["./filter-search.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         NgClass,

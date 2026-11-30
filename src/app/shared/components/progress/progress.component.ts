@@ -5,7 +5,6 @@ import { NgClass } from "@angular/common";
     selector: "clark-progress",
     templateUrl: "./progress.component.html",
     styleUrls: ["./progress.component.scss"],
-    standalone: true,
     imports: [NgClass],
 })
 export class ProgressComponent implements OnInit {

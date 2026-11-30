@@ -33,7 +33,6 @@ import {
     selector: "clark-object-dropdown",
     templateUrl: "./object-dropdown.component.html",
     styleUrls: ["./object-dropdown.component.scss"],
-    standalone: true,
     imports: [
         FormsModule,
         NgIf,

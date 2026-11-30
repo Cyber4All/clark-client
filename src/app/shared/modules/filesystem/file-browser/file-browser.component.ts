@@ -36,7 +36,6 @@ export type DescriptionUpdate = {
     selector: "clark-file-browser",
     templateUrl: "file-browser.component.html",
     styleUrls: ["file-browser.component.scss"],
-    standalone: true,
     imports: [
         FileBreadcrumbComponent,
         NgIf,

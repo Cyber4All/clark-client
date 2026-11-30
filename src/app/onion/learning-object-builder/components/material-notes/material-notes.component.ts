@@ -6,12 +6,11 @@ import { TipDirective } from "../../../../shared/directives/tip.directive";
     selector: "clark-material-notes",
     templateUrl: "./material-notes.component.html",
     styleUrls: ["./material-notes.component.scss"],
-    standalone: true,
     imports: [NgClass, NgIf, TipDirective],
 })
 export class MaterialNotesComponent {
     open = false;
-    @Input() note: { title: string; content: string; };
+    @Input() note: { title: string; content: string };
 
     openNote(): void {
         this.open = !this.open;

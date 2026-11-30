@@ -10,7 +10,6 @@ import {
     selector: "clark-draggable-dashboard-item",
     templateUrl: "./draggable-dashboard-item.component.html",
     styleUrls: ["./draggable-dashboard-item.component.scss"],
-    standalone: true,
     imports: [NgClass, NgIf, TitleCasePipe, DatePipe],
 })
 export class DraggableDashboardItemComponent implements OnInit {

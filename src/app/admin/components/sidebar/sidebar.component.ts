@@ -12,7 +12,6 @@ import { NgIf, NgTemplateOutlet, NgFor, NgClass } from "@angular/common";
     templateUrl: "./sidebar.component.html",
     styleUrls: ["./sidebar.component.scss"],
     animations: sidebarAnimations,
-    standalone: true,
     imports: [
         ActivateDirective,
         NgIf,

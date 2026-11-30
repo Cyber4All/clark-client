@@ -25,7 +25,6 @@ type DownloadHistoryViewItem = DownloadHistoryItem & {
     selector: "clark-library",
     templateUrl: "./library.component.html",
     styleUrls: ["./library.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         NgFor,

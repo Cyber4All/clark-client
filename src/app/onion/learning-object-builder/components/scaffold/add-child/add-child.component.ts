@@ -22,7 +22,6 @@ import { SkipLinkComponent } from "../../../../../shared/components/skip-link/sk
     selector: "clark-add-child",
     templateUrl: "./add-child.component.html",
     styleUrls: ["./add-child.component.scss"],
-    standalone: true,
     imports: [
         FormsModule,
         AutofocusDirective,

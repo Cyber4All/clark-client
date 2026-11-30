@@ -23,7 +23,6 @@ import { TipDirective } from "../../../../shared/directives/tip.directive";
     selector: "clark-outcome-page",
     templateUrl: "./outcome-page.component.html",
     styleUrls: ["./outcome-page.component.scss"],
-    standalone: true,
     imports: [
         ColumnWrapperComponent,
         NgIf,

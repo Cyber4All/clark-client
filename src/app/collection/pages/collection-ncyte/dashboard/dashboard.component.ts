@@ -28,7 +28,6 @@ import { FooterComponent } from "../../../../cube/shared/footer/footer.component
     selector: "clark-ncyte-dashboard",
     templateUrl: "./dashboard.component.html",
     styleUrls: ["./dashboard.component.scss"],
-    standalone: true,
     imports: [
         StatsComponent,
         MatFormField,

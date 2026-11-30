@@ -19,7 +19,6 @@ import { ActivateDirective } from "../../../shared/directives/activate.directive
     selector: "clark-edit-changelog",
     templateUrl: "./edit-changelog.component.html",
     styleUrls: ["./edit-changelog.component.scss"],
-    standalone: true,
     imports: [NgxSimpleTextEditorModule, FormsModule, ActivateDirective],
 })
 export class EditChangelogComponent implements OnInit {

@@ -9,7 +9,6 @@ import { ContextMenuComponent } from "../../../../shared/modules/contextmenu/con
     selector: "clark-editor-action-panel",
     templateUrl: "./editor-action-panel.component.html",
     styleUrls: ["./editor-action-panel.component.scss"],
-    standalone: true,
     imports: [
         ActivateDirective,
         ChangeStatusModalComponent,

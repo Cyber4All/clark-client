@@ -6,7 +6,6 @@ import { NgClass } from "@angular/common";
     selector: "clark-verification-badge",
     templateUrl: "./verification-badge.component.html",
     styleUrls: ["./verification-badge.component.scss"],
-    standalone: true,
     imports: [MatIcon, NgClass],
 })
 export class VerificationBadgeComponent {

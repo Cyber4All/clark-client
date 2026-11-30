@@ -6,7 +6,6 @@ import { ActivateDirective } from "../../../shared/directives/activate.directive
     selector: "clark-admin-pagination",
     templateUrl: "./pagination.component.html",
     styleUrls: ["./pagination.component.scss"],
-    standalone: true,
     imports: [NgIf, ActivateDirective, NgFor, NgClass],
 })
 export class PaginationComponent implements OnInit {

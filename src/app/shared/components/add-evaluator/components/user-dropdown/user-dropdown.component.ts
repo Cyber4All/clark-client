@@ -30,7 +30,6 @@ import { ActivateDirective } from "../../../../directives/activate.directive";
     selector: "clark-user-dropdown",
     templateUrl: "./user-dropdown.component.html",
     styleUrls: ["./user-dropdown.component.scss"],
-    standalone: true,
     imports: [
         FormsModule,
         NgIf,

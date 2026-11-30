@@ -7,7 +7,6 @@ import { ActivateDirective } from "../../../shared/directives/activate.directive
     selector: "clark-email-banner",
     templateUrl: "./email-banner.component.html",
     styleUrls: ["./email-banner.component.scss"],
-    standalone: true,
     imports: [ActivateDirective],
 })
 export class EmailBannerComponent implements OnInit {

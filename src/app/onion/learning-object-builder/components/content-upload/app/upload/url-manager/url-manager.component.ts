@@ -19,7 +19,6 @@ import { SkipLinkComponent } from "../../../../../../../shared/components/skip-l
     selector: "clark-url-manager",
     templateUrl: "./url-manager.component.html",
     styleUrls: ["./url-manager.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         ActivateDirective,

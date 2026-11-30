@@ -34,7 +34,6 @@ import { FormsModule } from "@angular/forms";
         </div>
     `,
     styles: ["#cke_bottom_detail, .cke_bottom { display: none; }"],
-    standalone: true,
     imports: [NgIf, FormsModule],
 })
 export class TextEditorComponent implements OnInit, OnChanges {

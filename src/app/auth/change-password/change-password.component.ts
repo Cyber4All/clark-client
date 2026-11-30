@@ -18,7 +18,6 @@ import { InputFieldComponent } from "../../shared/components/input-field/input-f
             transition(":enter", [style({ opacity: 0 }), animate("1000ms")]),
         ]),
     ],
-    standalone: true,
     imports: [
         NgClass,
         ErrorBannerComponent,

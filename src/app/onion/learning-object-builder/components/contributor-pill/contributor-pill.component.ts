@@ -6,7 +6,6 @@ import { TitleCasePipe } from "@angular/common";
     selector: "clark-contributor-pill",
     templateUrl: "./contributor-pill.component.html",
     styleUrls: ["./contributor-pill.component.scss"],
-    standalone: true,
     imports: [TitleCasePipe],
 })
 export class ContributorPillComponent implements OnInit {

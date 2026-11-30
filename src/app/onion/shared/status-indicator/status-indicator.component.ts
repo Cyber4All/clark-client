@@ -22,7 +22,6 @@ import {
         </div>
     `,
     styleUrls: ["status-indicator.component.scss"],
-    standalone: true,
     imports: [NgIf, NgClass, TipDirective],
 })
 export class LearningObjectStatusIndicatorComponent {

@@ -7,7 +7,6 @@ import { ActivateDirective } from "../../../../../shared/directives/activate.dir
     selector: "clark-help-back-btn",
     templateUrl: "./help-back-btn.component.html",
     styleUrls: ["./help-back-btn.component.scss"],
-    standalone: true,
     imports: [NgClass, NgIf, ActivateDirective, AsyncPipe],
 })
 export class HelpBackBtnComponent implements OnInit {

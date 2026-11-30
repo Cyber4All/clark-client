@@ -8,7 +8,6 @@ import { AsyncPipe, TitleCasePipe } from "@angular/common";
     selector: "clark-selected-user",
     templateUrl: "./selected-user.component.html",
     styleUrls: ["./selected-user.component.scss"],
-    standalone: true,
     imports: [AsyncPipe, TitleCasePipe],
 })
 export class SelectedUserComponent implements OnInit {

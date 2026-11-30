@@ -35,7 +35,6 @@ import { ChangelogModalComponent } from "../../shared/modules/changelogs/changel
     selector: "clark-details",
     templateUrl: "./details.component.html",
     styleUrls: ["./details.component.scss"],
-    standalone: true,
     imports: [
         SkipLinkComponent,
         NgIf,

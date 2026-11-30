@@ -32,7 +32,6 @@ import { MatIcon } from "@angular/material/icon";
             multi: true,
         },
     ],
-    standalone: true,
     imports: [
         MatFormField,
         MatInput,

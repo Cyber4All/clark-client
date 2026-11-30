@@ -12,7 +12,6 @@ import { GenericCollectionLogoComponent } from "../generic-collection-logo/gener
     selector: "clark-collections-grid",
     templateUrl: "./collections-grid.component.html",
     styleUrls: ["./collections-grid.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         NgFor,

@@ -34,7 +34,6 @@ import { PaginationComponent } from "../../components/pagination/pagination.comp
     selector: "clark-featured",
     templateUrl: "./featured.component.html",
     styleUrls: ["./featured.component.scss"],
-    standalone: true,
     imports: [
         ContentWrapperComponent,
         NgClass,

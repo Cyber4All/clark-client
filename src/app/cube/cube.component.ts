@@ -10,7 +10,6 @@ import { FooterComponent } from "./shared/footer/footer.component";
     selector: "clark-cube",
     templateUrl: "./cube.component.html",
     styleUrls: ["./cube.component.scss"],
-    standalone: true,
     imports: [
         ContextMenuComponent,
         DialogMenuComponent,

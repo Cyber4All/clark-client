@@ -7,7 +7,6 @@ import { SlicePipe, DatePipe } from "@angular/common";
     selector: "clark-notification-card",
     templateUrl: "./notification-card.component.html",
     styleUrls: ["./notification-card.component.scss"],
-    standalone: true,
     imports: [TipDirective, ActivateDirective, SlicePipe, DatePipe],
 })
 export class NotificationCardComponent implements OnInit {

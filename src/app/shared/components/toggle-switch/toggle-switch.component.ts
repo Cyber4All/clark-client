@@ -6,7 +6,6 @@ import { ActivateDirective } from "../../directives/activate.directive";
     selector: "clark-toggle-switch",
     templateUrl: "./toggle-switch.component.html",
     styleUrls: ["./toggle-switch.component.scss"],
-    standalone: true,
     imports: [NgClass, ActivateDirective],
 })
 export class ToggleSwitchComponent implements OnInit {

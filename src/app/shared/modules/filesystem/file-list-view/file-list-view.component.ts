@@ -26,7 +26,6 @@ import { ActivateDirective } from "../../../directives/activate.directive";
     selector: "clark-file-list-view",
     templateUrl: "file-list-view.component.html",
     styleUrls: ["file-list-view.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         NgClass,

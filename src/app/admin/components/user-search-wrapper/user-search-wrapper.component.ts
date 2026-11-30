@@ -30,7 +30,6 @@ import { ActivateDirective } from "../../../shared/directives/activate.directive
     selector: "clark-user-search-wrapper",
     templateUrl: "./user-search-wrapper.component.html",
     styleUrls: ["./user-search-wrapper.component.scss"],
-    standalone: true,
     imports: [
         FormsModule,
         NgIf,

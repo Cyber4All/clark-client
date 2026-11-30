@@ -7,7 +7,6 @@ import { ChangelogListComponent } from "../changelog-list/changelog-list.compone
     selector: "clark-changelog-modal",
     templateUrl: "./changelog-modal.component.html",
     styleUrls: ["./changelog-modal.component.scss"],
-    standalone: true,
     imports: [NgIf, ChangelogListComponent, DatePipe],
 })
 export class ChangelogModalComponent implements OnInit {

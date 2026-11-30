@@ -5,7 +5,6 @@ import { NgFor, NgClass, NgIf, TitleCasePipe } from "@angular/common";
     selector: "clark-academic-level-card",
     templateUrl: "./academic-level-card.component.html",
     styleUrls: ["./academic-level-card.component.scss"],
-    standalone: true,
     imports: [NgFor, NgClass, NgIf, TitleCasePipe],
 })
 export class AcademicLevelCardComponent {

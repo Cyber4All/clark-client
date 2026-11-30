@@ -29,7 +29,6 @@ import { ActivateDirective } from "../../directives/activate.directive";
         </button>
     `,
     styleUrls: ["checkbox.component.scss"],
-    standalone: true,
     imports: [NgClass, NgIf, ActivateDirective],
 })
 export class CheckBoxComponent implements OnChanges {

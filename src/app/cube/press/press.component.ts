@@ -15,7 +15,6 @@ import { MediaItemComponent } from "./components/media-item/media-item.component
     selector: "clark-press",
     templateUrl: "./press.component.html",
     styleUrls: ["./press.component.scss"],
-    standalone: true,
     imports: [
         SplashComponent,
         AboutComponent,

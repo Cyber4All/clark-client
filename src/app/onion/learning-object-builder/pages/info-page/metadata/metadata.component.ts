@@ -5,7 +5,6 @@ import { NgIf, NgClass } from "@angular/common";
     selector: "clark-info-page-metadata",
     templateUrl: "./metadata.component.html",
     styleUrls: ["./metadata.component.scss"],
-    standalone: true,
     imports: [NgIf, NgClass],
 })
 export class MetadataComponent implements OnInit {

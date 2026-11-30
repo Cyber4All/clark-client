@@ -7,7 +7,6 @@ import { ActivateDirective } from "../../../../../shared/directives/activate.dir
     selector: "clark-outcomes-list-item",
     templateUrl: "./outcomes-list-item.component.html",
     styleUrls: ["./outcomes-list-item.component.scss"],
-    standalone: true,
     imports: [NgClass, ActivateDirective, NgIf],
 })
 export class OutcomesListItemComponent implements OnInit {

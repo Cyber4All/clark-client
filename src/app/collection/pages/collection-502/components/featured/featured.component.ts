@@ -5,7 +5,6 @@ import { TitleComponent } from "../title/title.component";
     selector: "clark-502-featured",
     templateUrl: "./featured.component.html",
     styleUrls: ["./featured.component.scss"],
-    standalone: true,
     imports: [TitleComponent],
 })
 export class FeaturedComponent implements OnInit {

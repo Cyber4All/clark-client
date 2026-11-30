@@ -26,7 +26,6 @@ import { NgIf, AsyncPipe } from "@angular/common";
             ]),
         ]),
     ],
-    standalone: true,
     imports: [NgIf, AsyncPipe],
 })
 export class BlogsComponent implements OnInit {

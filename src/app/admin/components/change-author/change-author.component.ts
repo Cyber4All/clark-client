@@ -31,7 +31,6 @@ import {
     selector: "clark-change-author",
     templateUrl: "./change-author.component.html",
     styleUrls: ["./change-author.component.scss"],
-    standalone: true,
     imports: [
         NgTemplateOutlet,
         NgClass,

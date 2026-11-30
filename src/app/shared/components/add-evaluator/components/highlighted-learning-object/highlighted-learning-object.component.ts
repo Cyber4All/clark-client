@@ -11,7 +11,6 @@ import {
     selector: "clark-highlighted-learning-object",
     templateUrl: "./highlighted-learning-object.component.html",
     styleUrls: ["./highlighted-learning-object.component.scss"],
-    standalone: true,
     imports: [NgClass, TipDirective, NgIf, SlicePipe, TitleCasePipe],
 })
 export class HighlightedLearningObjectComponent implements OnInit {

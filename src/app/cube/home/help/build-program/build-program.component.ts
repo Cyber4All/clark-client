@@ -73,7 +73,6 @@ import { FormsModule } from "@angular/forms";
             ]),
         ]),
     ],
-    standalone: true,
     imports: [NgIf, NgFor, ActivateDirective, FormsModule, NgClass],
 })
 export class BuildProgramComponent implements OnInit {

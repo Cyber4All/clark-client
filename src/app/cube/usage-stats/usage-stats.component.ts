@@ -52,7 +52,6 @@ export function getLastCompletedWeekRange(now = new Date()) {
     selector: "cube-usage-stats",
     templateUrl: "usage-stats.component.html",
     styleUrls: ["usage-stats.component.scss"],
-    standalone: true,
     imports: [
         DecimalPipe,
         NgClass,

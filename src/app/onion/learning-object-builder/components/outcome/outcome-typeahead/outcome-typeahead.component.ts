@@ -21,7 +21,6 @@ import { ActivateDirective } from "../../../../../shared/directives/activate.dir
     selector: "clark-outcome-typeahead",
     templateUrl: "./outcome-typeahead.component.html",
     styleUrls: ["./outcome-typeahead.component.scss"],
-    standalone: true,
     imports: [NgIf, NgClass, ActivateDirective, NgFor, TitleCasePipe],
 })
 export class OutcomeTypeaheadComponent implements OnInit, OnChanges, OnDestroy {

@@ -35,7 +35,6 @@ import { SearchComponent } from "../search/search.component";
             ]),
         ]),
     ],
-    standalone: true,
     imports: [ActivateDirective, SearchComponent],
 })
 export class SplashComponent {

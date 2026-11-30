@@ -11,7 +11,6 @@ import { NgClass } from "@angular/common";
         </div>
     `,
     styleUrls: ["./generic-collection-logo.component.scss"],
-    standalone: true,
     imports: [NgClass],
 })
 export class GenericCollectionLogoComponent {
