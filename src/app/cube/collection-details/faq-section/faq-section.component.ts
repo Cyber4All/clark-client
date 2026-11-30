@@ -17,7 +17,6 @@ interface CollectionFaq {
     selector: "clark-faq-section",
     templateUrl: "./faq-section.component.html",
     styleUrls: ["./faq-section.component.scss"],
-    standalone: true,
     imports: [
         MatAccordion,
         NgFor,

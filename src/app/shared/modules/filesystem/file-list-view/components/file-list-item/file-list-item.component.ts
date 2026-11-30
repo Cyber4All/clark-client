@@ -15,7 +15,6 @@ import { hasLongWindowsExtractionPathForFile } from "../../../path-length";
     selector: "clark-file-list-item",
     templateUrl: "file-list-item.component.html",
     styleUrls: ["file-list-item.component.scss"],
-    standalone: true,
     imports: [
         NgClass,
         ActivateDirective,

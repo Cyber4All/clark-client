@@ -6,7 +6,6 @@ import { CollectionLearningObjectListComponent } from "../collection-learning-ob
     selector: "clark-feature",
     templateUrl: "./feature.component.html",
     styleUrls: ["./feature.component.scss"],
-    standalone: true,
     imports: [NgClass, NgIf, CollectionLearningObjectListComponent],
 })
 export class FeatureComponent implements OnInit {

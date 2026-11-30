@@ -124,7 +124,6 @@ const config = {
             ]),
         ]),
     ],
-    standalone: true,
     imports: [
         NgClass,
         ActivateDirective,

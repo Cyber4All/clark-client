@@ -7,7 +7,6 @@ import { ActivateDirective } from "../../../../shared/directives/activate.direct
     selector: "clark-new-rating-response",
     templateUrl: "./new-rating-response.component.html",
     styleUrls: ["./new-rating-response.component.scss"],
-    standalone: true,
     imports: [FormsModule, NgClass, ActivateDirective],
 })
 export class NewRatingResponseComponent implements OnInit {

@@ -8,7 +8,6 @@ import { ActivateDirective } from "../../../../shared/directives/activate.direct
     selector: "clark-collection-action-panel",
     templateUrl: "./action-panel.component.html",
     styleUrls: ["./action-panel.component.scss"],
-    standalone: true,
     imports: [NgIf, ActivateDirective],
 })
 export class ActionPanelComponent implements OnInit {

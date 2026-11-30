@@ -5,7 +5,6 @@ import { NgClass, NgIf } from "@angular/common";
     selector: "clark-registration-progress",
     templateUrl: "./registration-progress.component.html",
     styleUrls: ["./registration-progress.component.scss"],
-    standalone: true,
     imports: [NgClass, NgIf],
 })
 export class RegistrationProgressComponent implements OnInit {

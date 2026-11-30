@@ -27,7 +27,6 @@ import { ActivateDirective } from "../../directives/activate.directive";
             ]),
         ]),
     ],
-    standalone: true,
     imports: [NgIf, NgFor, CollectionCardComponent, ActivateDirective],
 })
 export class CollectionsDropdownComponent implements OnInit {

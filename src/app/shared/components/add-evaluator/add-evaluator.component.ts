@@ -14,7 +14,6 @@ import { ActivateDirective } from "../../directives/activate.directive";
     selector: "clark-add-evaluator",
     templateUrl: "./add-evaluator.component.html",
     styleUrls: ["./add-evaluator.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         HighlightedLearningObjectComponent,

@@ -41,7 +41,6 @@ import { EditorActionPanelComponent } from "../editor-action-panel/editor-action
     selector: "onion-builder-navbar",
     templateUrl: "./builder-navbar.component.html",
     styleUrls: ["./builder-navbar.component.scss"],
-    standalone: true,
     imports: [
         SkipLinkComponent,
         NgStyle,

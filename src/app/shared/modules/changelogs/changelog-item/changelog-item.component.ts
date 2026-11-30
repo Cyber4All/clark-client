@@ -7,7 +7,6 @@ import { TitleCasePipe } from "@angular/common";
     selector: "clark-changelog-item",
     templateUrl: "./changelog-item.component.html",
     styleUrls: ["./changelog-item.component.scss"],
-    standalone: true,
     imports: [TitleCasePipe],
 })
 export class ChangelogItemComponent implements OnInit {

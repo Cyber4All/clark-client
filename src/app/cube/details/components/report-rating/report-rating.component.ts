@@ -7,7 +7,6 @@ import { FormsModule } from "@angular/forms";
     selector: "clark-report-rating",
     templateUrl: "./report-rating.component.html",
     styleUrls: ["./report-rating.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         ActivateDirective,

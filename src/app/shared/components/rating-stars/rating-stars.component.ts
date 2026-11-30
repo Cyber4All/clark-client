@@ -14,7 +14,6 @@ import { ActivateDirective } from "../../directives/activate.directive";
     selector: "clark-rating-stars",
     templateUrl: "./rating-stars.component.html",
     styleUrls: ["./rating-stars.component.scss"],
-    standalone: true,
     imports: [NgStyle, TipDirective, NgFor, NgIf, ActivateDirective],
 })
 export class RatingStarsComponent implements OnInit, OnChanges {

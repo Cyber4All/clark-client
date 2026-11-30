@@ -6,7 +6,6 @@ import { ActivateDirective } from "../../../../../../shared/directives/activate.
     selector: "clark-with-cyber-header",
     templateUrl: "./header.component.html",
     styleUrls: ["./header.component.scss"],
-    standalone: true,
     imports: [ActivateDirective],
 })
 export class HeaderWithCyberComponent {

@@ -7,7 +7,6 @@ import { Playlist } from "app/core/playlist-module/playlist.types";
     selector: "clark-playlist-card",
     templateUrl: "./playlist-card.component.html",
     styleUrls: ["./playlist-card.component.scss"],
-    standalone: true,
     imports: [NgIf, NgStyle, RouterLink],
 })
 export class PlaylistCardComponent {

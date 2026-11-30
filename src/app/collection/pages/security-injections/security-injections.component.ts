@@ -18,7 +18,6 @@ import {
     selector: "clark-security-injections",
     templateUrl: "./security-injections.component.html",
     styleUrls: ["./security-injections.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         SecurityInjectionsHeaderComponent,

@@ -6,7 +6,6 @@ import { ActivateDirective } from "../../../directives/activate.directive";
     selector: "clark-file-breadcrumb",
     templateUrl: "file-breadcrumb.component.html",
     styleUrls: ["file-breadcrumb.component.scss"],
-    standalone: true,
     imports: [NgClass, ActivateDirective, NgFor],
 })
 export class FileBreadcrumbComponent implements OnInit {

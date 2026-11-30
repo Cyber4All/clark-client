@@ -18,7 +18,6 @@ import { ProfileLearningObjectsComponent } from "./components/profile-learning-o
     selector: "clark-user-profile",
     templateUrl: "./user-profile.component.html",
     styleUrls: ["./user-profile.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         NgFor,

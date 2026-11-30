@@ -9,7 +9,6 @@ import { CollectionLearningObjectCardComponent } from "../collection-learning-ob
     selector: "clark-collection-learning-object-list",
     templateUrl: "./collection-learning-object-list.component.html",
     styleUrls: ["./collection-learning-object-list.component.scss"],
-    standalone: true,
     imports: [NgFor, CollectionLearningObjectCardComponent],
 })
 export class CollectionLearningObjectListComponent implements OnInit {

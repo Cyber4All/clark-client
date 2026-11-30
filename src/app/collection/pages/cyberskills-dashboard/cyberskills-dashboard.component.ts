@@ -20,7 +20,6 @@ import { LearningObject } from "../../../../entity";
     selector: "clark-cyberskills-dashboard",
     templateUrl: "./cyberskills-dashboard.component.html",
     styleUrls: ["./cyberskills-dashboard.component.scss"],
-    standalone: true,
     imports: [
         StatsComponent,
         NgIf,

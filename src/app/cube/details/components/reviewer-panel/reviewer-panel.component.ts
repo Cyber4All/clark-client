@@ -6,7 +6,6 @@ import { DatePipe } from "@angular/common";
     selector: "clark-reviewer-panel",
     templateUrl: "./reviewer-panel.component.html",
     styleUrls: ["./reviewer-panel.component.scss"],
-    standalone: true,
     imports: [ActivateDirective, DatePipe],
 })
 export class ReviewerPanelComponent implements OnInit {

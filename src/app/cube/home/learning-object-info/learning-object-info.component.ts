@@ -20,7 +20,6 @@ export enum LEARNING_OBJECT_INFO_STATES {
     selector: "clark-learning-object-info",
     templateUrl: "./learning-object-info.component.html",
     styleUrls: ["./learning-object-info.component.scss"],
-    standalone: true,
     imports: [
         StickyMenuComponent,
         LearningObjectsComponent,

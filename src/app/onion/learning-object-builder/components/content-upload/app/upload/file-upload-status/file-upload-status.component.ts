@@ -6,7 +6,6 @@ import { ProgressComponent } from "../../../../../../../shared/components/progre
     selector: "onion-file-upload-status",
     templateUrl: "./file-upload-status.component.html",
     styleUrls: ["./file-upload-status.component.scss"],
-    standalone: true,
     imports: [NgClass, ProgressComponent, DecimalPipe],
 })
 export class FileUploadStatusComponent {

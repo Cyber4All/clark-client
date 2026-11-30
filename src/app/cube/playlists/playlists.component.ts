@@ -29,7 +29,6 @@ import {
     selector: "clark-playlists",
     templateUrl: "./playlists.component.html",
     styleUrls: ["./playlists.component.scss"],
-    standalone: true,
     imports: [
         NgFor,
         NgIf,

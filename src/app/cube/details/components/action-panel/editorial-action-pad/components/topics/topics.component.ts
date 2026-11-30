@@ -16,7 +16,6 @@ import { NgIf, NgFor } from "@angular/common";
     templateUrl: "./topics.component.html",
     styleUrls: ["./topics.component.scss"],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
     imports: [NgIf, NgFor],
 })
 export class TopicsComponent implements OnInit, OnDestroy {

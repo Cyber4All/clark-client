@@ -26,7 +26,6 @@ import { InputFieldComponent } from "../../shared/components/input-field/input-f
             ]),
         ]),
     ],
-    standalone: true,
     imports: [
         NgClass,
         ErrorBannerComponent,

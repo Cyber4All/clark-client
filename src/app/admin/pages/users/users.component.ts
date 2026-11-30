@@ -34,7 +34,6 @@ import { UserPrivilegesComponent } from "../../components/user-privileges/user-p
     templateUrl: "./users.component.html",
     styleUrls: ["./users.component.scss"],
     animations: usersComponentAnimations,
-    standalone: true,
     imports: [
         ContentWrapperComponent,
         NgIf,

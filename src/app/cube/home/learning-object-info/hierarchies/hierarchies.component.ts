@@ -6,7 +6,6 @@ import { TipDirective } from "../../../../shared/directives/tip.directive";
     selector: "clark-hierarchies",
     templateUrl: "./hierarchies.component.html",
     styleUrls: ["./hierarchies.component.scss"],
-    standalone: true,
     imports: [TipDirective],
 })
 export class HierarchiesComponent implements OnInit {

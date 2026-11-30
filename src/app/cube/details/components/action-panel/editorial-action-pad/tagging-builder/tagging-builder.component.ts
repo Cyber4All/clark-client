@@ -32,7 +32,6 @@ interface CreateTagRequest {
     selector: "clark-tagging-builder",
     templateUrl: "./tagging-builder.component.html",
     styleUrls: ["./tagging-builder.component.scss"],
-    standalone: true,
     imports: [
         NgStyle,
         NgIf,

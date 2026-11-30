@@ -33,7 +33,6 @@ import { VirtualScrollerModule } from "@iharbeck/ngx-virtual-scroller";
     selector: "clark-edit-profile",
     templateUrl: "./edit-profile.component.html",
     styleUrls: ["./edit-profile.component.scss"],
-    standalone: true,
     imports: [
         FormsModule,
         InputFieldComponent,

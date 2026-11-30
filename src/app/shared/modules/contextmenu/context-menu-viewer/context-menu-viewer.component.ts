@@ -34,7 +34,6 @@ import { ActivateDirective } from "../../../directives/activate.directive";
             ]),
         ]),
     ],
-    standalone: true,
     imports: [ActivateDirective],
 })
 export class ContextMenuViewerComponent {

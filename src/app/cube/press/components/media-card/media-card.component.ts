@@ -6,7 +6,6 @@ import { ActivateDirective } from "../../../../shared/directives/activate.direct
     selector: "clark-media-card",
     templateUrl: "./media-card.component.html",
     styleUrls: ["./media-card.component.scss"],
-    standalone: true,
     imports: [ActivateDirective],
 })
 export class MediaCardComponent implements OnInit {

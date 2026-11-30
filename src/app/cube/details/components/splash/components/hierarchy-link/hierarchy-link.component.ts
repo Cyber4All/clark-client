@@ -7,7 +7,6 @@ import { ActivateDirective } from "../../../../../../shared/directives/activate.
     selector: "clark-hierarchy-link",
     templateUrl: "./hierarchy-link.component.html",
     styleUrls: ["./hierarchy-link.component.scss"],
-    standalone: true,
     imports: [NgIf, ActivateDirective],
 })
 export class HierarchyLinkComponent {

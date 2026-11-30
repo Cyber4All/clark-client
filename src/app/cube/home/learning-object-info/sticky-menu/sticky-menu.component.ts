@@ -37,7 +37,6 @@ import { ContextMenuComponent } from "../../../../shared/modules/contextmenu/con
             transition("notHightlighted => isHighlighted", [animate("4s")]),
         ]),
     ],
-    standalone: true,
     imports: [NgClass, ActivateDirective, NgIf, ContextMenuComponent],
 })
 export class StickyMenuComponent implements OnInit {

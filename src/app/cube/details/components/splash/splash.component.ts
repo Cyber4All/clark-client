@@ -32,7 +32,6 @@ import { PanelDirective } from "../../../../shared/modules/side-panel/panel.dire
             ]),
         ]),
     ],
-    standalone: true,
     imports: [
         NgIf,
         RouterLink,

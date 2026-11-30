@@ -108,7 +108,6 @@ const EMAIL_REGEX =
             ]),
         ]),
     ],
-    standalone: true,
     imports: [
         RegistrationProgressComponent,
         NgClass,

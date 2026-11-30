@@ -9,7 +9,6 @@ import { NgClass, NgIf, AsyncPipe, TitleCasePipe } from "@angular/common";
     selector: "clark-curator-card",
     templateUrl: "./curator-card.component.html",
     styleUrls: ["./curator-card.component.scss"],
-    standalone: true,
     imports: [NgClass, NgIf, AsyncPipe, TitleCasePipe],
 })
 export class CuratorCardComponent implements OnInit {

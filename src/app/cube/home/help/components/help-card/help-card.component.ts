@@ -7,7 +7,6 @@ import { NgClass } from "@angular/common";
     selector: "clark-help-card",
     templateUrl: "./help-card.component.html",
     styleUrls: ["./help-card.component.scss"],
-    standalone: true,
     imports: [RouterLink, NgClass],
 })
 export class HelpCardComponent implements OnInit {

@@ -20,7 +20,6 @@ import { LearningObjectCardDirective } from "../../../../shared/directives/learn
     selector: "clark-teach-now",
     templateUrl: "./teach-now.component.html",
     styleUrls: ["./teach-now.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         ActivateDirective,

@@ -30,7 +30,6 @@ import {
         "../../../../../admin/components/filter-search/filter-search.component.scss",
         "./cyberskills-filters.component.scss",
     ],
-    standalone: true,
     imports: [
         NgIf,
         NgClass,

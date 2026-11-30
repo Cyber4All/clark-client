@@ -39,7 +39,6 @@ import {
     templateUrl: "./dashboard-item.component.html",
     styleUrls: ["./dashboard-item.component.scss"],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
     imports: [
         NgIf,
         NgFor,

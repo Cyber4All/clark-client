@@ -43,7 +43,6 @@ import { TrapFocusDirective } from "../../../directives/trap-focus.directive";
     `,
     styleUrls: ["./side-panel-viewer.component.scss"],
     animations: [fade],
-    standalone: true,
     imports: [NgIf, ActivateDirective, TrapFocusDirective, NgClass],
 })
 export class SidePanelViewerComponent implements OnInit, OnDestroy {

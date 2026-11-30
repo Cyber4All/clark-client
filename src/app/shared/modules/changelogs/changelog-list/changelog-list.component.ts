@@ -36,7 +36,6 @@ import { ChangelogItemComponent } from "../changelog-item/changelog-item.compone
             ]),
         ]),
     ],
-    standalone: true,
     imports: [NgFor, ChangelogItemComponent],
 })
 export class ChangelogListComponent implements OnInit {

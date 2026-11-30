@@ -88,7 +88,6 @@ describe("Class: LearningObject", () => {
             const newObject = new LearningObject(someObject);
             expect(newObject.date).toEqual(date);
             done();
-            // eslint-disable-next-line @typescript-eslint/indent
         }, 100);
     });
     it("should set a valid name", () => {

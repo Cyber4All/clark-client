@@ -13,7 +13,6 @@ import {
     selector: "clark-editorial-process",
     templateUrl: "./editorial-process.component.html",
     styleUrls: ["./editorial-process.component.scss"],
-    standalone: true,
     imports: [
         MatTabGroup,
         NgFor,

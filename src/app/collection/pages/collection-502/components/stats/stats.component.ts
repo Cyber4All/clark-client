@@ -7,7 +7,6 @@ import { NgIf } from "@angular/common";
     selector: "clark-502-stats",
     templateUrl: "./stats.component.html",
     styleUrls: ["./stats.component.scss"],
-    standalone: true,
     imports: [TitleComponent, NgIf],
 })
 export class Stats502Component implements OnInit {

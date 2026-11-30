@@ -13,7 +13,6 @@ import { MatIcon } from "@angular/material/icon";
     selector: "clark-search-input",
     templateUrl: "./search-input.component.html",
     styleUrls: ["./search-input.component.scss"],
-    standalone: true,
     imports: [MatIcon],
 })
 export class SearchInputComponent implements OnChanges, OnDestroy {

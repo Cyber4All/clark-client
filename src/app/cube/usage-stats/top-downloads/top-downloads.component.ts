@@ -7,7 +7,6 @@ import { RouterLink } from "@angular/router";
     selector: "clark-top-downloads",
     templateUrl: "./top-downloads.component.html",
     styleUrls: ["./top-downloads.component.scss"],
-    standalone: true,
     imports: [NgIf, NgFor, NgClass, RouterLink, TitleCasePipe],
 })
 export class TopDownloadsComponent implements OnInit {

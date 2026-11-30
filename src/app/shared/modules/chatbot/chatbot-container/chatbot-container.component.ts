@@ -7,7 +7,6 @@ import { ChatbotWindowComponent } from "../chatbot-window/chatbot-window.compone
     selector: "clark-chatbot-container",
     templateUrl: "./chatbot-container.component.html",
     styleUrls: ["./chatbot-container.component.scss"],
-    standalone: true,
     imports: [NgIf, ChatbotLauncherComponent, ChatbotWindowComponent],
 })
 export class ChatbotContainerComponent {

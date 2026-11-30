@@ -32,7 +32,6 @@ type ReviewField = "name" | "description";
     selector: "onion-agentic-builder-panel",
     templateUrl: "./agentic-builder-panel.component.html",
     styleUrls: ["./agentic-builder-panel.component.scss"],
-    standalone: true,
     imports: [NgIf, NgFor, NgClass, PillComponent, TipDirective],
 })
 export class AgenticBuilderPanelComponent {

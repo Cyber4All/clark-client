@@ -19,7 +19,6 @@ import { FormControl, FormsModule } from "@angular/forms";
     selector: "clark-create-relevancy-popup",
     templateUrl: "./create-relevancy-popup.component.html",
     styleUrls: ["./create-relevancy-popup.component.scss"],
-    standalone: true,
     imports: [NgxSimpleTextEditorModule, FormsModule],
 })
 export class CreateRelevancyPopupComponent implements OnInit {

@@ -17,7 +17,6 @@ import { FooterComponent } from "../../../../cube/shared/footer/footer.component
     selector: "clark-tag-with-cyber",
     templateUrl: "./tag-with-cyber.component.html",
     styleUrls: ["./tag-with-cyber.component.scss"],
-    standalone: true,
     imports: [
         HeaderWithCyberComponent,
         AboutWithCyberComponent,

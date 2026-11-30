@@ -41,7 +41,6 @@ import { NgIf } from "@angular/common";
             ]),
         ]),
     ],
-    standalone: true,
     imports: [NgIf],
 })
 export class ChatbotLauncherComponent implements OnInit, OnChanges, OnDestroy {

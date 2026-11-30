@@ -54,7 +54,6 @@ export interface Message {
             ]),
         ]),
     ],
-    standalone: true,
     imports: [MatTooltip, NgFor, MarkdownComponent, NgIf, FormsModule],
 })
 export class ChatbotWindowComponent implements AfterViewInit {

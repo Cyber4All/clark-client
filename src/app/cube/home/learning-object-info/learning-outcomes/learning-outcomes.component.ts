@@ -30,7 +30,6 @@ import { NgFor, NgClass } from "@angular/common";
             transition("inactive => active", animate("500ms ease-in")),
         ]),
     ],
-    standalone: true,
     imports: [NgFor, NgClass],
 })
 export class LearningOutcomesComponent implements OnInit {

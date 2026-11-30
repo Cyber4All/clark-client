@@ -18,7 +18,6 @@ import { PopupComponent } from "../../../../shared/modules/popups/popup.componen
     selector: "clark-dashboard-list",
     templateUrl: "./list.component.html",
     styleUrls: ["./list.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         RouterLink,

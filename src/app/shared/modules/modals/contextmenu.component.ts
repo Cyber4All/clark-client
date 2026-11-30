@@ -31,7 +31,6 @@ import { ActivateDirective } from "../../directives/activate.directive";
             </ul>
         </div>
     `,
-    standalone: true,
     imports: [
         NgIf,
         NgStyle,
@@ -43,7 +42,8 @@ import { ActivateDirective } from "../../directives/activate.directive";
 })
 export class ContextMenuComponent
     extends ModalDirective
-    implements DoCheck, AfterViewChecked {
+    implements DoCheck, AfterViewChecked
+{
     constructor(
         private elementRef: ElementRef,
         modalService: ModalService,

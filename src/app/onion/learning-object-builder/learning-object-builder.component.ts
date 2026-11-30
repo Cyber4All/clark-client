@@ -96,14 +96,8 @@ export const builderTransitions = trigger("builderTransition", [
     styleUrls: ["./learning-object-builder.component.scss"],
     animations: [
         trigger("serviceInteraction", [
-            state(
-                "open",
-                style({ opacity: "1", transform: "translateY(-20px)" }),
-            ),
-            state(
-                "closed",
-                style({ opacity: "0", transform: "translateY(0px)" }),
-            ),
+            state("open", style({ opacity: "1", transform: "translateY(-20px)" })),
+            state("closed", style({ opacity: "0", transform: "translateY(0px)" })),
             transition("* => *", animate("300ms ease")),
         ]),
         builderTransitions,
@@ -114,7 +108,6 @@ export const builderTransitions = trigger("builderTransition", [
         LearningObjectValidator,
         LearningOutcomeValidator,
     ],
-    standalone: true,
     imports: [
         NgIf,
         BuilderNavbarComponent,
@@ -122,7 +115,7 @@ export const builderTransitions = trigger("builderTransition", [
         NgClass,
         PopupComponent,
         ActivateDirective,
-    ],
+    ]
 })
 export class LearningObjectBuilderComponent
     implements OnInit, AfterViewInit, OnDestroy

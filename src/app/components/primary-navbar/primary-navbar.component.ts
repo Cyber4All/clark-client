@@ -28,7 +28,6 @@ import { SkipLinkComponent } from "../../shared/components/skip-link/skip-link.c
     templateUrl: "./primary-navbar.component.html",
     styleUrls: ["./primary-navbar.component.scss"],
     providers: [NavbarDropdownService],
-    standalone: true,
     imports: [
         NgIf,
         RouterLink,

@@ -28,7 +28,6 @@ import { NgIf } from "@angular/common";
     selector: "clark-hierarchy-builder",
     templateUrl: "hierarchy-builder.component.html",
     styleUrls: ["hierarchy-builder.component.scss"],
-    standalone: true,
     imports: [
         MatTree,
         MatTreeNodeDef,

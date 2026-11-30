@@ -19,7 +19,6 @@ const highlightWidth = 6;
     selector: "clark-indicator",
     templateUrl: "./indicator.component.html",
     styleUrls: ["./indicator.component.scss"],
-    standalone: true,
     imports: [NgFor, NgClass, ActivateDirective],
 })
 export class IndicatorComponent implements OnChanges, AfterViewInit {

@@ -37,7 +37,6 @@ interface SelectionDocument extends SearchItemDocument {
     templateUrl: "./guidelines.component.html",
     styleUrls: ["./guidelines.component.scss"],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
     imports: [
         MatAccordion,
         NgFor,

@@ -27,7 +27,6 @@ import {
     selector: "clark-csv-gen-modal",
     templateUrl: "./csv-gen-modal.component.html",
     styleUrls: ["./csv-gen-modal.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         PopupComponent,

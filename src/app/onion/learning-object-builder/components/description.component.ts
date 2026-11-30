@@ -149,7 +149,6 @@ import {
             }
         `,
     ],
-    standalone: true,
     imports: [NgxSimpleTextEditorModule, ReactiveFormsModule],
 })
 export class LearningObjectDescriptionComponent implements OnInit, OnChanges {

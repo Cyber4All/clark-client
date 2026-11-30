@@ -25,7 +25,6 @@ import { TipDirective } from "../../../../../shared/directives/tip.directive";
     templateUrl: "./change-status-modal.component.html",
     styleUrls: ["./change-status-modal.component.scss"],
     animations: [carousel],
-    standalone: true,
     imports: [
         NgIf,
         PopupComponent,

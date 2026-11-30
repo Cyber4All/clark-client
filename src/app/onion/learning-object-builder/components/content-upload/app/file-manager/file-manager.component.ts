@@ -29,7 +29,6 @@ export interface FileEdit {
     selector: "onion-file-manager",
     templateUrl: "./file-manager.component.html",
     styleUrls: ["./file-manager.component.scss", "../../dropzone.scss"],
-    standalone: true,
     imports: [
         FileBrowserComponent,
         NgIf,

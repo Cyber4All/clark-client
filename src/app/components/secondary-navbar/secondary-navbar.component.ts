@@ -12,7 +12,6 @@ import { CollectionsDropdownComponent } from "../../shared/components/collection
     templateUrl: "./secondary-navbar.component.html",
     styleUrls: ["./secondary-navbar.component.scss"],
     providers: [NavbarDropdownService],
-    standalone: true,
     imports: [
         NgIf,
         ContextMenuComponent,

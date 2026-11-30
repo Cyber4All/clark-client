@@ -13,7 +13,6 @@ import {
     selector: "clark-contribute-page",
     templateUrl: "./contribute-page.component.html",
     styleUrls: ["./contribute-page.component.scss"],
-    standalone: true,
     imports: [
         MatTabGroup,
         NgFor,

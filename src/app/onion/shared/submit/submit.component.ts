@@ -37,7 +37,6 @@ import { EditChangelogComponent } from "../edit-changelog/edit-changelog.compone
     selector: "clark-submit",
     templateUrl: "./submit.component.html",
     styleUrls: ["./submit.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         PopupComponent,

@@ -13,8 +13,7 @@ import { NgClass, NgIf } from "@angular/common";
     selector: "clark-column-wrapper",
     templateUrl: "./column-wrapper.component.html",
     styleUrls: ["./column-wrapper.component.scss"],
-    standalone: true,
-    imports: [NgClass, NgIf],
+    imports: [NgClass, NgIf]
 })
 export class ColumnWrapperComponent implements AfterViewInit, OnDestroy {
     @ViewChild("columnWrapper") columnWrapper: ElementRef;

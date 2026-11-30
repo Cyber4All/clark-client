@@ -5,7 +5,6 @@ import { NgIf, TitleCasePipe } from "@angular/common";
     selector: "clark-details-splash-length",
     templateUrl: "./length.component.html",
     styleUrls: ["./length.component.scss"],
-    standalone: true,
     imports: [NgIf, TitleCasePipe],
 })
 export class LengthComponent implements OnInit {

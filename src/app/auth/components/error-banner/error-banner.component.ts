@@ -5,7 +5,6 @@ import { NgIf } from "@angular/common";
     selector: "clark-error-banner",
     templateUrl: "./error-banner.component.html",
     styleUrls: ["./error-banner.component.scss"],
-    standalone: true,
     imports: [NgIf],
 })
 export class ErrorBannerComponent implements OnInit {

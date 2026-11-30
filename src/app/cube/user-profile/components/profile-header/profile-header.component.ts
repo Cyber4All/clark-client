@@ -17,7 +17,6 @@ import { EditProfileComponent } from "../edit-profile/edit-profile.component";
     selector: "clark-profile-header",
     templateUrl: "./profile-header.component.html",
     styleUrls: ["./profile-header.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         ActivateDirective,

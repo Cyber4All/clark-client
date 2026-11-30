@@ -22,7 +22,6 @@ import { MatOption } from "@angular/material/core";
     selector: "clark-hierarchy-object",
     templateUrl: "./hierarchy-object.component.html",
     styleUrls: ["./hierarchy-object.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         MatFormField,

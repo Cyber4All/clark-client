@@ -27,7 +27,6 @@ import { PopupComponent } from "../../../../shared/modules/popups/popup.componen
             transition("* <=> *", animate("350ms ease")),
         ]),
     ],
-    standalone: true,
     imports: [
         NgClass,
         NgStyle,

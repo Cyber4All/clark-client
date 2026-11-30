@@ -23,7 +23,6 @@ import { PaginationComponent } from "../../../library/components/pagination/pagi
     selector: "clark-guideline-filter",
     templateUrl: "./guideline-filter.component.html",
     styleUrls: ["./guideline-filter.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         NgFor,

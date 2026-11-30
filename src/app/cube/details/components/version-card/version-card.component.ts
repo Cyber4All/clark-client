@@ -6,7 +6,6 @@ import { RouterLink } from "@angular/router";
     selector: "clark-version-card",
     templateUrl: "./version-card.component.html",
     styleUrls: ["./version-card.component.scss"],
-    standalone: true,
     imports: [NgIf, RouterLink],
 })
 export class VersionCardComponent {

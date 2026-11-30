@@ -14,7 +14,6 @@ import { FaqSectionComponent } from "./faq-section/faq-section.component";
     selector: "cube-collection-details",
     templateUrl: "collection-details.component.html",
     styleUrls: ["collection-details.component.scss"],
-    standalone: true,
     imports: [
         NgClass,
         NgIf,

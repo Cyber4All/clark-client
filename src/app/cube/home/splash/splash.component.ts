@@ -10,7 +10,6 @@ import { DecimalPipe } from "@angular/common";
     selector: "clark-splash",
     templateUrl: "./splash.component.html",
     styleUrls: ["./splash.component.scss"],
-    standalone: true,
     imports: [RouterLink, TipDirective, DecimalPipe],
 })
 export class SplashComponent implements OnInit {

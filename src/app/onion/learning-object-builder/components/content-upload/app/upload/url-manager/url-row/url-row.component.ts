@@ -6,7 +6,6 @@ import { FormsModule } from "@angular/forms";
     selector: "clark-url-row",
     templateUrl: "./url-row.component.html",
     styleUrls: ["./url-row.component.scss"],
-    standalone: true,
     imports: [FormsModule],
 })
 export class UrlRowComponent implements OnInit {

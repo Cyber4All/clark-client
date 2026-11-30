@@ -46,7 +46,6 @@ import { AddToPlaylistModalComponent } from "../../../playlists/components/add-t
     styleUrls: ["action-panel.component.scss"],
     templateUrl: "action-panel.component.html",
     changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
     imports: [
         NgIf,
         TipDirective,

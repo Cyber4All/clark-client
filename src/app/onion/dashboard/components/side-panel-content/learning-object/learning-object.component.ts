@@ -15,7 +15,6 @@ import { CollectionPipe } from "../../../../../shared/pipes/collection.pipe";
     selector: "clark-panel-learning-object",
     templateUrl: "./learning-object.component.html",
     styleUrls: ["./learning-object.component.scss"],
-    standalone: true,
     imports: [
         TipDirective,
         NgClass,

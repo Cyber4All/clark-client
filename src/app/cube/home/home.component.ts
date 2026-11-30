@@ -36,7 +36,6 @@ import { LearningObjectInfoComponent } from "./learning-object-info/learning-obj
             ]),
         ]),
     ],
-    standalone: true,
     imports: [
         ClarkmasBannerComponent,
         HelpComponent,

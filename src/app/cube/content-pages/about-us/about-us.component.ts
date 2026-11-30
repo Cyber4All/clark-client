@@ -14,7 +14,6 @@ import { AboutPhilosophyComponent } from "./philosophy/philosophy.component";
     selector: "clark-about-us",
     templateUrl: "./about-us.component.html",
     styleUrls: ["./about-us.component.scss"],
-    standalone: true,
     imports: [
         MatTabGroup,
         NgFor,

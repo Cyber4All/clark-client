@@ -32,7 +32,6 @@ import { LearningObjectCardDirective } from "../../shared/directives/learning-ob
     selector: "cube-browse",
     templateUrl: "./browse.component.html",
     styleUrls: ["./browse.component.scss"],
-    standalone: true,
     imports: [
         SkipLinkComponent,
         NgIf,

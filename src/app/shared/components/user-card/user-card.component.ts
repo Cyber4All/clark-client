@@ -15,7 +15,6 @@ import { ActivateDirective } from "../../directives/activate.directive";
     selector: "clark-user-card",
     templateUrl: "./user-card.component.html",
     styleUrls: ["./user-card.component.scss"],
-    standalone: true,
     imports: [
         NgIf,
         RouterLink,

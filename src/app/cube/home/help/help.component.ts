@@ -106,7 +106,6 @@ import { BuildProgramComponent } from "./build-program/build-program.component";
             ]),
         ]),
     ],
-    standalone: true,
     imports: [
         NgIf,
         NgFor,

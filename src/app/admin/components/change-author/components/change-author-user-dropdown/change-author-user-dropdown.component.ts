@@ -30,7 +30,6 @@ import { ActivateDirective } from "../../../../../shared/directives/activate.dir
     selector: "clark-change-author-user-dropdown",
     templateUrl: "./change-author-user-dropdown.component.html",
     styleUrls: ["./change-author-user-dropdown.component.scss"],
-    standalone: true,
     imports: [
         FormsModule,
         NgIf,

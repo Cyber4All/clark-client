@@ -5,7 +5,6 @@ import { ActivateDirective } from "../../shared/directives/activate.directive";
     selector: "clark-donate",
     templateUrl: "./donate.component.html",
     styleUrls: ["./donate.component.scss"],
-    standalone: true,
     imports: [ActivateDirective],
 })
 export class DonateComponent implements OnInit {

@@ -7,7 +7,6 @@ import { TimelineComponent } from "./components/timeline/timeline.component";
     selector: "clark-about-us",
     templateUrl: "./about-us.component.html",
     styleUrls: ["./about-us.component.scss"],
-    standalone: true,
     imports: [MissionComponent, AboutClarkComponent, TimelineComponent],
 })
 export class AboutUsComponent implements OnInit {

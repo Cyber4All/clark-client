@@ -7,7 +7,6 @@ import { GenericCollectionLogoComponent } from "../generic-collection-logo/gener
     selector: "clark-collection-card",
     templateUrl: "./collection-card.component.html",
     styleUrls: ["./collection-card.component.scss"],
-    standalone: true,
     imports: [RouterLink, NgIf, NgClass, GenericCollectionLogoComponent],
 })
 export class CollectionCardComponent implements OnInit {

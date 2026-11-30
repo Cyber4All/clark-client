@@ -54,7 +54,6 @@ import { SubmitComponent } from "../shared/submit/submit.component";
             ]),
         ]),
     ],
-    standalone: true,
     imports: [
         SplashComponent,
         NgIf,

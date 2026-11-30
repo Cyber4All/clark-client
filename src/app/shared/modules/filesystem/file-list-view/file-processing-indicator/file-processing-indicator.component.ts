@@ -33,7 +33,6 @@ interface ParsingState {
 
 @Component({
     selector: "clark-file-processing-indicator",
-    standalone: true,
     imports: [AsyncPipe, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault],
     templateUrl: "./file-processing-indicator.component.html",
     styleUrls: ["./file-processing-indicator.component.scss"],

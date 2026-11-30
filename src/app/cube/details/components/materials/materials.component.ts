@@ -10,7 +10,6 @@ import { NotesComponent } from "./components/notes/notes.component";
     selector: "clark-materials",
     templateUrl: "./materials.component.html",
     styleUrls: ["./materials.component.scss"],
-    standalone: true,
     imports: [NgIf, FileBrowserComponent, UrlsComponent, NotesComponent],
 })
 export class MaterialsComponent implements OnInit, OnChanges {

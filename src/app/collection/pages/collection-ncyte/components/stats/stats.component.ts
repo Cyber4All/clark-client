@@ -14,7 +14,6 @@ let CHART_HOVERED = false;
     selector: "clark-dashboard-stats",
     templateUrl: "./stats.component.html",
     styleUrls: ["./stats.component.scss"],
-    standalone: true,
     imports: [NgIf, TopDownloadsComponent, DistributionChartComponent],
 })
 export class StatsComponent implements OnInit {

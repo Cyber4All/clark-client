@@ -12,7 +12,6 @@ import { FooterComponent } from "./components/footer/footer.component";
     selector: "clark-xp-cyber",
     templateUrl: "./xp-cyber.component.html",
     styleUrls: ["./xp-cyber.component.scss"],
-    standalone: true,
     imports: [
         HeaderComponent,
         FeatureComponent,

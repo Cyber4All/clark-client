@@ -18,7 +18,6 @@ import { Curators502Component } from "./components/curators/curators.component";
     selector: "clark-502-collection-index",
     templateUrl: "./collection-502.component.html",
     styleUrls: ["./collection-502.component.scss"],
-    standalone: true,
     imports: [
         MatSlideToggle,
         MatIcon,

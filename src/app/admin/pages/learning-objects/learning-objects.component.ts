@@ -30,7 +30,6 @@ import { PaginationComponent } from "../../components/pagination/pagination.comp
     selector: "clark-learning-objects",
     templateUrl: "./learning-objects.component.html",
     styleUrls: ["./learning-objects.component.scss"],
-    standalone: true,
     imports: [
         ContentWrapperComponent,
         SearchInputComponent,

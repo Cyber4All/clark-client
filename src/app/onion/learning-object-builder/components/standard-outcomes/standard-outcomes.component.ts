@@ -27,7 +27,6 @@ export interface SuggestedOutcome extends SearchItemDocument {
     selector: "clark-standard-outcomes",
     templateUrl: "./standard-outcomes.component.html",
     styleUrls: ["./standard-outcomes.component.scss"],
-    standalone: true,
     imports: [
         FormsModule,
         NgTemplateOutlet,

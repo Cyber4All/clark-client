@@ -14,7 +14,6 @@ import { ActivateDirective } from "../../../shared/directives/activate.directive
     selector: "clark-change-collection",
     templateUrl: "./change-collection.component.html",
     styleUrls: ["./change-collection.component.scss"],
-    standalone: true,
     imports: [CollectionsGridComponent, NgClass, ActivateDirective],
 })
 export class ChangeCollectionComponent implements OnInit {

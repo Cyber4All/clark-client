@@ -30,7 +30,6 @@ import { CollectionPipe } from "../../../../shared/pipes/collection.pipe";
     templateUrl: "./side-panel-content.component.html",
     styleUrls: ["./side-panel-content.component.scss"],
     animations: [translateDown, sidePanelEnter, buttonWipeRight],
-    standalone: true,
     imports: [
         NgIf,
         NgTemplateOutlet,

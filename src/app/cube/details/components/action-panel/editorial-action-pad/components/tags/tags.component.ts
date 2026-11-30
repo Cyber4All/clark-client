@@ -18,7 +18,6 @@ import { NgIf, NgFor } from "@angular/common";
     selector: "clark-tagging",
     templateUrl: "./tags.component.html",
     styleUrls: ["./tags.component.scss"],
-    standalone: true,
     imports: [FormsModule, NgIf, NgFor],
 })
 export class TagsComponent implements OnInit, OnDestroy {

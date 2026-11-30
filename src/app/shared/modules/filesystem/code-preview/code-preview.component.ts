@@ -15,7 +15,6 @@ const NOTEBOOK_UNAVAILABLE_MESSAGE =
     selector: "clark-code-preview",
     templateUrl: "./code-preview.component.html",
     styleUrls: ["./code-preview.component.scss"],
-    standalone: true,
     imports: [NgIf, MarkdownComponent],
 })
 export class CodePreviewComponent implements OnInit, OnDestroy {

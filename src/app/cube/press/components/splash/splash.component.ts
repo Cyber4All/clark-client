@@ -5,7 +5,6 @@ import { ActivateDirective } from "../../../../shared/directives/activate.direct
     selector: "clark-press-splash",
     templateUrl: "./splash.component.html",
     styleUrls: ["./splash.component.scss"],
-    standalone: true,
     imports: [ActivateDirective],
 })
 export class SplashComponent implements OnInit {

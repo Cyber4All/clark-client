@@ -13,7 +13,6 @@ import {
     selector: "clark-cyberskills-card",
     templateUrl: "./cyberskills-card.component.html",
     styleUrls: ["./cyberskills-card.component.scss"],
-    standalone: true,
     imports: [
         MatCard,
         NgClass,

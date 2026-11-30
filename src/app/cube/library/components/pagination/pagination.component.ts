@@ -5,7 +5,6 @@ import { ActivateDirective } from "../../../../shared/directives/activate.direct
     selector: "clark-pagination",
     templateUrl: "./pagination.component.html",
     styleUrls: ["./pagination.component.scss"],
-    standalone: true,
     imports: [ActivateDirective],
 })
 export class PaginationComponent {

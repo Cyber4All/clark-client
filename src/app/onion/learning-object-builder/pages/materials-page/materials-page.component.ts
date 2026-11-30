@@ -15,7 +15,6 @@ import { ScaffoldComponent } from "../../components/scaffold/scaffold.component"
     selector: "clark-materials-page",
     templateUrl: "./materials-page.component.html",
     styleUrls: ["./materials-page.component.scss"],
-    standalone: true,
     imports: [
         ColumnWrapperComponent,
         NgIf,

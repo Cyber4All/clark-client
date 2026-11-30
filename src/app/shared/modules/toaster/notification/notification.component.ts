@@ -34,7 +34,6 @@ import { NgFor, NgStyle, NgIf } from "@angular/common";
         </div>
     `,
     styleUrls: ["notification.component.scss"],
-    standalone: true,
     imports: [NgFor, NgStyle, NgIf],
 })
 export class ToastrOvenComponent implements AfterViewChecked {

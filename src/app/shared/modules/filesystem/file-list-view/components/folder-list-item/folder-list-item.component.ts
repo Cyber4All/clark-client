@@ -11,7 +11,6 @@ import { FileProcessingIndicatorComponent } from "../../file-processing-indicato
     selector: "clark-folder-list-item",
     templateUrl: "folder-list-item.component.html",
     styleUrls: ["folder-list-item.component.scss"],
-    standalone: true,
     imports: [
         NgClass,
         ActivateDirective,

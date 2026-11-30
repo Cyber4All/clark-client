@@ -5,7 +5,6 @@ import { ActivateDirective } from "../../../directives/activate.directive";
     selector: "clark-revision-notice-popup",
     templateUrl: "./revision-notice-popup.component.html",
     styleUrls: ["./revision-notice-popup.component.scss"],
-    standalone: true,
     imports: [ActivateDirective],
 })
 export class RevisionNoticePopupComponent implements OnInit {

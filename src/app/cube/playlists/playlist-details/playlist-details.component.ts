@@ -51,7 +51,6 @@ interface PlaylistLearningObject {
     selector: "clark-playlist-details",
     templateUrl: "./playlist-details.component.html",
     styleUrls: ["./playlist-details.component.scss"],
-    standalone: true,
     imports: [
         NgFor,
         NgIf,

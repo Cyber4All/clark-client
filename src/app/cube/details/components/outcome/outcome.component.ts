@@ -38,7 +38,6 @@ import { NgClass, NgFor, NgIf } from "@angular/common";
             ]),
         ]),
     ],
-    standalone: true,
     imports: [ActivateDirective, NgClass, NgFor, NgIf],
 })
 export class OutcomeComponent implements OnInit {

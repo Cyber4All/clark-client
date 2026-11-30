@@ -8,7 +8,6 @@ import { CollectionCardComponent } from "../../shared/components/collection-card
     selector: "clark-collections",
     templateUrl: "./collections.component.html",
     styleUrls: ["./collections.component.scss"],
-    standalone: true,
     imports: [NgFor, CollectionCardComponent],
 })
 export class CollectionsComponent implements OnInit {

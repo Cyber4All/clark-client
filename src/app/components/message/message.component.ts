@@ -7,7 +7,6 @@ import { SafeHtmlPipe } from "../safe-html.pipe";
     selector: "clark-message",
     templateUrl: "./message.component.html",
     styleUrls: ["./message.component.scss"],
-    standalone: true,
     imports: [NgIf, SafeHtmlPipe],
 })
 export class MessageComponent implements OnInit {

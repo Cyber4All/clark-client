@@ -29,7 +29,6 @@ import { PillComponent } from "../../../../shared/components/pill/pill.component
     selector: "clark-filter",
     templateUrl: "./filter.component.html",
     styleUrls: ["./filter.component.scss"],
-    standalone: true,
     imports: [
         FilterSectionComponent,
         NgIf,
