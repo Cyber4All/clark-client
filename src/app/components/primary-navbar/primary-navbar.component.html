@@ -3,7 +3,12 @@
         <div class="nav-wrapper">
             <a [routerLink]="['/home']">
                 <div class="logo">
-                    <span class="logo-image"></span>
+                    <img
+                        class="brand-mark"
+                        src="assets/images/clarkmas/santa-clark.png"
+                        width="40"
+                        height="40"
+                        alt="" />
                     <span id="clark-logo" class="logo-link">CLARK</span>
                 </div>
             </a>
@@ -149,15 +154,15 @@
 <!-- mobile view template -->
 <ng-template #mobile>
     <div class="mobile" *ngIf="showNav">
-        <div class="mobile-logo">
-            <span class="mobile-logo-image"></span>
-            <span
-                id="clark-logo"
-                class="mobile-logo-link"
-                [routerLink]="['home']"
-                >CLARK</span
-            >
-        </div>
+        <a class="mobile-logo" [routerLink]="['/home']">
+            <img
+                class="brand-mark"
+                src="assets/images/clarkmas/santa-clark.png"
+                width="32"
+                height="32"
+                alt="" />
+            <span id="clark-logo">CLARK</span>
+        </a>
         <div class="mobile-right">
             <div class="icon-wrapper" (click)="dropdowns.toggleMobileSearch()">
                 <i class="search fa-solid fa-magnifying-glass"></i>
