@@ -196,7 +196,7 @@ export class LearningObject {
     }
 
     set children(children: LearningObject[]) {
-        this._children = children;
+        this._children = Array.isArray(children) ? children : [];
     }
 
     get parents(): LearningObject[] {
