@@ -1,4 +1,10 @@
 @import "_vars.scss";
+
+.brand-mark {
+    display: block;
+    flex-shrink: 0;
+}
+
 .desktop-navbar {
     max-height: 92px;
     background: var(--theme-foreground);
@@ -17,28 +23,20 @@
             text-decoration: none;
 
             .logo {
+                display: flex;
+                align-items: center;
+                gap: 10px;
                 cursor: pointer;
                 position: relative;
                 left: 0;
                 padding: 20px;
                 padding-top: 30px;
 
-                &-image {
-                    background-image: url("../../../assets/images/logo.png");
-                    width: 40px;
-                    background-size: contain;
-                    background-repeat: no-repeat;
-                    flex-shrink: 0;
-                    height: 100%;
-                    padding: 20px;
-                }
-
                 &-link {
                     font-size: $larger;
                     font-weight: 700;
                     padding-right: 15px;
                     position: relative;
-                    margin-left: 10px;
                     color: var(--theme-text-strong);
                 }
             }
@@ -153,28 +151,14 @@
     z-index: 4;
 
     &-logo {
-        cursor: pointer;
-        position: relative;
-        left: 0;
-        padding: 20px;
-        width: 10vw;
-        &-image {
-            background-image: url("../../../assets/images/logo.png");
-            width: 40px;
-            background-size: contain;
-            background-repeat: no-repeat;
-            flex-shrink: 0;
-            height: 100%;
-            padding: 20px;
-        }
-
-        &-link {
-            font-size: $larger;
-            font-weight: 700;
-            padding-right: 15px;
-            position: relative;
-            margin-left: 10px;
-        }
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 20px;
+        color: var(--theme-text-strong);
+        font-size: $larger;
+        font-weight: 700;
+        text-decoration: none;
     }
 
     &-right {
