@@ -32,8 +32,8 @@ describe("Browse sorting and navigation", () => {
     afterEach(() => component.ngOnDestroy());
 
     it.each([
-        ["rh", "rating", -1, "Average Rating (Highest)"],
-        ["rl", "rating", 1, "Average Rating (Lowest)"],
+        ["rh", "rating", -1, "Highest Rated"],
+        ["rl", "rating", 1, "Lowest Rated"],
         ["dd", "date", -1, "Newest"],
         ["ad", "date", 1, "Oldest"],
         ["w", "downloads", -1, "Most Downloaded"],
@@ -59,9 +59,9 @@ describe("Browse sorting and navigation", () => {
 
     it("restores labels and API queries on reload and history navigation", () => {
         for (const [direction, label] of [
-            ["-1", "Average Rating (Highest)"],
-            ["1", "Average Rating (Lowest)"],
-            ["-1", "Average Rating (Highest)"],
+            ["-1", "Highest Rated"],
+            ["1", "Lowest Rated"],
+            ["-1", "Highest Rated"],
         ]) {
             params.next({
                 orderBy: "rating",

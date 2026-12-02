@@ -129,19 +129,17 @@
                             </li>
                             <li
                                 [ngClass]="{
-                                    selected:
-                                        sortText === 'Average Rating (Highest)',
+                                    selected: sortText === 'Highest Rated',
                                 }"
                                 (click)="toggleSort('rh')">
-                                Average Rating (Highest)
+                                Highest Rated
                             </li>
                             <li
                                 [ngClass]="{
-                                    selected:
-                                        sortText === 'Average Rating (Lowest)',
+                                    selected: sortText === 'Lowest Rated',
                                 }"
                                 (click)="toggleSort('rl')">
-                                Average Rating (Lowest)
+                                Lowest Rated
                             </li>
                         </ul>
                     </div>

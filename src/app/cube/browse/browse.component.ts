@@ -501,12 +501,12 @@ export class BrowseComponent implements AfterViewInit, OnDestroy {
             this.query.orderBy === OrderBy.Rating &&
             this.query.sortType === SortType.Descending
         ) {
-            this.sortText = "Average Rating (Highest)";
+            this.sortText = "Highest Rated";
         } else if (
             this.query.orderBy === OrderBy.Rating &&
             this.query.sortType === SortType.Ascending
         ) {
-            this.sortText = "Average Rating (Lowest)";
+            this.sortText = "Lowest Rated";
         } else if (
             this.query.orderBy === OrderBy.Downloads &&
             this.query.sortType === SortType.Descending
@@ -537,11 +537,11 @@ export class BrowseComponent implements AfterViewInit, OnDestroy {
                 this.query.orderBy = OrderBy.Downloads;
                 this.query.sortType = SortType.Descending;
             } else if (val === "rh") {
-                this.sortText = "Average Rating (Highest)";
+                this.sortText = "Highest Rated";
                 this.query.orderBy = OrderBy.Rating;
                 this.query.sortType = SortType.Descending;
             } else if (val === "rl") {
-                this.sortText = "Average Rating (Lowest)";
+                this.sortText = "Lowest Rated";
                 this.query.orderBy = OrderBy.Rating;
                 this.query.sortType = SortType.Ascending;
             }
