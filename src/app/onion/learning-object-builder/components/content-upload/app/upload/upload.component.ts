@@ -776,11 +776,17 @@ export class UploadComponent implements OnInit, AfterViewInit, OnDestroy {
      * @memberof UploadComponent
      */
     private handleUploadError(update: UploadErrorUpdate) {
-        if (update.error.name === UploadErrorReason.Credentials) {
+        if (update.error?.name === UploadErrorReason.Credentials) {
             this.handleCredentialsError();
-        } else {
+        } else if (update.data?.fullPath) {
             const index = this.uploadQueueMap[update.data.fullPath];
             this.uploadQueue[index].success = false;
+        } else {
+            // Upload failed before any file started (e.g. upload location could not be retrieved)
+            this.error$.next(UPLOAD_ERRORS.SERVICE_ERROR);
+            this.resetUploadStatuses();
+            // Rethrow so the underlying failure is still reported to Sentry
+            throw update.error;
         }
     }
 
