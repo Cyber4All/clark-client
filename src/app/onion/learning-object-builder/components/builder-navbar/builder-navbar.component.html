@@ -69,10 +69,9 @@
                     type="button"
                     class="agentic-builder-action"
                     aria-label="Build with AI (beta)"
-                    [attr.aria-disabled]="!canGenerateWithAi"
-                    [disabled]="!canGenerateWithAi"
-                    (click)="$event.stopPropagation()"
-                    (activate)="toggleAgenticBuilder()">
+                    [attr.aria-expanded]="showAgenticBuilder"
+                    [disabled]="!canOpenAiBuilder"
+                    (click)="$event.stopPropagation(); toggleAgenticBuilder()">
                     <i class="fas fa-sparkles" aria-hidden="true"></i>
                     Build with AI (beta)
                 </button>
@@ -175,8 +174,7 @@
 
 <onion-agentic-builder-panel
     [hidden]="!showAgenticBuilder"
-    [top]="agenticPanelTop"
-    [right]="agenticPanelRight"
+    [open]="showAgenticBuilder"
     (closed)="showAgenticBuilder = false"></onion-agentic-builder-panel>
 
 <clark-submit
