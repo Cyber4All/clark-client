@@ -17,6 +17,8 @@ This is cross-layer work within the existing builder materials feature: shared f
 - [x] (2026-11-09 15:04Z) Formatted touched files, passed 46 focused Jest tests, linted with zero new errors, and completed `npm run build` successfully.
 - [x] (2026-11-09 15:08Z) Removed duplicated dialog state/markup and consolidated repeated file-operation HTTP configuration without changing behavior.
 - [x] (2026-11-23 15:18Z) Guarded the operation boundary against repeated submissions and replaced the stretched Font Awesome loading icon with a fixed-size local spinner; 16 focused component tests and the Angular build passed.
+- [x] (2026-12-07) Moved file/folder S3 copy and delete ownership into the browser AWS SDK workflow, leaving `clark-service` responsible only for validated metadata updates.
+- [x] (2026-12-07) Added compensation coverage for client-side copy and metadata failures; 53 focused tests and the Angular build pass.
 
 ## Surprises & Discoveries
 
@@ -28,6 +30,7 @@ This is cross-layer work within the existing builder materials feature: shared f
 - The pulled dependency graph installed `ts-jest@29.4.6`, which is incompatible with this repo's `jest-preset-angular` configuration (`processWithEsbuild is not a function`). Focused tests run after a temporary no-save local alignment to `ts-jest@29.2.5`; no package manifest or lockfile was changed.
 - Jest lacked mappings for existing absolute `app/...` and `getUserAgentBrowser` imports. `jest.config.js` now maps both so component specs can resolve the same paths Angular resolves.
 - The global Font Awesome animation rendered the loading icon across the flex-sized submit button in some browsers. A component-local, fixed-size CSS spinner avoids that rendering interaction.
+- The first implementation made `clark-service` copy and delete S3 objects. The clarified architecture keeps object-storage mutations in the client, consistent with the existing direct browser upload flow; service endpoints validate authorization/collisions and persist metadata only.
 
 ## Decision Log
 
@@ -55,11 +58,15 @@ This is cross-layer work within the existing builder materials feature: shared f
   Rationale: Both flows have the same lifecycle and feedback UI; consolidating them removes duplicate state, markup, and authenticated PATCH configuration while keeping operation-specific validation explicit.
   Date/Author: 2026-11-09 / Codex
 
+- Decision: Stage destination copies in `FileManagementService`, commit metadata through `FileService`, then delete source objects from the client.
+  Rationale: The browser already owns S3 credentials and direct material uploads. Copy-before-metadata prevents the database from referencing a missing destination; a metadata failure deletes staged destinations, while a source-delete failure after commit is reported without rolling metadata back.
+  Date/Author: 2026-12-07 / Codex
+
 ## Outcomes & Retrospective
 
-Implementation is complete. Rename is available for files and folders; Move is available for files. Successful operations update preserved file metadata in place and re-emit the material list, causing the existing file browser to rebuild and reset stale breadcrumbs. The broader legacy upload/event architecture remains unchanged.
+Implementation is complete. Rename is available for files and folders; Move is available for files. The client now stages destination copies through its existing browser AWS SDK boundary, commits metadata through `clark-service`, and deletes source objects after commit. Metadata failures remove staged destinations; post-commit source cleanup failures produce a warning without reverting committed metadata. Successful operations update preserved file metadata in place and re-emit the material list, causing the existing file browser to rebuild and reset stale breadcrumbs. The broader legacy upload/event architecture remains unchanged.
 
-Focused Jest validation passed 46 tests across the file service and file manager. ESLint completed with no errors and four pre-existing naming warnings in image-preview code within `file.service.ts`. `npm run build` completed successfully with the existing `querystring` CommonJS optimization warning. The full spec TypeScript project remains red because of unrelated stale legacy specs documented in Surprises & Discoveries.
+Focused Jest validation passed 53 tests across the file service, browser S3 service, and file manager. `npm run build` completed successfully with the existing `querystring` CommonJS optimization warning. The full spec TypeScript project remains red because of unrelated stale legacy specs documented in Surprises & Discoveries.
 
 ## Context and Orientation
 

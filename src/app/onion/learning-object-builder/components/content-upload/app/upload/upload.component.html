@@ -41,6 +41,9 @@
                     [deletionSuccessful$]="filesDeleted"
                     [folderMeta$]="folderMeta$"
                     [learningObjectId]="learningObject?.id"
+                    [authorUsername]="learningObject?.author?.username"
+                    [learningObjectCuid]="learningObject?.cuid"
+                    [learningObjectRevisionId]="learningObject?.version"
                     (openFilePicker)="openFilePicker($event)"
                     (fileDeleted)="
                         handleDeleteGenerator = handleDeletion($event);

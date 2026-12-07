@@ -14,6 +14,10 @@ describe("FileManagerComponent explorer operations", () => {
         renameFolder: jest.Mock;
     };
     let toaster: { success: jest.Mock };
+    let fileManagementService: {
+        copyMaterialObjects: jest.Mock;
+        deleteMaterialObjects: jest.Mock;
+    };
     let files$: BehaviorSubject<LearningObject.Material.File[]>;
 
     const material = (
@@ -36,15 +40,29 @@ describe("FileManagerComponent explorer operations", () => {
             renameFolder: jest.fn(() => of(undefined)),
         };
         toaster = { success: jest.fn() };
+        fileManagementService = {
+            copyMaterialObjects: jest.fn(async (_, relocations) => ({
+                sourceKeys: relocations.map(({ sourcePath }) => sourcePath),
+                destinationKeys: relocations.map(
+                    ({ destinationPath }) => destinationPath,
+                ),
+            })),
+            deleteMaterialObjects: jest.fn(async () => undefined),
+        };
+        (toaster as any).warning = jest.fn();
         files$ = new BehaviorSubject([
             material("guide.pdf", "unit/guide.pdf", "file-1"),
             material("existing.pdf", "archive/existing.pdf", "file-2"),
         ]);
         component = new FileManagerComponent(
             fileService as any,
+            fileManagementService as any,
             toaster as any,
         );
         component.learningObjectId = learningObjectId;
+        component.authorUsername = "author";
+        component.learningObjectCuid = "learning-object";
+        component.learningObjectRevisionId = 2;
         component.files$ = files$;
         component.folderMeta$ = new BehaviorSubject([
             { path: "unit", description: "Unit files" },
@@ -83,11 +101,6 @@ describe("FileManagerComponent explorer operations", () => {
         component.submitOperation(event);
 
         expect(event.preventDefault).toHaveBeenCalled();
-        expect(fileService.renameFile).toHaveBeenCalledWith(
-            learningObjectId,
-            "file-1",
-            "lesson.pdf",
-        );
     });
 
     it("preserves the selected item when the context menu closes behind the rename dialog", () => {
@@ -121,6 +134,22 @@ describe("FileManagerComponent explorer operations", () => {
             "file-1",
             "lesson.pdf",
         );
+        expect(fileManagementService.copyMaterialObjects).toHaveBeenCalledWith(
+            {
+                authorUsername: "author",
+                learningObjectCuid: "learning-object",
+                learningObjectRevisionId: 2,
+            },
+            [
+                {
+                    sourcePath: "unit/guide.pdf",
+                    destinationPath: "unit/lesson.pdf",
+                },
+            ],
+        );
+        expect(
+            fileManagementService.deleteMaterialObjects,
+        ).toHaveBeenCalledWith(["unit/guide.pdf"]);
         expect(files$.value[0]).toEqual(
             expect.objectContaining({
                 name: "lesson.pdf",
@@ -156,6 +185,7 @@ describe("FileManagerComponent explorer operations", () => {
         component.submitOperation(event);
         component.submitOperation(event);
         const directSubmission = component.submitRename();
+        await Promise.resolve();
 
         expect(fileService.renameFile).toHaveBeenCalledTimes(1);
         request.next();
@@ -214,6 +244,9 @@ describe("FileManagerComponent explorer operations", () => {
         expect(component.operation).toBe("rename");
         expect(component.operationError).toBe("service unavailable");
         expect(files$.value[0].name).toBe("guide.pdf");
+        expect(
+            fileManagementService.deleteMaterialObjects,
+        ).toHaveBeenCalledWith(["unit/lesson.pdf"]);
     });
 
     it("renames a folder and refreshes descendant metadata", async () => {

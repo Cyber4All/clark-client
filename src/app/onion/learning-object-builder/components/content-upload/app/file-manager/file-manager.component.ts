@@ -21,6 +21,11 @@ import { PopupComponent } from "../../../../../../shared/modules/popups/popup.co
 import { ReactiveFormsModule, UntypedFormControl } from "@angular/forms";
 import { FileService } from "app/core/learning-object-module/file/file.service";
 import { ToastrOvenService } from "app/shared/modules/toaster/notification.service";
+import {
+    FileManagementService,
+    MaterialObjectRelocation,
+    MaterialRelocationReceipt,
+} from "../services/file-management.service";
 
 const INVALID_MATERIAL_NAME_CHARACTERS = /[&$@=;\/\\:+,?{^}%`"[\]~#|<>*]/;
 
@@ -74,6 +79,9 @@ export interface FileEdit {
 })
 export class FileManagerComponent implements OnInit, OnDestroy {
     @Input() learningObjectId: string;
+    @Input() authorUsername: string;
+    @Input() learningObjectCuid: string;
+    @Input() learningObjectRevisionId: number;
     @Input()
     files$: BehaviorSubject<LearningObject.Material.File[]> =
         new BehaviorSubject<LearningObject.Material.File[]>([]);
@@ -123,6 +131,7 @@ export class FileManagerComponent implements OnInit, OnDestroy {
 
     constructor(
         private fileService: FileService,
+        private fileManagementService: FileManagementService,
         private toaster: ToastrOvenService,
     ) {}
 
@@ -244,7 +253,20 @@ export class FileManagerComponent implements OnInit, OnDestroy {
             return;
         }
 
+        const oldPath = isFolder ? item.getPath() : item.fullPath || item.name;
+        const parentPath = this.getParentPath(oldPath);
+        const newPath = parentPath ? `${parentPath}/${name}` : name;
+        const relocations: MaterialObjectRelocation[] = isFolder
+            ? this.files$.value
+                  .filter((file) => file.fullPath?.startsWith(`${oldPath}/`))
+                  .map((file) => ({
+                      sourcePath: file.fullPath,
+                      destinationPath: `${newPath}${file.fullPath.slice(oldPath.length)}`,
+                  }))
+            : [{ sourcePath: oldPath, destinationPath: newPath }];
+
         await this.runOperation(
+            relocations,
             () =>
                 isFolder
                     ? this.fileService
@@ -286,7 +308,12 @@ export class FileManagerComponent implements OnInit, OnDestroy {
             return;
         }
 
+        const sourcePath = file.fullPath || file.name;
+        const destinationFullPath = destinationPath
+            ? `${destinationPath}/${file.name}`
+            : file.name;
         await this.runOperation(
+            [{ sourcePath, destinationPath: destinationFullPath }],
             () =>
                 this.fileService
                     .moveFile(this.learningObjectId, file._id, destinationPath)
@@ -302,6 +329,7 @@ export class FileManagerComponent implements OnInit, OnDestroy {
     }
 
     private async runOperation(
+        relocations: MaterialObjectRelocation[],
         createRequest: () => Promise<unknown>,
         applyChange: () => void,
         successTitle: string,
@@ -310,9 +338,30 @@ export class FileManagerComponent implements OnInit, OnDestroy {
 
         this.operationLoading = true;
         this.operationError = "";
+        let receipt: MaterialRelocationReceipt;
+        let metadataCommitted = false;
         try {
+            receipt = await this.fileManagementService.copyMaterialObjects(
+                {
+                    authorUsername: this.authorUsername,
+                    learningObjectCuid: this.learningObjectCuid,
+                    learningObjectRevisionId: this.learningObjectRevisionId,
+                },
+                relocations,
+            );
             await createRequest();
+            metadataCommitted = true;
             applyChange();
+            try {
+                await this.fileManagementService.deleteMaterialObjects(
+                    receipt.sourceKeys,
+                );
+            } catch {
+                this.toaster.warning(
+                    "Cleanup incomplete",
+                    "The file explorer was updated, but an old storage object could not be removed.",
+                );
+            }
             this.toaster.success(
                 successTitle,
                 "The file explorer was updated.",
@@ -320,6 +369,18 @@ export class FileManagerComponent implements OnInit, OnDestroy {
             this.operation = undefined;
             this.menuItem = undefined;
         } catch (error) {
+            if (receipt && !metadataCommitted) {
+                try {
+                    await this.fileManagementService.deleteMaterialObjects(
+                        receipt.destinationKeys,
+                    );
+                } catch {
+                    this.toaster.warning(
+                        "Cleanup incomplete",
+                        "The metadata change failed and a staged storage object could not be removed.",
+                    );
+                }
+            }
             this.operationError =
                 error?.error?.message ||
                 error?.message ||
