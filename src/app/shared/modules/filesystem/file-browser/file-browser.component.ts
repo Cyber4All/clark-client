@@ -110,10 +110,8 @@ export class FileBrowserComponent implements OnInit, OnDestroy {
         this.filesystem$
             .pipe(takeUntil(this.killSub$))
             .subscribe((filesystem) => {
-                if (!filesystem.isEmpty) {
-                    this.filesystem = filesystem;
-                    this.refreshFilesystem();
-                }
+                this.filesystem = filesystem;
+                this.refreshFilesystem();
             });
     }
     /**
@@ -142,7 +140,11 @@ export class FileBrowserComponent implements OnInit, OnDestroy {
             this.currentPath = [];
         }
 
-        const node = this.filesystem.traversePath(this.currentPath);
+        let node = this.filesystem.traversePath(this.currentPath);
+        if (!node) {
+            this.currentPath = [];
+            node = this.filesystem.traversePath([]);
+        }
         this.emitCurrentNode(node);
     }
     /**
@@ -202,13 +204,8 @@ export class FileBrowserComponent implements OnInit, OnDestroy {
      * @memberof FileBrowserComponent
      */
     handlePathChanged(paths: string[]): void {
-        let node;
-        if (this.currentPath.length - paths.length === 1) {
-            node = this.currentNode$.value.getParent();
-        } else {
-            node = this.filesystem.traversePath(paths);
-        }
         this.currentPath = paths;
+        const node = this.filesystem.traversePath(paths);
         this.emitCurrentNode(node);
     }
 

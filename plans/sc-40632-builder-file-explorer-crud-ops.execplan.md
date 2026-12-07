@@ -21,6 +21,7 @@ This is cross-layer work within the existing builder materials feature: shared f
 - [x] (2026-12-07) Added compensation coverage for client-side copy and metadata failures; 53 focused tests and the Angular build pass.
 - [x] (2026-12-07) Made destination copies atomic non-overwriting writes with `If-None-Match: *`, preventing stale or concurrent operations from replacing an existing RustFS/S3 object.
 - [x] (2026-12-07) Filtered exact `.DS_Store` entries at the shared upload boundary so folder-picker and drag/drop uploads do not create macOS metadata objects.
+- [x] (2026-12-07) Fixed stale root navigation after deleting a folder's final file by resolving breadcrumbs against the rebuilt tree and accepting empty tree updates; 2 focused regression tests pass.
 
 ## Surprises & Discoveries
 
@@ -33,6 +34,7 @@ This is cross-layer work within the existing builder materials feature: shared f
 - Jest lacked mappings for existing absolute `app/...` and `getUserAgentBrowser` imports. `jest.config.js` now maps both so component specs can resolve the same paths Angular resolves.
 - The global Font Awesome animation rendered the loading icon across the flex-sized submit button in some browsers. A component-local, fixed-size CSS spinner avoids that rendering interaction.
 - The first implementation made `clark-service` copy and delete S3 objects. The clarified architecture keeps object-storage mutations in the client, consistent with the existing direct browser upload flow; service endpoints validate authorization/collisions and persist metadata only.
+- `FileBrowserComponent` optimized one-level breadcrumb navigation by following the current node's parent. After a material refresh replaced the `DirectoryTree`, that parent could belong to the detached old tree; empty replacement trees were also ignored, preserving stale rows.
 
 ## Decision Log
 
