@@ -74,14 +74,18 @@ export class FileManagementService {
             for (let index = 0; index < receipt.sourceKeys.length; index++) {
                 const sourceKey = receipt.sourceKeys[index];
                 const destinationKey = receipt.destinationKeys[index];
-                await this.S3.copyObject({
+                const request = this.S3.copyObject({
                     Bucket: environment.s3Bucket,
                     CopySource: `${environment.s3Bucket}/${sourceKey
                         .split("/")
                         .map(encodeURIComponent)
                         .join("/")}`,
                     Key: destinationKey,
-                }).promise();
+                });
+                request.on("build", () => {
+                    request.httpRequest.headers["If-None-Match"] = "*";
+                });
+                await request.promise();
                 copiedDestinationKeys.push(destinationKey);
             }
         } catch (error) {

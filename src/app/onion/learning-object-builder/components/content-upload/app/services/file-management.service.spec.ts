@@ -32,9 +32,15 @@ describe("FileManagementService", () => {
 
     it("copies material objects using the learning-object storage prefix", async () => {
         const service = new FileManagementService(null, null, null);
-        const copyObject = jest.fn(() => ({
+        const request: any = {
+            httpRequest: { headers: {} },
+            on: jest.fn((_event: string, listener: () => void) => {
+                listener();
+                return request;
+            }),
             promise: async () => undefined,
-        }));
+        };
+        const copyObject = jest.fn(() => request);
         const deleteObject = jest.fn(() => ({
             promise: async () => undefined,
         }));
@@ -64,6 +70,8 @@ describe("FileManagementService", () => {
                 "clark-dev-file-uploads/identity/cuid/3/unit/guide%20one.pdf",
             Key: "identity/cuid/3/archive/guide one.pdf",
         });
+        expect(request.on).toHaveBeenCalledWith("build", expect.any(Function));
+        expect(request.httpRequest.headers).toEqual({ "If-None-Match": "*" });
         expect(receipt).toEqual({
             sourceKeys: ["identity/cuid/3/unit/guide one.pdf"],
             destinationKeys: ["identity/cuid/3/archive/guide one.pdf"],
@@ -74,8 +82,20 @@ describe("FileManagementService", () => {
         const service = new FileManagementService(null, null, null);
         const copyObject = jest
             .fn()
-            .mockReturnValueOnce({ promise: async () => undefined })
             .mockReturnValueOnce({
+                httpRequest: { headers: {} },
+                on(_event: string, listener: () => void) {
+                    listener();
+                    return this;
+                },
+                promise: async () => undefined,
+            })
+            .mockReturnValueOnce({
+                httpRequest: { headers: {} },
+                on(_event: string, listener: () => void) {
+                    listener();
+                    return this;
+                },
                 promise: async () => Promise.reject(new Error("copy failed")),
             });
         const deleteObject = jest.fn(() => ({
