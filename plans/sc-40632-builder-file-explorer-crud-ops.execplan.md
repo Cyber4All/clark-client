@@ -20,6 +20,7 @@ This is cross-layer work within the existing builder materials feature: shared f
 - [x] (2026-12-07) Moved file/folder S3 copy and delete ownership into the browser AWS SDK workflow, leaving `clark-service` responsible only for validated metadata updates.
 - [x] (2026-12-07) Added compensation coverage for client-side copy and metadata failures; 53 focused tests and the Angular build pass.
 - [x] (2026-12-07) Made destination copies atomic non-overwriting writes with `If-None-Match: *`, preventing stale or concurrent operations from replacing an existing RustFS/S3 object.
+- [x] (2026-12-07) Filtered exact `.DS_Store` entries at the shared upload boundary so folder-picker and drag/drop uploads do not create macOS metadata objects.
 
 ## Surprises & Discoveries
 

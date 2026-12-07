@@ -28,6 +28,7 @@ import {
     UploadErrorUpdate,
 } from "../services/typings";
 import { UPLOAD_ERRORS } from "./errors";
+import { filterUploadFiles } from "./upload-file-filter";
 import { AuthService } from "app/core/auth-module/auth.service";
 import { getUserAgentBrowser } from "getUserAgentBrowser";
 import { DirectoryNode } from "app/shared/modules/filesystem/DirectoryNode";
@@ -587,6 +588,11 @@ export class UploadComponent implements OnInit, AfterViewInit, OnDestroy {
      * @memberof UploadComponent
      */
     private async handleUpload(files: FileInput[]) {
+        files = filterUploadFiles(files);
+        if (!files.length) {
+            this.uploadComplete.emit("true");
+            return;
+        }
         this.uploadComplete.emit("false");
         this.warnForLongPaths(files);
         this.enqueueFiles(files);
