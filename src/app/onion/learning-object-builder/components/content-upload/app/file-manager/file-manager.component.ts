@@ -419,8 +419,8 @@ export class FileManagerComponent implements OnInit, OnDestroy {
                 folder.path = `${newPath}${folder.path.slice(oldPath.length)}`;
             }
         });
-        this.folderMeta$.next([...descriptions]);
         this.refreshFiles();
+        this.folderMeta$.next([...descriptions]);
     }
 
     private refreshFiles(): void {

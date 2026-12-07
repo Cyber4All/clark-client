@@ -251,6 +251,14 @@ describe("FileManagerComponent explorer operations", () => {
 
     it("renames a folder and refreshes descendant metadata", async () => {
         const folder = component.directoryTree.traversePath(["unit"]);
+        const emissionOrder: string[] = [];
+        const filesSubscription = files$.subscribe(() =>
+            emissionOrder.push("files"),
+        );
+        const metadataSubscription = component.folderMeta$.subscribe(() =>
+            emissionOrder.push("metadata"),
+        );
+        emissionOrder.length = 0;
         component.menuItem = folder;
         component.operationControl.setValue("lesson");
 
@@ -263,5 +271,8 @@ describe("FileManagerComponent explorer operations", () => {
         );
         expect(files$.value[0].fullPath).toBe("lesson/guide.pdf");
         expect(component.folderMeta$.value[0].path).toBe("lesson");
+        expect(emissionOrder).toEqual(["files", "metadata"]);
+        filesSubscription.unsubscribe();
+        metadataSubscription.unsubscribe();
     });
 });
