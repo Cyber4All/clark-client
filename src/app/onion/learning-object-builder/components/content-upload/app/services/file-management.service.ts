@@ -22,6 +22,22 @@ import {
 
 const DEFAULT_CONCURRENT_UPLOADS = 10;
 
+export interface MaterialObjectRelocation {
+    sourcePath: string;
+    destinationPath: string;
+}
+
+export interface MaterialRelocationReceipt {
+    sourceKeys: string[];
+    destinationKeys: string[];
+}
+
+export interface MaterialStorageContext {
+    authorUsername: string;
+    learningObjectCuid: string;
+    learningObjectRevisionId: number;
+}
+
 @Injectable({
     providedIn: "root",
 })
@@ -33,6 +49,68 @@ export class FileManagementService {
         private auth: AuthService,
         private userService: UserService,
     ) {}
+
+    async copyMaterialObjects(
+        context: MaterialStorageContext,
+        relocations: MaterialObjectRelocation[],
+    ): Promise<MaterialRelocationReceipt> {
+        this.validateUploadParams(context);
+        this.configureS3Client();
+        const identityId = await this.getCognitoIdentityId(
+            context.authorUsername,
+        );
+        const prefix = `${identityId}/${context.learningObjectCuid}/${context.learningObjectRevisionId}`;
+        const receipt: MaterialRelocationReceipt = {
+            sourceKeys: relocations.map(
+                ({ sourcePath }) => `${prefix}/${sourcePath}`,
+            ),
+            destinationKeys: relocations.map(
+                ({ destinationPath }) => `${prefix}/${destinationPath}`,
+            ),
+        };
+        const copiedDestinationKeys: string[] = [];
+
+        try {
+            for (let index = 0; index < receipt.sourceKeys.length; index++) {
+                const sourceKey = receipt.sourceKeys[index];
+                const destinationKey = receipt.destinationKeys[index];
+                const request = this.S3.copyObject({
+                    Bucket: environment.s3Bucket,
+                    CopySource: `${environment.s3Bucket}/${sourceKey
+                        .split("/")
+                        .map(encodeURIComponent)
+                        .join("/")}`,
+                    Key: destinationKey,
+                });
+                request.on("build", () => {
+                    request.httpRequest.headers["If-None-Match"] = "*";
+                });
+                await request.promise();
+                copiedDestinationKeys.push(destinationKey);
+            }
+        } catch (error) {
+            await this.deleteMaterialObjects(copiedDestinationKeys);
+            throw error;
+        }
+
+        return receipt;
+    }
+
+    async deleteMaterialObjects(keys: string[]): Promise<void> {
+        const results = await Promise.allSettled(
+            keys.map((Key) =>
+                this.S3.deleteObject({
+                    Bucket: environment.s3Bucket,
+                    Key,
+                }).promise(),
+            ),
+        );
+        const failure = results.find(
+            (result): result is PromiseRejectedResult =>
+                result.status === "rejected",
+        );
+        if (failure) throw failure.reason;
+    }
 
     /**
      * Uploads files to S3 using S3 SDK
