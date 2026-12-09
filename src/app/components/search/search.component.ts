@@ -17,6 +17,8 @@ import { SearchService } from "app/core/learning-object-module/search/search.ser
 import { NgIf, NgTemplateOutlet, NgFor } from "@angular/common";
 import { VirtualScrollerModule } from "@iharbeck/ngx-virtual-scroller";
 import { VirtualScrollerComponent } from "@iharbeck/ngx-virtual-scroller";
+import { OrderBy } from "../../interfaces/query";
+
 
 @Component({
     selector: "clark-search",
@@ -165,12 +167,14 @@ export class SearchComponent implements OnInit, OnDestroy {
             searchbar.blur();
 
             const params = {
-                // Keep the current filters and sorts but start at 1 when searching by text
-                // Disable any other sorting
+                // Keep explicit rating sorting; other searches retain relevance ordering.
                 ...this.route.snapshot.queryParams,
                 text,
                 currPage: 1,
-                orderBy: "none",
+                orderBy:
+                    this.route.snapshot.queryParams.orderBy === OrderBy.Rating
+                        ? OrderBy.Rating
+                        : OrderBy.None,
             };
 
             this.router.navigate(["/browse"], {
