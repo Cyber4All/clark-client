@@ -10,7 +10,9 @@ import {
 } from "@angular/router";
 import { Topic } from "../../../entity";
 import { NotificationService } from "app/core/notification-module/notification.service";
+import { UtilityService } from "app/core/utility-module/utility.service";
 import {
+    AsyncPipe,
     NgIf,
     NgStyle,
     NgClass,
@@ -22,6 +24,10 @@ import { SearchComponent } from "../search/search.component";
 import { ContextMenuComponent } from "../../shared/modules/contextmenu/context-menu/context-menu.component";
 import { ActivateDirective } from "../../shared/directives/activate.directive";
 import { SkipLinkComponent } from "../../shared/components/skip-link/skip-link.component";
+import {
+    NAVBAR_BROWSE_LINKS,
+    NAVBAR_DESKTOP_MIN_WIDTH,
+} from "../navbar.config";
 
 @Component({
     selector: "clark-primary-navbar",
@@ -30,6 +36,7 @@ import { SkipLinkComponent } from "../../shared/components/skip-link/skip-link.c
     providers: [NavbarDropdownService],
     standalone: true,
     imports: [
+        AsyncPipe,
         NgIf,
         RouterLink,
         SearchComponent,
@@ -53,7 +60,7 @@ export class PrimaryNavbarComponent implements OnInit {
     showTopics: boolean;
     showResources: boolean;
     topics: Topic[];
-    resizeThreshold = 825;
+    readonly browseLinks = NAVBAR_BROWSE_LINKS;
     externalResources: { name: string; link: string }[];
     levelChoice: string;
     redirectUrl: string;
@@ -63,9 +70,9 @@ export class PrimaryNavbarComponent implements OnInit {
         return this.router.url.split(/[?#]/)[0] === "/playlists";
     }
 
-    @HostListener("window:resize", ["$event"])
+    @HostListener("window:resize")
     resizeWindow() {
-        this.isDesktop = window.innerWidth >= this.resizeThreshold;
+        this.isDesktop = window.innerWidth >= NAVBAR_DESKTOP_MIN_WIDTH;
     }
 
     constructor(
@@ -74,6 +81,7 @@ export class PrimaryNavbarComponent implements OnInit {
         private userService: UserService,
         private notificationService: NotificationService,
         private router: Router,
+        protected utilityService: UtilityService,
     ) {
         if (!this.auth.user) {
             this.router.events.subscribe((event: NavigationEvent) => {
@@ -90,7 +98,7 @@ export class PrimaryNavbarComponent implements OnInit {
 
     async ngOnInit(): Promise<void> {
         this.dropdowns.getTopicList();
-        this.isDesktop = window.innerWidth >= this.resizeThreshold;
+        this.resizeWindow();
         this.auth.isLoggedIn.subscribe((val) => {
             this.isLoggedIn = val;
         });
