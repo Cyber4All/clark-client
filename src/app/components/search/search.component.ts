@@ -215,6 +215,14 @@ export class SearchComponent implements OnInit, OnDestroy {
         this.performSearch(searchbar, name);
     }
 
+    selectClickResult(
+        learningObjectName: string,
+        searchbar: HTMLInputElement,
+    ): void {
+        this.searchValue = learningObjectName;
+        this.performSearch(searchbar, learningObjectName);
+    }
+
     searchObjects(query: string) {
         if (query && query !== "") {
             this.searchService

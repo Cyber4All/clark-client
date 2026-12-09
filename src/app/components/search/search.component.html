@@ -55,6 +55,7 @@
                 "
                 class="learning-object-dropdown__list-item"
                 role="option"
+                (click)="selectClickResult(learningObject.name, searchInput)"
                 [id]="
                     resultsId +
                     '-' +
