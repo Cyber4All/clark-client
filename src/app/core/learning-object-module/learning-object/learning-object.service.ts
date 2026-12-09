@@ -232,6 +232,18 @@ export class LearningObjectService {
                             }),
                         )
                         .subscribe((resource) => {
+                            if (
+                                resource.data instanceof HttpErrorResponse ||
+                                resource.data instanceof Error
+                            ) {
+                                // Do not store request/callback failures as resource data;
+                                // keep the object's default value for this resource instead.
+                                console.error(
+                                    `Failed to load learning object resource "${resource.name}"`,
+                                    resource.data,
+                                );
+                                return;
+                            }
                             object[resource.name] = resource.data;
                         });
                 } else {
