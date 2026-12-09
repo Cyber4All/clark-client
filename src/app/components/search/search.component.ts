@@ -8,18 +8,31 @@ import {
 import { Router, ActivatedRoute, NavigationEnd } from "@angular/router";
 import { Subject } from "rxjs";
 import { COPY } from "./search.copy";
-import { takeUntil, filter } from "rxjs/operators";
+import { takeUntil, filter, debounceTime } from "rxjs/operators";
 import { NavbarService } from "app/core/client-module/navbar.service";
 import { FormsModule } from "@angular/forms";
 import { ActivateDirective } from "../../shared/directives/activate.directive";
+import { LearningObject } from "entity/learning-object/learning-object";
+import { SearchService } from "app/core/learning-object-module/search/search.service";
+import { NgIf, NgTemplateOutlet, NgFor } from "@angular/common";
+import { VirtualScrollerModule } from "@iharbeck/ngx-virtual-scroller";
+import { VirtualScrollerComponent } from "@iharbeck/ngx-virtual-scroller";
 import { OrderBy } from "../../interfaces/query";
+
 
 @Component({
     selector: "clark-search",
     templateUrl: "./search.component.html",
     styleUrls: ["./search.component.scss"],
     standalone: true,
-    imports: [FormsModule, ActivateDirective],
+    imports: [
+        FormsModule,
+        ActivateDirective,
+        NgIf,
+        NgTemplateOutlet,
+        NgFor,
+        VirtualScrollerModule,
+    ],
 })
 export class SearchComponent implements OnInit, OnDestroy {
     copy = COPY;
@@ -30,6 +43,8 @@ export class SearchComponent implements OnInit, OnDestroy {
 
     searchValue = "";
     textQuery: boolean;
+    searchResults: LearningObject[] = [];
+    learningObjectSearchInput$: Subject<string> = new Subject();
 
     // flags
     selected = 1;
@@ -37,6 +52,14 @@ export class SearchComponent implements OnInit, OnDestroy {
     toggled = false;
 
     destroyed$: Subject<void> = new Subject();
+
+    // search query string, modeled to the search
+    query: string;
+
+    // true if dropdown results should be shown, false if they should be hidden
+    showDropdown: boolean;
+    // true if the component is actively querying the services, false otherwise
+    loading: boolean;
 
     // This is passed to the mappings-filter component, which will subscribe to it. On event, the component will close all dropdowns
     closeMappingsDropdown: Subject<any> = new Subject();
@@ -51,6 +74,7 @@ export class SearchComponent implements OnInit, OnDestroy {
         private router: Router,
         private route: ActivatedRoute,
         private navService: NavbarService,
+        private searchService: SearchService,
     ) {}
 
     ngOnInit() {
@@ -79,6 +103,27 @@ export class SearchComponent implements OnInit, OnDestroy {
                 this.navService.query.next(false);
             }
         });
+
+        // subscribe to the search input and fire search after debounce
+        this.learningObjectSearchInput$
+            .pipe(debounceTime(650), takeUntil(this.destroyed$))
+            .subscribe((val: string) => {
+                this.searchObjects(val.trim());
+            });
+
+        this.learningObjectSearchInput$
+            .pipe(takeUntil(this.destroyed$))
+            .subscribe((val: string) => {
+                this.query = val;
+                if (val && val !== "") {
+                    this.showDropdown = true;
+                    this.loading = true;
+                } else {
+                    this.clearSearch();
+                    this.showDropdown = false;
+                    this.loading = false;
+                }
+            });
     }
 
     togglePlaceholder() {
@@ -88,25 +133,37 @@ export class SearchComponent implements OnInit, OnDestroy {
                     "clark-search-input",
                 ) as HTMLInputElement
             ).placeholder = "Search...";
+        } else {
+            // subscribe to the search input and fire search after debounce
+            this.learningObjectSearchInput$
+                .pipe(debounceTime(650), takeUntil(this.destroyed$))
+                .subscribe((val: string) => {
+                    this.searchObjects(val.trim());
+                });
+
+            this.learningObjectSearchInput$
+                .pipe(takeUntil(this.destroyed$))
+                .subscribe((val: string) => {
+                    this.query = val;
+                    if (val && val !== "") {
+                        this.showDropdown = true;
+                        this.loading = true;
+                    } else {
+                        this.clearSearch();
+                        this.showDropdown = false;
+                        this.loading = false;
+                    }
+                });
         }
     }
 
     /**
-     * Takes a reference to the searchbar input to pass as a query to the browse component.
-     *
-     * @param searchbar reference to input
+     * Searches Browse using the typed query or the selected suggestion.
      */
-    performSearch(searchbar) {
-        searchbar.value = searchbar.value.trim();
-        const errorMessage = document.getElementById("search-alert");
-        const text = searchbar.value;
-        if (text.length < 3) {
-            errorMessage.style.display = "block";
-            setTimeout(() => {
-                errorMessage.style.display = "none"; // Hide after 3 seconds
-            }, 3000);
-            return;
-        } else if (text.length) {
+    performSearch(searchbar: HTMLInputElement, query = searchbar.value): void {
+        const text = query.trim();
+        searchbar.value = text;
+        if (text.length) {
             searchbar.blur();
 
             const params = {
@@ -124,10 +181,120 @@ export class SearchComponent implements OnInit, OnDestroy {
                 queryParams: params,
             });
         }
+        this.closeResults();
     }
 
     ngOnDestroy() {
         this.destroyed$.next();
         this.destroyed$.unsubscribe();
+    }
+
+    clearSearch() {
+        this.query = "";
+        this.searchResults = [];
+        this.loading = false;
+        this.closeResults();
+    }
+
+    protected closeResults(): void {
+        this.activeResultIndex = -1;
+        this.showDropdown = false;
+    }
+
+    selectActiveResult(
+        event: KeyboardEvent,
+        searchbar: HTMLInputElement,
+    ): void {
+        if (event.isComposing || !this.activeResultId) {
+            return;
+        }
+
+        const name = this.searchResults[this.activeResultIndex]?.name?.trim();
+        if (!name) {
+            return;
+        }
+
+        event.preventDefault();
+        this.searchValue = name;
+        this.performSearch(searchbar, name);
+    }
+
+    selectClickResult(
+        learningObjectName: string,
+        searchbar: HTMLInputElement,
+    ): void {
+        this.searchValue = learningObjectName;
+        this.performSearch(searchbar, learningObjectName);
+    }
+
+    searchObjects(query: string) {
+        if (query && query !== "") {
+            this.searchService
+                .getLearningObjects({
+                    text: query,
+                    status: [LearningObject.Status.RELEASED],
+                })
+                .then((results) => {
+                    this.activeResultIndex = -1;
+                    this.searchResults = results.learningObjects;
+                    this.loading = false;
+                });
+        }
+    }
+
+    @ViewChild("searchResultsScroller")
+    resultsScroller?: VirtualScrollerComponent;
+
+    private static nextResultsId = 0;
+    readonly resultsId = `clark-search-results-${SearchComponent.nextResultsId++}`;
+
+    activeResultIndex = -1;
+
+    get activeResultId(): string | null {
+        const scroller = this.resultsScroller;
+        if (!this.resultsOpen || !scroller || this.activeResultIndex < 0) {
+            return null;
+        }
+
+        const first = scroller.viewPortInfo.startIndexWithBuffer;
+        return this.activeResultIndex >= first &&
+            this.activeResultIndex <
+                first + (scroller.viewPortItems?.length ?? 0)
+            ? `${this.resultsId}-${this.activeResultIndex}`
+            : null;
+    }
+
+    get resultsOpen(): boolean {
+        return (
+            this.showDropdown && !this.loading && this.searchResults.length > 0
+        );
+    }
+
+    moveResult(event: KeyboardEvent, direction: -1 | 1): void {
+        const scroller = this.resultsScroller;
+        if (!this.resultsOpen || !scroller || event.isComposing) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const last = this.searchResults.length - 1;
+        this.activeResultIndex =
+            this.activeResultIndex === -1
+                ? direction === 1
+                    ? 0
+                    : last
+                : Math.max(
+                      0,
+                      Math.min(last, this.activeResultIndex + direction),
+                  );
+
+        const { startIndex, endIndex } = scroller.viewPortInfo;
+        if (
+            this.activeResultIndex < startIndex ||
+            this.activeResultIndex > endIndex
+        ) {
+            scroller.scrollToIndex(this.activeResultIndex, true, 0, 0);
+        }
     }
 }

@@ -8,7 +8,17 @@
                     id="clark-search-input"
                     type="search"
                     placeholder="Search..."
-                    (ngModelChange)="togglePlaceholder()"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    [attr.aria-expanded]="resultsOpen"
+                    [attr.aria-controls]="resultsOpen ? resultsId : null"
+                    [attr.aria-activedescendant]="activeResultId"
+                    (keydown.arrowdown)="moveResult($event, 1)"
+                    (keydown.arrowup)="moveResult($event, -1)"
+                    (keydown.enter)="selectActiveResult($event, searchInput)"
+                    (ngModelChange)="
+                        learningObjectSearchInput$.next($event.trim())
+                    "
                     aria-label="Search"
                     [(ngModel)]="searchValue" />
                 <button
@@ -19,9 +29,57 @@
                 </button>
             </div>
         </form>
-        <!-- Alert message for invalid input -->
-        <div id="search-alert">
-            Please enter at least 3 characters to search.
-        </div>
+
+        <ul *ngIf="showDropdown" class="learning-objects-dropdown__list">
+            <ng-container
+                *ngTemplateOutlet="
+                    loading ? loadingTemplate : resultsTemplate
+                "></ng-container>
+        </ul>
     </div>
 </div>
+
+<ng-template #resultsTemplate>
+    <ng-container
+        *ngIf="searchResults && searchResults.length; else noResultsTemplate">
+        <virtual-scroller
+            #searchResultsScroller
+            [items]="searchResults"
+            [id]="resultsId"
+            role="listbox"
+            aria-label="Learning object suggestions">
+            <div
+                *ngFor="
+                    let learningObject of searchResultsScroller.viewPortItems;
+                    let i = index
+                "
+                class="learning-object-dropdown__list-item"
+                role="option"
+                (click)="selectClickResult(learningObject.name, searchInput)"
+                [id]="
+                    resultsId +
+                    '-' +
+                    (searchResultsScroller.viewPortInfo.startIndexWithBuffer +
+                        i)
+                "
+                [attr.aria-selected]="
+                    activeResultIndex ===
+                    searchResultsScroller.viewPortInfo.startIndexWithBuffer + i
+                ">
+                {{ learningObject.name }}
+            </div>
+        </virtual-scroller>
+    </ng-container>
+</ng-template>
+
+<ng-template #loadingTemplate>
+    <span class="user-dropdown__message">
+        <i class="far fa-spinner-third fa-spin"></i>
+    </span>
+</ng-template>
+
+<ng-template #noResultsTemplate>
+    <span class="user-dropdown__message"> No results! </span>
+</ng-template>
+
+<div class="overlay" (click)="closeResults()" *ngIf="showDropdown"></div>
