@@ -4,7 +4,7 @@
     attr.aria-labelledby="folder-name"
     (activate)="handleClick($event)"
     class="grid-row wrapper"
-    [ngClass]="{ bundle: checkAccessGroups(), parsing: inBuilder }">
+    [ngClass]="{ bundle: checkAccessGroups() }">
     <div
         class="text-contained inline-flex"
         id="folder-name"
@@ -21,9 +21,6 @@
     </div>
     <div *ngIf="inBuilder" class="text-contained filesize"></div>
     <div class="empty"></div>
-    <clark-file-processing-indicator
-        *ngIf="inBuilder"
-        [item]="folder"></clark-file-processing-indicator>
     <div class="toggleBundle" *ngIf="checkAccessGroups()">
         <clark-toggle-switch
             [state]="getFolderBundleStatus(folder)"
