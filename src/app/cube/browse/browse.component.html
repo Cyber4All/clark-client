@@ -127,6 +127,20 @@
                                 (click)="toggleSort('w')">
                                 Most Downloaded
                             </li>
+                            <li
+                                [ngClass]="{
+                                    selected: sortText === 'Highest Rated',
+                                }"
+                                (click)="toggleSort('rh')">
+                                Highest Rated
+                            </li>
+                            <li
+                                [ngClass]="{
+                                    selected: sortText === 'Lowest Rated',
+                                }"
+                                (click)="toggleSort('rl')">
+                                Lowest Rated
+                            </li>
                         </ul>
                     </div>
                 </div>
