@@ -42,7 +42,6 @@ import { ContributePageComponent } from "./content-pages/contribute-page/contrib
 import { EditorialProcessComponent } from "./content-pages/editorial-process/editorial-process.component";
 import { DonateComponent } from "./donate/donate.component";
 import { HomeModule } from "./home/home.module";
-import { LibraryModule } from "./library/library.module";
 import { AboutComponent } from "./press/components/about/about.component";
 import { MediaCardComponent } from "./press/components/media-card/media-card.component";
 import { MediaItemComponent } from "./press/components/media-item/media-item.component";
@@ -77,7 +76,6 @@ import { ProfileLearningObjectsComponent } from "./user-profile/components/profi
         ModalModule,
         CollectionModule,
         AboutUsModule,
-        LibraryModule,
         MatTabsModule,
         MatExpansionModule,
         MatListModule,

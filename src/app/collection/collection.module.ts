@@ -42,7 +42,6 @@ import { CyberskillsDashboardComponent } from "./pages/cyberskills-dashboard/cyb
 import { CyberskillsFiltersComponent } from "./pages/cyberskills-dashboard/components/cyberskills-filters/cyberskills-filters.component";
 import { UsageStatsModule } from "../cube/usage-stats/usage-stats.module";
 import { DetailsModule } from "../cube/details/details.module";
-import { LibraryModule } from "../cube/library/library.module";
 import { CyberskillsCardComponent } from "./pages/cyberskills-dashboard/components/cyberskills-card/cyberskills-card.component";
 import { CsvGenModalComponent } from "./pages/cyberskills-dashboard/components/csv-gen-modal/csv-gen-modal.component";
 import { TagWithCyberComponent } from "./pages/tags/tag-with-cyber/tag-with-cyber.component";
@@ -70,7 +69,6 @@ import { AboutWithCyberComponent } from "./pages/tags/tag-with-cyber/components/
         MatExpansionModule,
         UsageStatsModule,
         DetailsModule,
-        LibraryModule,
         CollectionIndexComponent,
         GenericPageComponent,
         SecurityInjectionsComponent,
