@@ -37,6 +37,13 @@ export interface Tokens {
 
 export class AuthUser extends User {
     accessGroups: string[];
+
+    constructor(user?: any) {
+        // User normalizes API identifier aliases; accessGroups is the only
+        // authentication field not owned by the base entity.
+        super(user);
+        this.accessGroups = user?.accessGroups;
+    }
 }
 
 export interface OpenIdToken {
@@ -91,7 +98,7 @@ export class AuthService {
             secure: false,
             sameSite: "Lax",
         });
-        this.user = user;
+        this.user = new AuthUser(user);
         this.openIdToken = tokens.openId;
         this.changeStatus(true);
         this.assignUserToGroup();
@@ -323,7 +330,7 @@ export class AuthService {
                 })
                 .pipe(catchError(this.handleError))
                 .toPromise();
-            this.user = response;
+            this.user = new AuthUser(response);
             this.assignUserToGroup();
             this.changeStatus(true);
 
