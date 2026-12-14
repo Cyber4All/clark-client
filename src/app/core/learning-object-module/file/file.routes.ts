@@ -39,6 +39,12 @@ export const FILE_METADATA_ROUTES = {
         )}/materials/files/${encodeURIComponent(fileId)}/processing-status`;
     },
 
+    START_FILE_PROCESSING(learningObjectId: string, fileId: string) {
+        return `${environment.apiURL}/learning-objects/${encodeURIComponent(
+            learningObjectId,
+        )}/materials/files/${encodeURIComponent(fileId)}/processing-status/start`;
+    },
+
     CANCEL_FILE_PROCESSING(learningObjectId: string, fileId: string) {
         return `${environment.apiURL}/learning-objects/${encodeURIComponent(
             learningObjectId,

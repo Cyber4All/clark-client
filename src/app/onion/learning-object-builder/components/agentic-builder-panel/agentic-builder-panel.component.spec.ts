@@ -1,5 +1,14 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { BehaviorSubject } from "rxjs";
+import {
+    ComponentFixture,
+    fakeAsync,
+    flush,
+    TestBed,
+    tick,
+} from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
+import { BehaviorSubject, of, Subject } from "rxjs";
+import { FileService } from "app/core/learning-object-module/file/file.service";
+import { DocumentParserStatus } from "app/core/learning-object-module/file/file-processing-status.types";
 import { LearningObjectService } from "app/core/learning-object-module/learning-object/learning-object.service";
 import { ToastrOvenService } from "app/shared/modules/toaster/notification.service";
 import { AgenticBuilderPanelComponent } from "./agentic-builder-panel.component";
@@ -10,15 +19,27 @@ describe("AgenticBuilderPanelComponent", () => {
     let fixture: ComponentFixture<AgenticBuilderPanelComponent>;
     let component: AgenticBuilderPanelComponent;
     let store: any;
+    let watchDocumentParsing: jest.Mock;
     let learningObjectService: { buildLearningObject: jest.Mock };
 
     beforeEach(async () => {
         window.sessionStorage.clear();
+        watchDocumentParsing = jest.fn(() => of("success"));
         const learningObject: any = {
             id: "lo-1",
             cuid: "cuid-1",
             name: "Current name",
             description: "Current description",
+            materials: {
+                files: [
+                    {
+                        _id: "file-1",
+                        name: "lesson.pdf",
+                        extension: "pdf",
+                        storageRevision: 1,
+                    },
+                ],
+            },
         };
         const learningObjectEvent = new BehaviorSubject(learningObject);
         store = {
@@ -71,6 +92,10 @@ describe("AgenticBuilderPanelComponent", () => {
                 { provide: BuilderStore, useValue: store },
                 AgenticBuilderSessionStorageService,
                 {
+                    provide: FileService,
+                    useValue: { watchDocumentParsing },
+                },
+                {
                     provide: LearningObjectService,
                     useValue: learningObjectService,
                 },
@@ -84,6 +109,235 @@ describe("AgenticBuilderPanelComponent", () => {
         fixture = TestBed.createComponent(AgenticBuilderPanelComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
+        expect(watchDocumentParsing).not.toHaveBeenCalled();
+        fixture.componentRef.setInput("open", true);
+        fixture.detectChanges();
+    });
+
+    it.each([
+        ["success", "Ready", ".far.fa-check-circle"],
+        ["processing", "Parsing…", ".fas.fa-circle-notch.fa-spin"],
+        ["failure", "Failed", ".fas.fa-times"],
+    ] as const)(
+        "shows the %s tooltip on hover",
+        fakeAsync((status, label, icon) => {
+            component.open = false;
+            watchDocumentParsing.mockReturnValueOnce(of(status));
+            component.open = true;
+            fixture.detectChanges();
+
+            const indicatorElement = fixture.debugElement.query(
+                By.css(".agentic-builder-panel__parsing-icon"),
+            );
+            const indicator = indicatorElement.nativeElement as HTMLElement;
+            const tooltip = `.tooltip[aria-label="${label}"]`;
+            expect(indicator.querySelector(icon)).not.toBeNull();
+            expect(
+                indicator.querySelector(".visually-hidden")?.textContent,
+            ).toBe(label);
+            expect(document.body.querySelector(tooltip)).toBeNull();
+
+            indicatorElement.triggerEventHandler("mouseenter");
+            tick();
+            expect(document.body.querySelector(tooltip)).not.toBeNull();
+
+            indicatorElement.triggerEventHandler(
+                "mouseleave",
+                new MouseEvent("mouseleave"),
+            );
+            flush();
+            expect(document.body.querySelector(tooltip)).toBeNull();
+        }),
+    );
+
+    it("replaces a rendered spinner when parsing becomes ready", () => {
+        component.open = false;
+        const status = new Subject<DocumentParserStatus>();
+        watchDocumentParsing.mockReturnValueOnce(status);
+        component.open = true;
+        fixture.detectChanges();
+
+        const panel = fixture.nativeElement as HTMLElement;
+        const spinner = panel.querySelector(".fa-spin")!;
+        const renderedSpinner = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "svg",
+        );
+        renderedSpinner.classList.add("fa-spin");
+        spinner.replaceWith(renderedSpinner);
+
+        status.next("success");
+        fixture.detectChanges();
+
+        expect(panel.contains(renderedSpinner)).toBe(false);
+        expect(panel.querySelector(".fa-spin")).toBeNull();
+        expect(
+            panel.querySelector('[data-status="success"] .fa-check-circle'),
+        ).not.toBeNull();
+        expect(
+            panel.querySelector<HTMLButtonElement>("footer button")?.disabled,
+        ).toBe(false);
+    });
+
+    it("waits for all files before generation and keeps per-file progress in review", async () => {
+        component.open = false;
+        store.learningObject.materials.files.push({
+            _id: "file-2",
+            name: "lesson.pdf",
+            fullPath: "/appendices/activities/week-one/lesson.pdf",
+            extension: "pdf",
+            storageRevision: 1,
+        });
+        const secondFile = new Subject<DocumentParserStatus>();
+        watchDocumentParsing
+            .mockReturnValueOnce(of("partial_success"))
+            .mockReturnValueOnce(secondFile);
+        component.open = true;
+        secondFile.next("processing");
+        fixture.detectChanges();
+
+        const panel = fixture.nativeElement as HTMLElement;
+        const topFolder = panel.querySelector("details")!;
+        expect(topFolder.querySelector("summary")?.textContent).toBe(
+            "appendices",
+        );
+        expect(
+            Array.from(
+                topFolder.querySelectorAll("summary"),
+                (summary) => summary.textContent,
+            ),
+        ).toEqual(["appendices", "activities", "week-one"]);
+        const nestedFile = topFolder.querySelector(
+            ".agentic-builder-panel__parsing-file",
+        );
+        expect(nestedFile?.textContent).toContain("lesson.pdf");
+        expect(
+            fixture.nativeElement.querySelector(
+                '[data-status="partial_success"] .fa-exclamation-circle',
+            ),
+        ).not.toBeNull();
+        expect(
+            fixture.nativeElement.querySelector(
+                '[data-status="processing"] .fas.fa-circle-notch.fa-spin',
+            ),
+        ).not.toBeNull();
+        expect(
+            fixture.nativeElement.querySelector("footer button").disabled,
+        ).toBe(true);
+        await component.generateSelected();
+        await component.generateMoreSuggestions("name");
+        expect(
+            learningObjectService.buildLearningObject,
+        ).not.toHaveBeenCalled();
+
+        secondFile.next("failure");
+        fixture.detectChanges();
+        expect(
+            fixture.nativeElement.querySelector(
+                '[data-status="failure"] .fas.fa-times',
+            ),
+        ).not.toBeNull();
+        expect(component.materialsReady).toBe(true);
+        expect(
+            fixture.nativeElement.querySelector("footer button").disabled,
+        ).toBe(false);
+
+        topFolder.open = false;
+        topFolder.dispatchEvent(new Event("toggle"));
+        fixture.detectChanges();
+        expect(
+            topFolder.querySelector(".agentic-builder-panel__parsing-file"),
+        ).toBeNull();
+
+        await component.generateSelected();
+        fixture.detectChanges();
+        expect(component.reviewing).toBe(true);
+        const materials = fixture.nativeElement.querySelector(
+            ".agentic-builder-panel__review-content .agentic-builder-panel__parsing",
+        ) as HTMLElement;
+        const reviewFolder = materials.querySelector("details")!;
+        expect(reviewFolder.open).toBe(false);
+        expect(
+            materials.querySelector('[data-status="partial_success"]'),
+        ).not.toBeNull();
+        reviewFolder.open = true;
+        reviewFolder.dispatchEvent(new Event("toggle"));
+        fixture.detectChanges();
+        expect(
+            materials.querySelectorAll(".agentic-builder-panel__parsing-file"),
+        ).toHaveLength(2);
+        expect(
+            materials.querySelector('[data-status="failure"] .fa-times'),
+        ).not.toBeNull();
+    });
+
+    it("remembers collapsed folders after closing and reopening the sidebar", () => {
+        const panel = fixture.nativeElement as HTMLElement;
+        store.learningObject.materials.files[0].fullPath =
+            "/appendices/week-one/lesson.pdf";
+        fixture.componentRef.setInput("open", false);
+        fixture.detectChanges();
+        fixture.componentRef.setInput("open", true);
+        fixture.detectChanges();
+
+        const nestedFolder =
+            panel.querySelector<HTMLDetailsElement>("details details")!;
+        nestedFolder.open = false;
+        nestedFolder.dispatchEvent(new Event("toggle"));
+        fixture.detectChanges();
+        panel
+            .querySelector<HTMLButtonElement>(".agentic-builder-panel__close")!
+            .click();
+        fixture.componentRef.setInput("open", false);
+        fixture.detectChanges();
+        expect(panel.querySelector("details")).toBeNull();
+
+        fixture.componentRef.setInput("open", true);
+        fixture.detectChanges();
+        expect(panel.querySelector("details")?.open).toBe(true);
+        const reopenedFolder =
+            panel.querySelector<HTMLDetailsElement>("details details")!;
+        expect(reopenedFolder.open).toBe(false);
+        expect(
+            reopenedFolder.querySelector(
+                ".agentic-builder-panel__parsing-file",
+            ),
+        ).toBeNull();
+
+        reopenedFolder.open = true;
+        reopenedFolder.dispatchEvent(new Event("toggle"));
+        fixture.detectChanges();
+        expect(
+            reopenedFolder.querySelector('[data-status="success"]'),
+        ).not.toBeNull();
+    });
+
+    it.each(["failure", "unavailable"] as const)(
+        "keeps suggestions disabled when the only file reports %s",
+        (status) => {
+            component.open = false;
+            watchDocumentParsing.mockReturnValueOnce(of(status));
+            component.open = true;
+            expect(component.materialsReady).toBe(false);
+        },
+    );
+
+    it("clears stale statuses when a revision changes and starts again on reopen", () => {
+        watchDocumentParsing.mockClear();
+        const closed = jest.fn();
+        component.closed.subscribe(closed);
+        store.learningObject.materials.files[0].storageRevision = 2;
+        store.learningObjectEvent.next(store.learningObject);
+
+        expect(closed).toHaveBeenCalledTimes(1);
+        expect(component.materialsReady).toBe(false);
+        expect(watchDocumentParsing).not.toHaveBeenCalled();
+
+        component.open = true;
+        expect(watchDocumentParsing).toHaveBeenCalledWith(
+            "lo-1",
+            expect.objectContaining({ storageRevision: 2 }),
+        );
     });
 
     it.each([

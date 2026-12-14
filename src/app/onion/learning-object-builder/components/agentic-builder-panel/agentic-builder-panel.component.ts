@@ -1,4 +1,4 @@
-import { NgClass, NgFor, NgIf } from "@angular/common";
+import { NgClass, NgFor, NgIf, NgTemplateOutlet } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import {
     Component,
@@ -11,9 +11,20 @@ import {
     inject,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { LearningObject } from "@entity";
+import { merge, Subscription } from "rxjs";
+import { map } from "rxjs/operators";
+import { isParseableFile } from "app/core/learning-object-module/file/file-processing";
+import {
+    DocumentParserStatus,
+    isSettledProcessingStatus,
+    isUsableProcessingStatus,
+} from "app/core/learning-object-module/file/file-processing-status.types";
+import { FileService } from "app/core/learning-object-module/file/file.service";
 import { LearningObjectService } from "app/core/learning-object-module/learning-object/learning-object.service";
 import { AgenticOutcomeSuggestion } from "app/core/learning-object-module/learning-object/learning-object.types";
 import { ToastrOvenService } from "app/shared/modules/toaster/notification.service";
+import { getPaths } from "app/shared/modules/filesystem/file-functions";
 import { PillComponent } from "../../../../shared/components/pill/pill.component";
 import { TipDirective } from "../../../../shared/directives/tip.directive";
 import { AgenticBuilderField, BuilderStore } from "../../builder-store.service";
@@ -26,6 +37,22 @@ import {
 const DESCRIPTION_BATCH_SIZE = 2;
 const MAX_DESCRIPTION_LENGTH = 1500;
 
+interface ParsingFile {
+    id: string;
+    name: string;
+    status: DocumentParserStatus;
+}
+
+interface ParsingDirectory {
+    path: string;
+    folders: Map<string, ParsingDirectory>;
+    files: ParsingFile[];
+}
+
+function createParsingDirectory(path = ""): ParsingDirectory {
+    return { path, folders: new Map(), files: [] };
+}
+
 type ReviewField = "name" | "description";
 
 @Component({
@@ -33,12 +60,83 @@ type ReviewField = "name" | "description";
     templateUrl: "./agentic-builder-panel.component.html",
     styleUrls: ["./agentic-builder-panel.component.scss"],
     standalone: true,
-    imports: [NgIf, NgFor, NgClass, PillComponent, TipDirective],
+    imports: [
+        NgIf,
+        NgFor,
+        NgClass,
+        NgTemplateOutlet,
+        PillComponent,
+        TipDirective,
+    ],
 })
 export class AgenticBuilderPanelComponent {
     @Output() closed = new EventEmitter<void>();
-    @Input() top = 85;
-    @Input() right = 25;
+    @Input() set open(open: boolean) {
+        this.isOpen = open;
+        this.stopMaterialWatch();
+        if (open) this.startMaterialWatch();
+    }
+
+    private isOpen = false;
+    private materialWatch?: Subscription;
+    private materialsKey: string | null = null;
+    private folderStateLearningObjectId?: string;
+    readonly collapsedParsingFolders = new Set<string>();
+    private parsingFiles: ParsingFile[] = [];
+    parsingTree: ParsingDirectory | null = null;
+    readonly parsingStatusDisplay: Record<
+        DocumentParserStatus,
+        { label: string; icon: string }
+    > = {
+        checking: { label: "Checking…", icon: "fas fa-circle-notch fa-spin" },
+        not_started: { label: "Not started", icon: "fas fa-minus" },
+        queued: { label: "Queued", icon: "far fa-clock" },
+        processing: { label: "Parsing…", icon: "fas fa-circle-notch fa-spin" },
+        success: { label: "Ready", icon: "far fa-check-circle" },
+        partial_success: {
+            label: "Partially parsed",
+            icon: "fas fa-exclamation-circle",
+        },
+        failure: { label: "Failed", icon: "fas fa-times" },
+        cancelled: { label: "Cancelled", icon: "fas fa-minus" },
+        unavailable: {
+            label: "Status unavailable",
+            icon: "fas fa-exclamation-circle",
+        },
+    };
+
+    get materialsReady(): boolean {
+        return (
+            this.parsingFiles.every(({ status }) =>
+                isSettledProcessingStatus(status),
+            ) &&
+            this.parsingFiles.some(({ status }) =>
+                isUsableProcessingStatus(status),
+            )
+        );
+    }
+
+    get parsingMessage(): string | null {
+        if (
+            this.parsingFiles.some(
+                ({ status }) =>
+                    status === "unavailable" || status === "not_started",
+            )
+        ) {
+            return "Reopen Build with AI to check these files again.";
+        }
+        if (
+            !this.parsingFiles.every(({ status }) =>
+                isSettledProcessingStatus(status),
+            )
+        ) {
+            return "Waiting for files to finish parsing.";
+        }
+        if (this.parsingFiles.length && !this.materialsReady) {
+            return "No files could be used. Reopen Build with AI to retry.";
+        }
+        return null;
+    }
 
     private readonly destroyRef = inject(DestroyRef);
     applying = false;
@@ -82,10 +180,18 @@ export class AgenticBuilderPanelComponent {
         private toasterService: ToastrOvenService,
         private elementRef: ElementRef<HTMLElement>,
         private sessionStorage: AgenticBuilderSessionStorageService,
+        private fileService: FileService,
     ) {
         this.store.learningObjectEvent
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe((learningObject) => {
+                if (
+                    this.materialsKey !== null &&
+                    this.materialsKey !== this.getMaterialsKey(learningObject)
+                ) {
+                    this.stopMaterialWatch();
+                    this.close();
+                }
                 if (!learningObject?.cuid) return;
 
                 if (learningObject.cuid !== this.activeCuid) {
@@ -109,6 +215,95 @@ export class AgenticBuilderPanelComponent {
                 }
                 this.persistSession();
             });
+    }
+
+    private startMaterialWatch(): void {
+        const learningObject = this.store.learningObject;
+        const learningObjectId = learningObject?.id;
+        if (!learningObjectId) return;
+
+        if (this.folderStateLearningObjectId !== learningObjectId) {
+            this.collapsedParsingFolders.clear();
+            this.folderStateLearningObjectId = learningObjectId;
+        }
+
+        const files = this.getSupportedFiles(learningObject);
+        if (!files.length) return;
+
+        this.materialsKey = this.getMaterialsKey(learningObject);
+        const tree = createParsingDirectory();
+        this.parsingTree = tree;
+        this.parsingFiles = files.map((file) => {
+            const parsingFile: ParsingFile = {
+                id: file._id,
+                name: file.name,
+                status: "checking",
+            };
+            let directory = tree;
+            for (const segment of getPaths(file.fullPath || file.name)) {
+                let folder = directory.folders.get(segment);
+                if (!folder) {
+                    folder = createParsingDirectory(
+                        `${directory.path}/${segment}`,
+                    );
+                    directory.folders.set(segment, folder);
+                }
+                directory = folder;
+            }
+            directory.files.push(parsingFile);
+            return parsingFile;
+        });
+
+        this.materialWatch = merge(
+            ...files.map((file, index) =>
+                this.fileService
+                    .watchDocumentParsing(learningObjectId, file)
+                    .pipe(map((status) => ({ index, status }))),
+            ),
+        )
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(({ index, status }) => {
+                this.parsingFiles[index].status = status;
+            });
+    }
+
+    private stopMaterialWatch(): void {
+        this.materialWatch?.unsubscribe();
+        this.materialsKey = null;
+        this.parsingFiles = [];
+        this.parsingTree = null;
+    }
+
+    setParsingFolderExpanded(path: string, expanded: boolean): void {
+        if (expanded) {
+            this.collapsedParsingFolders.delete(path);
+        } else {
+            this.collapsedParsingFolders.add(path);
+        }
+    }
+
+    private getSupportedFiles(
+        learningObject?: LearningObject,
+    ): LearningObject.Material.File[] {
+        return (learningObject?.materials?.files ?? []).filter(
+            (file) => !!file._id && isParseableFile(file),
+        );
+    }
+
+    private getMaterialsKey(learningObject?: LearningObject): string {
+        return JSON.stringify([
+            learningObject?.id,
+            this.getSupportedFiles(learningObject)
+                .map(({ _id, storageRevision }) =>
+                    JSON.stringify([_id, storageRevision]),
+                )
+                .sort(),
+        ]);
+    }
+
+    trackParsingFile(_index: number, file: ParsingFile): string {
+        // Font Awesome can replace the icon with an SVG. Refresh its row when the status changes.
+        return `${file.id}:${file.status}`;
     }
 
     private activeCuid: string | null = null;
@@ -137,7 +332,9 @@ export class AgenticBuilderPanelComponent {
 
     /** Closes the panel and preserves its current review state for this session. */
     close(): void {
-        if (this.applying) return;
+        if (this.applying || !this.isOpen) return;
+        this.isOpen = false;
+        this.stopMaterialWatch();
         this.reviewing = this.hasGeneratedSuggestions;
         this.persistSession();
         this.closed.emit();
@@ -162,7 +359,7 @@ export class AgenticBuilderPanelComponent {
 
     /** Generates suggestions for all selected fields and enters review when available. */
     async generateSelected(): Promise<void> {
-        if (this.anyLoading) return;
+        if (this.anyLoading || !this.materialsReady) return;
         const fields = (
             Object.keys(this.selectedFields) as AgenticBuilderField[]
         ).filter((field) => this.selectedFields[field]);
@@ -185,7 +382,7 @@ export class AgenticBuilderPanelComponent {
 
     /** Requests another batch of suggestions for one field and records any error. */
     async generateMoreSuggestions(field: AgenticBuilderField): Promise<void> {
-        if (this.loading[field]) return;
+        if (this.loading[field] || !this.materialsReady) return;
         const learningObjectId = this.store.learningObject?.id;
         if (!learningObjectId) {
             this.sectionErrors[field] =
