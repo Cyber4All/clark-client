@@ -73,18 +73,7 @@
                                     [routerLink]="['/download-history']"
                                     (activate)="dropdowns.toggleUserDropdown()">
                                     <i class="fas fa-download"></i>Download
-                                    History<span
-                                        *ngIf="
-                                            notificationService
-                                                .userNotifications
-                                                ?.notifications?.length > 0
-                                        "
-                                        class="notifications">
-                                        {{
-                                            notificationService
-                                                .userNotifications?.lastPage
-                                        }}</span
-                                    >
+                                    History
                                 </li>
                                 <li
                                     tabindex="0"

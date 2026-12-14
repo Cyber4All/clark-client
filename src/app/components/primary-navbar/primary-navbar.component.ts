@@ -9,7 +9,6 @@ import {
     RouterLink,
 } from "@angular/router";
 import { Topic } from "../../../entity";
-import { NotificationService } from "app/core/notification-module/notification.service";
 import {
     NgIf,
     NgStyle,
@@ -72,7 +71,6 @@ export class PrimaryNavbarComponent implements OnInit {
         private auth: AuthService,
         private dropdowns: NavbarDropdownService,
         private userService: UserService,
-        private notificationService: NotificationService,
         private router: Router,
     ) {
         if (!this.auth.user) {
