@@ -128,10 +128,9 @@ export class User {
      * User entity needs a rewrite, hence the `any`
      * @memberof User
      */
-    // Had to update the constructor to accept any type of user object
-    // because backend responses use id, userId, and _id while the frontend
-    // consistently consumes userId.
     constructor(user?: any) {
+        // API responses use different identifier keys. Normalize them here so
+        // every consumer can consistently read User.userId.
         this._id = user?.userId || user?.id || user?._id || "";
         this._username = user?.username || "";
         this._name = user?.name || "";

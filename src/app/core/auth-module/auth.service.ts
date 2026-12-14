@@ -39,6 +39,8 @@ export class AuthUser extends User {
     accessGroups: string[];
 
     constructor(user?: any) {
+        // User normalizes API identifier aliases; accessGroups is the only
+        // authentication field not owned by the base entity.
         super(user);
         this.accessGroups = user?.accessGroups;
     }

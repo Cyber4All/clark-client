@@ -48,7 +48,7 @@ This is a cross-cutting client change across a core service, a domain entity, an
 
 ## Plan of Work
 
-Add an explicit input shape for user identifiers and allow `User` construction to choose `userId`, then `id`, then `_id`. Give `AuthUser` a constructor that delegates common fields to `User` and preserves `accessGroups`. Add a single normalization helper in `AuthService` and route every authentication payload through it, including SSO and validation paths that do not call `setSession` today.
+Allow `User` construction to choose `userId`, then `id`, then `_id`. Give `AuthUser` a constructor that delegates common fields to `User` and preserves `accessGroups`. Construct `AuthUser` directly when session-producing responses pass through `setSession` and when token validation assigns the current user.
 
 Create a focused `AuthService` spec with mocked encryption/cookie/organization dependencies and HTTP testing to prove login's `id` response and token validation's `userId` response both produce `AuthUser.userId`. Expand the primary-navbar spec with stable provider stubs, render desktop and mobile logged-in states, and assert both **My Playlist** router links serialize the authenticated `userId` query parameter.
 

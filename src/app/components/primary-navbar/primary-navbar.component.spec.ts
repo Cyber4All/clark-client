@@ -98,6 +98,8 @@ describe("PrimaryNavbarComponent", () => {
             return fixtureLink.injector.get(RouterLink);
         }
 
+        // The desktop context menu renders in an overlay attached to body,
+        // outside the component fixture's debug-element tree.
         const overlayLink = Array.from(
             document.body.querySelectorAll("li"),
         ).find((element) => element.textContent.includes("My Playlist"));
