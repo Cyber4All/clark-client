@@ -32,6 +32,9 @@ After this change, a user who has just logged in can open **My Playlist** from e
 - Decision: Modernize only the touched payload typing/construction and retain the service's existing Promise/`toPromise()` flow.
   Rationale: Reworking the full legacy auth service's async contract would expand this defect fix and increase regression risk.
   Date/Author: 2026-12-14 / Codex
+- Decision: Use `AuthUser` construction directly as the reusable normalization boundary rather than wrapping it in a one-line service helper.
+  Rationale: Direct construction preserves the same centralized model behavior with fewer lines and less indirection.
+  Date/Author: 2026-12-14 / Codex
 
 ## Outcomes & Retrospective
 

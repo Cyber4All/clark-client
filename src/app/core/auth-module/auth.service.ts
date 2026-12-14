@@ -96,7 +96,7 @@ export class AuthService {
             secure: false,
             sameSite: "Lax",
         });
-        this.user = this.normalizeUser(user);
+        this.user = new AuthUser(user);
         this.openIdToken = tokens.openId;
         this.changeStatus(true);
         this.assignUserToGroup();
@@ -107,14 +107,6 @@ export class AuthService {
 
         // Set user context for Sentry tracking
         this.setSentryUserContext();
-    }
-
-    /**
-     * Normalizes the identifier aliases returned by authentication endpoints
-     * and preserves authentication-specific user fields.
-     */
-    private normalizeUser(user: AuthUser): AuthUser {
-        return new AuthUser(user);
     }
 
     /**
@@ -336,7 +328,7 @@ export class AuthService {
                 })
                 .pipe(catchError(this.handleError))
                 .toPromise();
-            this.user = this.normalizeUser(response);
+            this.user = new AuthUser(response);
             this.assignUserToGroup();
             this.changeStatus(true);
 
