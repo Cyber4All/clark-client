@@ -129,10 +129,10 @@ export class User {
      * @memberof User
      */
     // Had to update the constructor to accept any type of user object
-    // because the backend now returns _id instead of userId and the
-    // frontend uses userId...
+    // because backend responses use id, userId, and _id while the frontend
+    // consistently consumes userId.
     constructor(user?: any) {
-        this._id = user?.userId || user?._id || "";
+        this._id = user?.userId || user?.id || user?._id || "";
         this._username = user?.username || "";
         this._name = user?.name || "";
         this._email = user?.email || "";
