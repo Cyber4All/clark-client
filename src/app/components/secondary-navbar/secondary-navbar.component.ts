@@ -6,6 +6,10 @@ import { NgIf, NgFor } from "@angular/common";
 import { ContextMenuComponent } from "../../shared/modules/contextmenu/context-menu/context-menu.component";
 import { RouterLink } from "@angular/router";
 import { CollectionsDropdownComponent } from "../../shared/components/collections-dropdown/collections-dropdown.component";
+import {
+    NAVBAR_BROWSE_LINKS,
+    NAVBAR_DESKTOP_MIN_WIDTH,
+} from "../navbar.config";
 
 @Component({
     selector: "clark-secondary-navbar",
@@ -27,7 +31,7 @@ export class SecondaryNavbarComponent implements OnInit {
     resourcesDropdown = false;
     browseDropdown = false;
     isDesktop = false;
-    resizeThreshold = 825;
+    readonly browseLinks = NAVBAR_BROWSE_LINKS;
 
     showNav: boolean;
     topics: Topic[];
@@ -39,7 +43,7 @@ export class SecondaryNavbarComponent implements OnInit {
 
     async ngOnInit(): Promise<void> {
         this.dropdowns.getTopicList();
-        this.isDesktop = window.innerWidth >= this.resizeThreshold;
+        this.resizeWindow();
         this.dropdowns.topicDropdown.subscribe((val) => {
             this.topicDropdown = val;
         });
@@ -70,8 +74,8 @@ export class SecondaryNavbarComponent implements OnInit {
         this.dropdowns.setNavbarStatus();
     }
 
-    @HostListener("window:resize", ["$event"])
+    @HostListener("window:resize")
     resizeWindow() {
-        this.isDesktop = window.innerWidth >= this.resizeThreshold;
+        this.isDesktop = window.innerWidth >= NAVBAR_DESKTOP_MIN_WIDTH;
     }
 }

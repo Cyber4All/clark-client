@@ -19,9 +19,18 @@
         (close)="dropdowns.closeAll()">
         <div #contextMenu>
             <ul>
-                <li [routerLink]="'/browse'">Browse Curriculum</li>
-                <li [routerLink]="'/playlists'">Browse Playlists</li>
-                <li (click)="utilityService.openCard()">Browse Resources</li>
+                <ng-container *ngFor="let link of browseLinks">
+                    <li
+                        *ngIf="link.route; else browseResources"
+                        [routerLink]="link.route">
+                        {{ link.label }}
+                    </li>
+                    <ng-template #browseResources>
+                        <li (click)="utilityService.openCard()">
+                            {{ link.label }}
+                        </li>
+                    </ng-template>
+                </ng-container>
             </ul>
         </div>
     </clark-context-menu>
