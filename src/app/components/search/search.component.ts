@@ -18,7 +18,15 @@ import { NgIf, NgTemplateOutlet, NgFor } from "@angular/common";
 import { VirtualScrollerModule } from "@iharbeck/ngx-virtual-scroller";
 import { VirtualScrollerComponent } from "@iharbeck/ngx-virtual-scroller";
 import { OrderBy } from "../../interfaces/query";
-
+import {
+    trigger,
+    transition,
+    style,
+    animate,
+    query,
+    animateChild,
+    sequence,
+} from "@angular/animations";
 
 @Component({
     selector: "clark-search",
@@ -32,6 +40,37 @@ import { OrderBy } from "../../interfaces/query";
         NgTemplateOutlet,
         NgFor,
         VirtualScrollerModule,
+    ],
+    animations: [
+        trigger("fade", [
+            transition(":enter", [
+                style({ opacity: 0 }),
+                animate("100ms", style({ opacity: 1 })),
+            ]),
+            transition(":leave", [
+                style({ opacity: 1 }),
+                animate("100ms", style({ opacity: 0 })),
+            ]),
+        ]),
+        trigger("scale", [
+            transition(":enter", [
+                style({ transform: "scale(0.8)", opacity: 0 }),
+                sequence([
+                    animate(
+                        "100ms 70ms ease-out",
+                        style({ transform: "scale(1)", opacity: 1 }),
+                    ),
+                    query("@*", animateChild(), { optional: true }),
+                ]),
+            ]),
+            transition(":leave", [
+                style({ transform: "scale(1)", opacity: 1 }),
+                animate(
+                    "100ms ease-out",
+                    style({ transform: "scale(0.8)", opacity: 0 }),
+                ),
+            ]),
+        ]),
     ],
 })
 export class SearchComponent implements OnInit, OnDestroy {

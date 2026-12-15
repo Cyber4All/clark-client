@@ -30,7 +30,10 @@
             </div>
         </form>
 
-        <ul *ngIf="showDropdown" class="learning-objects-dropdown__list">
+        <ul
+            [@scale]
+            *ngIf="showDropdown"
+            class="learning-objects-dropdown__list">
             <ng-container
                 *ngTemplateOutlet="
                     loading ? loadingTemplate : resultsTemplate
@@ -82,4 +85,8 @@
     <span class="user-dropdown__message"> No results! </span>
 </ng-template>
 
-<div class="overlay" (click)="closeResults()" *ngIf="showDropdown"></div>
+<div
+    [@fade]
+    class="overlay"
+    (click)="closeResults()"
+    *ngIf="showDropdown"></div>
