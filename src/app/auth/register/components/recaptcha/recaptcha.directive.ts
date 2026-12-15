@@ -5,6 +5,7 @@ import { Input } from "@angular/core";
 import { Directive } from "@angular/core";
 import {
     ControlValueAccessor,
+    NgControl,
     UntypedFormControl,
     Validators,
     NG_VALUE_ACCESSOR,
@@ -39,7 +40,8 @@ declare global {
     standalone: true,
 })
 export class RecaptchaDirective
-    implements OnInit, AfterViewInit, ControlValueAccessor {
+    implements OnInit, AfterViewInit, ControlValueAccessor
+{
     @Input() key: string;
     @Input() config: ReCaptchaConfig = {};
     @Input() lang: string;
@@ -83,8 +85,14 @@ export class RecaptchaDirective
     }
 
     ngAfterViewInit() {
-        this.control = this.injector.get(UntypedFormControl);
-        this.setValidators();
+        // FormControl instances are not DI providers; resolve the bound control
+        // through NgControl (provided by [formControl]/formControlName/ngModel).
+        // Looked up lazily to avoid a circular dependency with NG_VALUE_ACCESSOR.
+        const ngControl = this.injector.get(NgControl, null);
+        this.control = ngControl?.control as UntypedFormControl;
+        if (this.control) {
+            this.setValidators();
+        }
     }
 
     /**
