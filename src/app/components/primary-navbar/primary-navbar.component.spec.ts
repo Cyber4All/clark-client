@@ -1,9 +1,10 @@
+import { getDebugNode } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter, RouterLink } from "@angular/router";
 import { By } from "@angular/platform-browser";
 import { BehaviorSubject } from "rxjs";
-import { AuthService } from "app/core/auth-module/auth.service";
+import { AuthService, AuthUser } from "app/core/auth-module/auth.service";
 import { TopicsService } from "app/core/learning-object-module/topics/topics.service";
 import { NotificationService } from "app/core/notification-module/notification.service";
 import { UserService } from "app/core/user-module/user.service";
@@ -16,7 +17,7 @@ describe("PrimaryNavbarComponent", () => {
     let fixture: ComponentFixture<PrimaryNavbarComponent>;
     let root: HTMLElement;
     let auth: {
-        user?: { username: string; userId: string };
+        user?: AuthUser;
         isLoggedIn: BehaviorSubject<boolean>;
         headerName: string;
         hasCuratorAccess: jest.Mock;
@@ -70,6 +71,11 @@ describe("PrimaryNavbarComponent", () => {
 
     afterEach(() => Object.defineProperty(window, "innerWidth", innerWidth));
 
+    it("should create", () => {
+        fixture.detectChanges();
+        expect(fixture.componentInstance).toBeTruthy();
+    });
+
     it("shows the CLARK home link and desktop browse destinations in the mobile drawer", () => {
         setWidth(824);
         click('[aria-controls="mobile-menu"]');
@@ -105,7 +111,10 @@ describe("PrimaryNavbarComponent", () => {
     });
 
     it("uses the same role-gated account entries as the desktop dropdown", () => {
-        auth.user = { username: "test-user", userId: "user-id" };
+        auth.user = new AuthUser({
+            username: "test-user",
+            userId: "user-id",
+        });
         auth.isLoggedIn.next(true);
         setWidth(390);
         click('[aria-controls="mobile-menu"]');
@@ -148,5 +157,45 @@ describe("PrimaryNavbarComponent", () => {
         click('[aria-controls="mobile-search"]');
         click(".slideout-underlay");
         expect(panel.hasAttribute("inert")).toBe(true);
+    });
+
+    describe("My Playlist", () => {
+        beforeEach(() => {
+            auth.user = new AuthUser({
+                id: "authenticated-user-id",
+                username: "playlist-owner",
+                name: "Playlist Owner",
+                email: "owner@example.com",
+                accessGroups: ["user"],
+            });
+            auth.isLoggedIn.next(true);
+        });
+
+        // The desktop context menu is attached to the document body.
+        it.each([
+            {
+                view: "desktop",
+                width: 825,
+                trigger: ".desktop-navbar .username",
+                menu: ".context-popup",
+            },
+            {
+                view: "mobile",
+                width: 390,
+                trigger: '[aria-controls="mobile-menu"]',
+                menu: "#mobile-menu",
+            },
+        ])("includes userId in the $view link", ({ width, trigger, menu }) => {
+            setWidth(width);
+            click(trigger);
+            const playlist = Array.from(
+                document.querySelectorAll(`${menu} .menu-items li`),
+            ).find((item) => item.textContent.trim() === "My Playlist");
+            const link = getDebugNode(playlist)?.injector.get(RouterLink);
+
+            expect(link?.urlTree.toString()).toBe(
+                "/playlists?userId=authenticated-user-id",
+            );
+        });
     });
 });
