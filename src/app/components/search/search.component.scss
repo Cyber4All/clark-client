@@ -62,11 +62,6 @@ $buttonWidth: 135px;
     &:focus,
     &[aria-selected="true"] {
         background: rgba(8, 32, 63, 0.07);
-
-        .user-dropdown__action {
-            opacity: 1;
-            transform: scale(1);
-        }
     }
 }
 
@@ -205,6 +200,15 @@ $buttonWidth: 135px;
             }
         }
     }
+}
+
+.search-dropdown__message {
+    padding: 10px;
+    text-align: center;
+    color: var(--theme-text-muted);
+    width: 100%;
+    box-sizing: border-box;
+    display: block;
 }
 
 @keyframes right {
