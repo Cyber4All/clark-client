@@ -114,7 +114,7 @@ export class BuilderStore {
     public touched: boolean;
 
     // false until a save operation is successful, true after that
-    public savedCorrectly = false;
+    public errors = new Array<any>();
 
     /**
      * Public variable used in the file upload process to fire the bundling
@@ -455,7 +455,7 @@ export class BuilderStore {
                 this.titleService.setTitle(
                     "CLARK | " + this.learningObject.displayName,
                 );
-                this.savedCorrectly = true;
+                this.errors.pop();
                 return this.learningObject;
             })
             .catch((e) => {
@@ -619,7 +619,7 @@ export class BuilderStore {
             case BUILDER_ACTIONS.DELETE_FILES:
                 return await this.removeFiles(data.fileIds);
             case BUILDER_ACTIONS.CHANGE_STATUS:
-                if (this.savedCorrectly) {
+                if (this.errors.length === 0) {
                     return await this.changeStatus(data.status, data.reason);
                 } else {
                     return;
@@ -787,17 +787,20 @@ export class BuilderStore {
             this.outcomeService
                 .deleteOutcome(outcome.serviceId || outcome.id)
                 .then(() => {
-                    this.savedCorrectly = true;
+                    this.errors.pop();
                     this.serviceInteraction$.next(false);
                 })
                 .catch((e) => {
                     this.handleServiceError(e, BUILDER_ERRORS.DELETE_OUTCOME);
                 });
         } else {
-            this.savedCorrectly =
+            if (
                 this.validator.saveable &&
                 this.validator.submittable &&
-                this.validator.outcomeValidator.submittable;
+                this.validator.outcomeValidator.submittable
+            ) {
+                this.errors.pop();
+            }
         }
     }
 
@@ -831,10 +834,10 @@ export class BuilderStore {
         const error = this.validator.getOutcome(outcome.id);
 
         if (error) {
-            this.savedCorrectly = false;
+            this.errors.push(error);
             this.displayErrorMessage(error);
         } else {
-            this.savedCorrectly = true;
+            this.errors.pop();
         }
 
         if (outcome.bloom && outcome.verb && outcome.text) {
@@ -918,13 +921,9 @@ export class BuilderStore {
         const hasInvalidNameChange =
             dataProperties.includes("name") && !!this.validator.get("name");
 
-        if (!hasInvalidNameChange) {
-            this.learningObject = new LearningObject(learningObject);
-        }
+        this.learningObject = new LearningObject(learningObject);
 
-        if (this.validator.saveable) {
-            this.saveObject(data, true);
-        }
+        this.saveObject(data, true);
     }
 
     private addContributor(user: User) {
@@ -1305,7 +1304,7 @@ export class BuilderStore {
                 if (Object.keys(postCreateUpdates).length) {
                     this.updateLearningObject(postCreateUpdates);
                 } else {
-                    this.savedCorrectly = true;
+                    this.errors.pop();
                     this.serviceInteraction$.next(false);
                 }
             })
@@ -1396,10 +1395,10 @@ export class BuilderStore {
             .save(this.learningObject.id, object)
             .then(() => {
                 this.serviceInteraction$.next(false);
-                this.savedCorrectly = true;
+                this.errors.pop();
             })
             .catch((e) => {
-                this.savedCorrectly = false;
+                this.errors.push(e);
                 if (e.status === 400) {
                     const validationError = this.getServiceValidationError(e);
                     this.validator.errors.saveErrors.set(
@@ -1565,7 +1564,7 @@ export class BuilderStore {
                     "The outcome create response did not include a valid database ID.",
                 );
             }
-            this.savedCorrectly = true;
+            this.errors.pop();
         } catch (_error) {
             this.serviceInteraction$.next(null);
             this.serviceError$.next(BUILDER_ERRORS.INCOMPLETE_OUTCOME);
@@ -1640,14 +1639,14 @@ export class BuilderStore {
         try {
             await this.outcomeService.saveOutcome(updateValue as any);
             this.serviceInteraction$.next(false);
-            this.savedCorrectly = true;
+            this.errors.pop();
         } catch (e) {
             this.serviceInteraction$.next(null);
             this.handleServiceError(
                 e as HttpErrorResponse,
                 BUILDER_ERRORS.UPDATE_OUTCOME,
             );
-            this.savedCorrectly = false;
+            this.errors.push(e);
             throw e;
         }
     }

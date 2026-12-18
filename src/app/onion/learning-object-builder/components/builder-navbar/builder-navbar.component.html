@@ -86,7 +86,8 @@
                         good: !submissionError,
                         bad: validator.submissionMode && submissionError,
                         disabled:
-                            !auth.user?.emailVerified || !store.savedCorrectly,
+                            !auth.user?.emailVerified ||
+                            store.errors.length > 0,
                     }"
                     (activate)="auth.user?.emailVerified && triggerSubmit()">
                     <div

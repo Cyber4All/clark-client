@@ -165,7 +165,7 @@ export class ChangeStatusModalComponent implements OnInit {
     async updateStatus() {
         this.serviceInteraction = true;
         let unableToUpdate = false;
-        if (this.builderStore.savedCorrectly) {
+        if (this.builderStore.errors.length === 0) {
             await Promise.all([
                 this.builderStore
                     .execute(BUILDER_ACTIONS.CHANGE_STATUS, {

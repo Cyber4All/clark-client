@@ -19,16 +19,17 @@
                 *ngFor="let status of statuses"
                 class="status-item"
                 tip="Please fix your changes before changing the status."
-                [tipDisabled]="builderStore.savedCorrectly"
+                [tipDisabled]="builderStore.errors.length === 0"
                 tipPosition="top"
-                [class.status-item--disabled]="!builderStore.savedCorrectly"
-                [attr.aria-disabled]="!builderStore.savedCorrectly"
-                [attr.tabindex]="!builderStore.savedCorrectly ? -1 : 0"
+                [class.status-item--disabled]="builderStore.errors.length > 0"
+                [attr.aria-disabled]="builderStore.errors.length > 0"
+                [attr.tabindex]="builderStore.errors.length > 0 ? -1 : 0"
                 [style.cursor]="
-                    !builderStore.savedCorrectly ? 'not-allowed' : 'pointer'
+                    builderStore.errors.length > 0 ? 'not-allowed' : 'pointer'
                 "
                 (activate)="
-                    builderStore.savedCorrectly && (selectedStatus = status)
+                    builderStore.errors.length === 0 &&
+                        (selectedStatus = status)
                 ">
                 <clark-lo-status-indicator
                     [status]="status"></clark-lo-status-indicator>
