@@ -114,6 +114,13 @@ describe("AgenticBuilderPanelComponent", () => {
         fixture.detectChanges();
     });
 
+    it("does not restart settled files while the panel remains open", () => {
+        component.open = true;
+
+        expect(watchDocumentParsing).toHaveBeenCalledTimes(1);
+        expect(component.materialsReady).toBe(true);
+    });
+
     it.each([
         ["success", "Ready", ".far.fa-check-circle"],
         ["processing", "Parsing…", ".fas.fa-circle-notch.fa-spin"],

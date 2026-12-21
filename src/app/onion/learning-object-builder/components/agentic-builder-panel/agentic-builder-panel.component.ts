@@ -72,6 +72,7 @@ type ReviewField = "name" | "description";
 export class AgenticBuilderPanelComponent {
     @Output() closed = new EventEmitter<void>();
     @Input() set open(open: boolean) {
+        if (this.isOpen === open) return;
         this.isOpen = open;
         this.stopMaterialWatch();
         if (open) this.startMaterialWatch();

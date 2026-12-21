@@ -123,6 +123,21 @@ describe("FileService document parsing", () => {
         },
     );
 
+    it.each(["success", "partial_success", "failure", "cancelled"] as const)(
+        "stops polling after processing reaches %s",
+        (status) => {
+            get.mockReturnValueOnce(
+                of(response("processing")),
+            ).mockReturnValueOnce(of(response(status)));
+            watch();
+            jest.advanceTimersByTime(5 * EXPECTED_STATUS_POLL_INTERVAL_MS);
+
+            expect(statuses).toEqual(["queued", "processing", status]);
+            expect(subscription.closed).toBe(true);
+            expect(get).toHaveBeenCalledTimes(2);
+        },
+    );
+
     it("reports a changed file revision even when local metadata has no revision", () => {
         get.mockReturnValue(of(response("success", 2)));
         watch({ ...file, storageRevision: undefined });
