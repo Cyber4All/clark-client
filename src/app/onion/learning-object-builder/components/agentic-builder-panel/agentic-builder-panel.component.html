@@ -1,9 +1,5 @@
 <div
     class="agentic-builder-panel"
-    [class.agentic-builder-panel--entry]="!reviewing"
-    [class.agentic-builder-panel--review]="reviewing"
-    [style.top.px]="reviewing ? null : top"
-    [style.right.px]="reviewing ? 0 : right"
     role="dialog"
     aria-labelledby="agentic-builder-title"
     aria-modal="false">
@@ -23,8 +19,7 @@
     </header>
 
     <ng-container *ngIf="!reviewing; else reviewTemplate">
-        <div
-            class="agentic-builder-panel__content agentic-builder-panel__entry-content">
+        <div class="agentic-builder-panel__content">
             <p class="agentic-builder-panel__question">
                 Choose what you want CLARK to draft.
             </p>
@@ -54,6 +49,7 @@
                     ariaLabel="Learning Outcomes"
                     (selected)="toggleField('learningOutcomes')"></clark-pill>
             </div>
+            <ng-container *ngTemplateOutlet="parsingStatus"></ng-container>
             <p *ngIf="sectionErrors.name" class="section-error" role="alert">
                 Name: {{ sectionErrors.name }}
             </p>
@@ -81,6 +77,7 @@
     <ng-template #reviewTemplate>
         <div
             class="agentic-builder-panel__content agentic-builder-panel__review-content">
+            <ng-container *ngTemplateOutlet="parsingStatus"></ng-container>
             <section class="suggestion-section">
                 <div class="suggestion-section__topbar">
                     <h3 class="suggestion-section__heading">Name</h3>
@@ -92,7 +89,7 @@
                                 ? 'Suggest another name'
                                 : 'Suggest a name'
                         "
-                        [disabled]="loading.name"
+                        [disabled]="loading.name || !materialsReady"
                         [tip]="
                             loading.name
                                 ? 'Preparing name suggestion'
@@ -160,7 +157,7 @@
                                 ? 'Suggest another description'
                                 : 'Suggest a description'
                         "
-                        [disabled]="loading.description"
+                        [disabled]="loading.description || !materialsReady"
                         [tip]="
                             loading.description
                                 ? 'Preparing description suggestion'
@@ -287,7 +284,7 @@
                                 ? 'Suggest more learning outcomes'
                                 : 'Suggest learning outcomes'
                         "
-                        [disabled]="loading.learningOutcomes"
+                        [disabled]="loading.learningOutcomes || !materialsReady"
                         [tip]="
                             loading.learningOutcomes
                                 ? 'Preparing learning outcome suggestions'
@@ -371,12 +368,72 @@
         </div>
     </ng-template>
 
+    <ng-template #parsingStatus>
+        <section
+            *ngIf="parsingTree as tree"
+            class="agentic-builder-panel__parsing"
+            aria-labelledby="document-parser-materials-title">
+            <h3 id="document-parser-materials-title">Materials to parse</h3>
+            <div aria-live="polite">
+                <ng-container
+                    *ngTemplateOutlet="
+                        parsingDirectory;
+                        context: { $implicit: tree }
+                    "></ng-container>
+            </div>
+            <p *ngIf="parsingMessage as message" role="status">{{ message }}</p>
+        </section>
+    </ng-template>
+
+    <ng-template #parsingDirectory let-directory>
+        <ul>
+            @for (entry of directory.folders; track entry[0]) {
+                @let folder = entry[1];
+                @let expanded = !collapsedParsingFolders.has(folder.path);
+                <li>
+                    <details
+                        #disclosure
+                        [open]="expanded"
+                        (toggle)="
+                            setParsingFolderExpanded(
+                                folder.path,
+                                disclosure.open
+                            )
+                        ">
+                        <summary>{{ entry[0] }}</summary>
+                        <ng-container
+                            *ngTemplateOutlet="
+                                expanded ? parsingDirectory : null;
+                                context: { $implicit: folder }
+                            "></ng-container>
+                    </details>
+                </li>
+            }
+            <li
+                class="agentic-builder-panel__parsing-file"
+                *ngFor="let file of directory.files; trackBy: trackParsingFile">
+                <span>{{ file.name }}</span>
+                <span
+                    *ngIf="parsingStatusDisplay[file.status] as display"
+                    class="agentic-builder-panel__parsing-icon"
+                    [attr.data-status]="file.status"
+                    [tip]="display.label"
+                    tipPosition="left">
+                    <i [ngClass]="display.icon" aria-hidden="true"></i>
+                    <span class="visually-hidden">{{ display.label }}</span>
+                </span>
+            </li>
+        </ul>
+    </ng-template>
+
     <footer *ngIf="!reviewing" class="agentic-builder-panel__footer">
         <button
             *ngIf="!reviewing"
             type="button"
             class="button good"
-            [disabled]="anyLoading || !hasSelectedFields || applying"
+            [disabled]="
+                anyLoading || !hasSelectedFields || applying || !materialsReady
+            "
             (click)="stopDismissal($event); generateSelected()">
             {{ anyLoading ? "Building suggestions..." : "Build suggestions" }}
         </button>
