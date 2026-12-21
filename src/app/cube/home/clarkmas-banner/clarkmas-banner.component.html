@@ -4,7 +4,7 @@
             <img
                 src="/assets/images/clarkmas/title.svg"
                 width="2628"
-                height="792"
+                height="868"
                 alt="Teach Cyber this Holiday Season" />
         </h1>
         <p class="banner__description">
@@ -12,11 +12,19 @@
             <strong>free, ready-to-use cyber lessons</strong> and activities for
             elementary, middle, and high school students.
         </p>
-        <a
-            class="banner__action"
-            href="https://www.clark.center/playlists/6afde6839afd4b2539241b99">
-            Explore Winter Holiday Curriculum
-        </a>
+        <div class="banner__actions">
+            <a
+                class="banner__action"
+                href="https://www.clark.center/playlists/6afde6839afd4b2539241b99">
+                Explore Winter Holiday Curriculum
+            </a>
+            <a
+                class="banner__action banner__action--browse"
+                routerLink="/browse"
+                (click)="trackBrowse()">
+                Browse {{ numReleasedObjects() | number }}+ Learning Objects
+            </a>
+        </div>
     </div>
 
     <div class="banner__village" aria-hidden="true">

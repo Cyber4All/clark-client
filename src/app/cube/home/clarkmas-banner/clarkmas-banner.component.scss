@@ -1,5 +1,6 @@
 :host {
     display: block;
+    container-type: inline-size;
 }
 
 .banner {
@@ -9,6 +10,9 @@
     --clarkmas-text: #e4edf7;
     --clarkmas-action-background: #fcc456;
     --clarkmas-action-text: #011f48;
+    --clarkmas-padding-inline: 5.15vw;
+    --clarkmas-village-width: min(46.6cqw, 44rem);
+    --clarkmas-village-inset: 5.8cqw;
 
     position: relative;
     display: flex;
@@ -16,7 +20,7 @@
     box-sizing: border-box;
     // Match the desktop splash's 315px video, vertical padding, and border.
     min-height: 536px;
-    padding: 44px 5.15vw;
+    padding: 44px var(--clarkmas-padding-inline);
     background: linear-gradient(
         90deg,
         var(--clarkmas-background-start),
@@ -49,19 +53,32 @@
     letter-spacing: 0.03em;
 }
 
+.banner__actions {
+    display: flex;
+    gap: 8px;
+    // Leave a gutter before the absolutely positioned village artwork.
+    max-width: calc(
+        100cqw - var(--clarkmas-padding-inline) - var(
+                --clarkmas-village-width
+            ) - var(--clarkmas-village-inset) -
+            12px
+    );
+}
+
 .banner__action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
+    min-width: 0;
     min-height: 44px;
-    padding: 0.85em 1em;
+    padding: 0.5em 0.75em;
     border: 1px solid var(--clarkmas-action-text);
     border-radius: 0.55em;
     background-color: var(--clarkmas-action-background);
     color: var(--clarkmas-action-text);
     font-family: inherit;
-    font-size: clamp(1rem, 1.45vw, 1.875rem);
+    font-size: clamp(0.8125rem, 1.1vw, 1rem);
     font-weight: 700;
     line-height: 1.2;
     text-align: center;
@@ -76,11 +93,18 @@
     }
 }
 
+.banner__action--browse,
+.banner__action--browse:visited {
+    border-color: var(--clarkmas-text);
+    background-color: transparent;
+    color: var(--clarkmas-text);
+}
+
 .banner__village {
     position: absolute;
-    right: 5.8%;
+    right: var(--clarkmas-village-inset);
     bottom: 64px;
-    width: min(46.6%, 44rem);
+    width: var(--clarkmas-village-width);
     // Every village SVG uses the same viewBox to preserve layer alignment.
     aspect-ratio: 2416 / 1312;
     pointer-events: none;
@@ -98,7 +122,7 @@
     .banner {
         display: block;
         min-height: auto;
-        padding: 36px 5.15vw 28px;
+        padding: 36px var(--clarkmas-padding-inline) 28px;
     }
 
     .banner__content {
@@ -108,6 +132,12 @@
     .banner__description {
         max-width: 40ch;
         margin: 20px 0;
+    }
+
+    .banner__actions {
+        flex-direction: column;
+        align-items: flex-start;
+        max-width: none;
     }
 
     .banner__village {
