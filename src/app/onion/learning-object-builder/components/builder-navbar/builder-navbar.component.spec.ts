@@ -3,6 +3,16 @@ import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing";
 import { BuilderNavbarComponent } from "./builder-navbar.component";
 import { LearningObject } from "@entity";
 
+import { ActivatedRoute, Router } from "@angular/router";
+import { BehaviorSubject } from "rxjs";
+import { AuthService } from "app/core/auth-module/auth.service";
+import { CollectionService } from "app/core/collection-module/collections.service";
+import { BundlingService } from "app/core/learning-object-module/bundling/bundling.service";
+import { FileService } from "app/core/learning-object-module/file/file.service";
+import { ToastrOvenService } from "app/shared/modules/toaster/notification.service";
+import { BuilderStore } from "../../builder-store.service";
+import { LearningObjectValidator } from "../../validators/learning-object.validator";
+
 describe("BuilderNavbarComponent", () => {
     let component: BuilderNavbarComponent;
     let fixture: ComponentFixture<BuilderNavbarComponent>;
@@ -10,8 +20,31 @@ describe("BuilderNavbarComponent", () => {
     beforeEach(waitForAsync(() => {
         TestBed.configureTestingModule({
             imports: [BuilderNavbarComponent],
-            teardown: { destroyAfterEach: false },
-        }).compileComponents();
+            providers: [
+                { provide: Router, useValue: {} },
+                {
+                    provide: ActivatedRoute,
+                    useValue: { snapshot: { params: {} } },
+                },
+                { provide: AuthService, useValue: {} },
+                { provide: ToastrOvenService, useValue: {} },
+                { provide: CollectionService, useValue: {} },
+                { provide: LearningObjectValidator, useValue: {} },
+                { provide: BundlingService, useValue: {} },
+                { provide: FileService, useValue: {} },
+                {
+                    provide: BuilderStore,
+                    useValue: {
+                        serviceInteraction$: new BehaviorSubject(false),
+                        learningObjectEvent: new BehaviorSubject(undefined),
+                    },
+                },
+            ],
+        })
+            .overrideComponent(BuilderNavbarComponent, {
+                set: { template: "" },
+            })
+            .compileComponents();
     }));
 
     beforeEach(() => {
@@ -25,7 +58,7 @@ describe("BuilderNavbarComponent", () => {
     });
 });
 
-describe("BuilderNavbarComponent AI material eligibility", () => {
+describe("BuilderNavbarComponent document eligibility for Build with AI", () => {
     let component: BuilderNavbarComponent;
 
     const material = (extension: string): LearningObject.Material.File => ({
@@ -41,7 +74,7 @@ describe("BuilderNavbarComponent AI material eligibility", () => {
         component = Object.create(BuilderNavbarComponent.prototype);
         component.learningObject = new LearningObject();
         component.showAgenticBuilder = false;
-        component.hasReadyAiMaterials = false;
+        component.learningObject.id = "507f1f77bcf86cd799439012";
     });
 
     it.each(["docx", "html", "md", "pdf", "pptx", "txt", "xlsx", "PDF"])(
@@ -49,10 +82,7 @@ describe("BuilderNavbarComponent AI material eligibility", () => {
         (extension) => {
             component.learningObject.materials.files = [material(extension)];
             expect(component.hasSupportedMaterials).toBe(true);
-            expect(component.canGenerateWithAi).toBe(false);
-            component.toggleAgenticBuilder();
-            expect(component.showAgenticBuilder).toBe(false);
-            component.hasReadyAiMaterials = true;
+            expect(component.canOpenAiBuilder).toBe(true);
             component.toggleAgenticBuilder();
             expect(component.showAgenticBuilder).toBe(true);
         },
@@ -67,6 +97,13 @@ describe("BuilderNavbarComponent AI material eligibility", () => {
             expect(component.showAgenticBuilder).toBe(false);
         },
     );
+
+    it("requires the learning object to be saved", () => {
+        component.learningObject = new LearningObject();
+        component.learningObject.materials.files = [material("pdf")];
+
+        expect(component.canOpenAiBuilder).toBe(false);
+    });
 
     it("requires a supported file even when material URLs exist", () => {
         component.learningObject.materials.urls = [

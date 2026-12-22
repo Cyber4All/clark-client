@@ -7,28 +7,23 @@ import {
 } from "@angular/common/http";
 import {
     catchError,
-    distinctUntilChanged,
-    exhaustMap,
+    expand,
     map,
-    startWith,
     switchMap,
     takeUntil,
-    takeWhile,
     timeout,
 } from "rxjs/operators";
-import {
-    BehaviorSubject,
-    forkJoin,
-    Observable,
-    of,
-    Subject,
-    throwError,
-    timer,
-} from "rxjs";
+import { EMPTY, Observable, of, Subject, throwError, timer } from "rxjs";
 import { FileUploadMeta } from "app/onion/learning-object-builder/components/content-upload/app/services/typings";
 import { LearningObject } from "@entity";
 import { SOURCE_CODE_EXTENSIONS } from "./source.extensions";
-import type { FileProcessingStatusResponse } from "./file-processing-status.types";
+import type {
+    DocumentParserStatus,
+    FileProcessingStatusResponse,
+} from "./file-processing-status.types";
+
+const DOCUMENT_PARSER_STATUS_POLL_INTERVAL_MS = 5_000;
+const DOCUMENT_PARSER_STATUS_REQUEST_TIMEOUT_MS = 15_000;
 
 interface AddedFileMetadataResponse {
     id: string;
@@ -44,42 +39,16 @@ interface AddedFileMetadataResponse {
     downloadURL?: string;
 }
 
-// Matches DOCLING_SUPPORTED_EXTENSIONS in clark-service's Docling driver.
-const AI_MATERIAL_EXTENSIONS = new Set([
-    "docx",
-    "html",
-    "md",
-    "pdf",
-    "pptx",
-    "txt",
-    "xlsx",
-]);
-
 @Injectable({
     providedIn: "root",
 })
 export class FileService {
     private headers = new HttpHeaders();
-    private fileProcessingStatuses = new BehaviorSubject<
-        ReadonlyMap<string, string>
-    >(new Map());
-    readonly fileProcessingStatuses$ =
-        this.fileProcessingStatuses.asObservable();
-
     @Input()
     learningObject$: Observable<LearningObject> =
         new Observable<LearningObject>();
 
     constructor(private http: HttpClient) {}
-
-    /** Publishes a snapshot so later caller mutations cannot change emitted statuses. */
-    setFileProcessingStatuses(statuses: ReadonlyMap<string, string>): void {
-        this.fileProcessingStatuses.next(new Map(statuses));
-    }
-
-    static supportsAiExtraction(extension: string | undefined): boolean {
-        return AI_MATERIAL_EXTENSIONS.has(extension?.toLowerCase() ?? "");
-    }
 
     /** Gets the processing status for the file's current storage revision. */
     getFileProcessingStatus(
@@ -95,86 +64,58 @@ export class FileService {
         );
     }
 
-    /**
-     * Polls supported materials until one is processed. Changing files or revisions
-     * cancels old checks and resets readiness; unsubscribing stops all polling.
-     */
-    watchAiMaterialReadiness(
-        learningObjects: Observable<LearningObject | undefined>,
-    ): Observable<boolean> {
-        return learningObjects.pipe(
-            map((learningObject) => ({
-                learningObjectId: learningObject?.id,
-                files: (learningObject?.materials?.files ?? [])
-                    .filter(
-                        (file) =>
-                            file._id &&
-                            FileService.supportsAiExtraction(file.extension),
-                    )
-                    .map((file) => ({
-                        id: file._id,
-                        revision: file.storageRevision,
-                        date: file.date,
-                        extension: file.extension.toLowerCase(),
-                    }))
-                    .sort((left, right) => left.id.localeCompare(right.id)),
-            })),
-            distinctUntilChanged(
-                (previous, current) =>
-                    JSON.stringify(previous) === JSON.stringify(current),
+    /** Starts parsing once and watches the same file revision until it settles. */
+    watchDocumentParsing(
+        learningObjectId: string,
+        file: LearningObject.Material.File,
+    ): Observable<DocumentParserStatus> {
+        const statusFor = (
+            request: Observable<FileProcessingStatusResponse>,
+            revision: number | undefined,
+        ): Observable<FileProcessingStatusResponse | null> =>
+            request.pipe(
+                timeout(DOCUMENT_PARSER_STATUS_REQUEST_TIMEOUT_MS),
+                map((response) =>
+                    response?.fileId === file._id &&
+                    (revision === undefined ||
+                        response.storageRevision === revision)
+                        ? response
+                        : null,
+                ),
+                catchError(() => of(null)),
+            );
+
+        return statusFor(
+            this.http.post<FileProcessingStatusResponse>(
+                FILE_METADATA_ROUTES.START_FILE_PROCESSING(
+                    learningObjectId,
+                    file._id,
+                ),
+                {},
+                { headers: this.headers, withCredentials: true },
             ),
-            switchMap(({ learningObjectId, files }) => {
-                if (!learningObjectId || !files.length) return of(false);
-                const unavailableFiles = new Set<string>();
-                return timer(0, 5000).pipe(
-                    exhaustMap(() =>
-                        forkJoin(
-                            files.map((file) => {
-                                if (unavailableFiles.has(file.id))
-                                    return of(null);
-                                return this.getFileProcessingStatus(
-                                    learningObjectId,
-                                    file.id,
-                                ).pipe(
-                                    timeout(15000),
-                                    catchError((error: unknown) => {
-                                        if (
-                                            error instanceof
-                                                HttpErrorResponse &&
-                                            error.status >= 400 &&
-                                            error.status < 500 &&
-                                            error.status !== 408 &&
-                                            error.status !== 429
-                                        ) {
-                                            unavailableFiles.add(file.id);
-                                        }
-                                        return of(null);
-                                    }),
-                                );
-                            }),
+            file.storageRevision,
+        ).pipe(
+            expand((response) => {
+                if (
+                    response?.processingStatus !== "queued" &&
+                    response?.processingStatus !== "processing"
+                ) {
+                    return EMPTY;
+                }
+                return timer(DOCUMENT_PARSER_STATUS_POLL_INTERVAL_MS).pipe(
+                    switchMap(() =>
+                        statusFor(
+                            this.getFileProcessingStatus(
+                                learningObjectId,
+                                file._id,
+                            ),
+                            response.storageRevision,
                         ),
                     ),
-                    map((statuses) =>
-                        statuses.some(
-                            (status, index) =>
-                                status?.fileId === files[index].id &&
-                                (files[index].revision === undefined ||
-                                    status.storageRevision ===
-                                        files[index].revision) &&
-                                (status.processingStatus === "success" ||
-                                    status.processingStatus ===
-                                        "partial_success"),
-                        ),
-                    ),
-                    takeWhile(
-                        (ready) =>
-                            !ready && unavailableFiles.size < files.length,
-                        true,
-                    ),
-                    startWith(false),
                 );
             }),
-            distinctUntilChanged(),
+            map((response) => response?.processingStatus ?? "unavailable"),
         );
     }
 
