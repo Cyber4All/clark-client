@@ -34,16 +34,19 @@ $buttonWidth: 135px;
     padding: 0;
     margin: 0;
     position: absolute;
-    max-width: 100%;
+    box-sizing: border-box;
     width: 100%;
+    overflow: hidden;
     background: var(--theme-foreground-raised);
     border: 1px solid var(--theme-border);
-    border-radius: 2px;
-    box-shadow: 0 2px 6px 2px var(--theme-shadow);
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 6px 12px -4px var(--theme-shadow);
+    font-size: $small;
 
     virtual-scroller {
         max-height: 300px;
         min-height: 200px;
+        scrollbar-width: thin;
     }
 }
 
@@ -55,14 +58,18 @@ $buttonWidth: 135px;
     flex-direction: row;
     align-items: center;
     cursor: pointer;
-    padding-left: 10px;
+    padding: 0 10px;
     transition: background 0.2s ease;
 
     &:hover,
     &:focus,
     &[aria-selected="true"] {
-        background: rgba(8, 32, 63, 0.07);
+        background: var(--theme-foreground-selected);
     }
+}
+
+:host-context(.mid-bar) .search-options {
+    border-radius: 6px 6px 0 0;
 }
 
 .clark-search {
@@ -73,6 +80,19 @@ $buttonWidth: 135px;
         padding: 0px;
         box-sizing: border-box;
         background: var(--theme-foreground-raised);
+
+        &:has(> .learning-objects-dropdown__list) {
+            .input,
+            .input input,
+            .input .icon {
+                border-bottom-left-radius: 0;
+                border-bottom-right-radius: 0;
+            }
+
+            .input input {
+                border-bottom: none;
+            }
+        }
 
         .input {
             border-radius: 0px;
