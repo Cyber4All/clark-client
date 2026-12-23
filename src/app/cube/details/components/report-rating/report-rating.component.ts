@@ -22,7 +22,7 @@ export class ReportRatingComponent implements OnInit {
     @Output() submit: EventEmitter<{ concern: string; comment?: string }> =
         new EventEmitter();
 
-    types = ["It's inapropriate", "It's spam", "Other"];
+    types = ["It's inappropriate", "It's spam", "Other"];
 
     page = 1;
     type: number;

@@ -10,7 +10,7 @@
     background: var(--theme-foreground);
     color: var(--theme-text);
     position: relative;
-    z-index: 4;
+    z-index: 5;
 
     .nav-wrapper {
         margin: 0px;
@@ -148,7 +148,7 @@
     color: var(--theme-text);
     background-color: var(--theme-foreground);
     overflow-wrap: normal;
-    z-index: 4;
+    z-index: 5;
 
     &-logo {
         display: flex;
@@ -195,6 +195,8 @@
     background-color: var(--theme-foreground);
     display: flex;
     flex-direction: column;
+    justify-content: space-around;
+    z-index: 5;
     color: var(--theme-text-strong);
     transform: translateY(-100%);
     visibility: hidden;

@@ -2,6 +2,76 @@
 
 $buttonWidth: 135px;
 
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--theme-overlay);
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    & > div {
+        overflow: auto;
+        position: relative;
+    }
+
+    &.overlay--floating {
+        align-items: flex-start;
+        overflow: auto;
+
+        & > * {
+            margin: 60px 0;
+        }
+    }
+}
+
+.learning-objects-dropdown__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: absolute;
+    box-sizing: border-box;
+    width: 100%;
+    overflow: hidden;
+    background: var(--theme-foreground-raised);
+    border: 1px solid var(--theme-border);
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 6px 12px -4px var(--theme-shadow);
+    font-size: $small;
+
+    virtual-scroller {
+        max-height: 300px;
+        min-height: 200px;
+        scrollbar-width: thin;
+    }
+}
+
+.learning-object-dropdown__list-item {
+    height: 40px;
+    background: var(--theme-foreground-raised);
+    color: var(--theme-text);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    cursor: pointer;
+    padding: 0 10px;
+    transition: background 0.2s ease;
+
+    &:hover,
+    &:focus,
+    &[aria-selected="true"] {
+        background: var(--theme-foreground-selected);
+    }
+}
+
+:host-context(.mid-bar) .search-options {
+    border-radius: 6px 6px 0 0;
+}
+
 .clark-search {
     .search-options {
         z-index: 2;
@@ -9,6 +79,20 @@ $buttonWidth: 135px;
         height: 45px;
         padding: 0px;
         box-sizing: border-box;
+        background: var(--theme-foreground-raised);
+
+        &:has(> .learning-objects-dropdown__list) {
+            .input,
+            .input input,
+            .input .icon {
+                border-bottom-left-radius: 0;
+                border-bottom-right-radius: 0;
+            }
+
+            .input input {
+                border-bottom: none;
+            }
+        }
 
         .input {
             border-radius: 0px;
@@ -136,6 +220,15 @@ $buttonWidth: 135px;
             }
         }
     }
+}
+
+.search-dropdown__message {
+    padding: 10px;
+    text-align: center;
+    color: var(--theme-text-muted);
+    width: 100%;
+    box-sizing: border-box;
+    display: block;
 }
 
 @keyframes right {
