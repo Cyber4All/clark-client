@@ -1,0 +1,1782 @@
+{
+    "ticket": "SC-40720",
+    "repository": "clark-client",
+    "branch": "chore/sc-40720/deprecate-library-across-the-clark-ecosystem-client",
+    "scope": "Client saved-item Library deprecation; preserve Download History and shared dependencies",
+    "scan": {
+        "date": "2026-12-07",
+        "roots": ["src", "plans", "README.md", ".circleci"],
+        "terms": [
+            "library",
+            "NotificationCardComponent",
+            "clark-notification-card",
+            "download-history"
+        ],
+        "note": "References and line numbers are the pre-edit snapshot. Historical plans are context, not current endpoint contracts. No Library-specific analytics or monitoring event found in inspected source/config."
+    },
+    "entries": [
+        {
+            "file": "plans/sc-38529-add-organization-step-to-registration.execplan.md",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 133,
+                    "reference": "- Match the surrounding auth/register styling patterns instead of introducing a new component library pattern."
+                }
+            ]
+        },
+        {
+            "file": "src/index.html",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 60,
+                    "reference": "<title>CLARK | Cybersecurity Library</title>"
+                },
+                {
+                    "line": 63,
+                    "reference": "content=\"CLARK is a digital library that hosts diverse cybersecurity"
+                },
+                {
+                    "line": 69,
+                    "reference": "content=\"cybersecurity, cyber, security, cyber security, digital library, repository, quality curriculum, curriculum, curriculum management, education, cube\" />"
+                },
+                {
+                    "line": 80,
+                    "reference": "<!-- Font Awesome 5 Config *** MAKE SURE THIS LOADS BEFORE THE FONT AWESOME LIBRARY LOADS *** -->"
+                }
+            ]
+        },
+        {
+            "file": "plans/sc-39969-add-learning-object-to-playlist.execplan.md",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 7,
+                    "reference": "Authenticated users can add a learning object from its details page to an existing playlist or create a public/private playlist and add it in the same modal. Browse remains public-only; private playlists remain in the author's library."
+                },
+                {
+                    "line": 38,
+                    "reference": "- Decision: Carry optional owner-library return context in the details URL."
+                },
+                {
+                    "line": 48,
+                    "reference": "`ActionPanelComponent` opens `AddToPlaylistModalComponent`. The modal owns transient form/selection state and calls `PlaylistService`. `PlaylistsComponent` loads public Browse or a `userId` owner library and owns Browse ordering. `PlaylistCardComponent` carries optional return context into playlist details. No route-table, guard, interceptor, environment, or build configuration changes are required."
+                }
+            ]
+        },
+        {
+            "file": "plans/rating-comments-rich-text-editor.execplan.md",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 31,
+                    "reference": "Visual follow-up (2026-09-25): The library's encapsulated .st-toolbar selector outranked the global hide rule, leaving an empty padded toolbar strip. Increased specificity using the editor container (no deep selector), and similarly scoped toolbar spacing and editable-area rules. Chrome now explicitly checks that the native toolbar is hidden, the custom toolbar and editable area have no gap, and resizing is disabled. Build and browser checks passed. Earlier browser assertions did not check the empty toolbar's visibility."
+                },
+                {
+                    "line": 33,
+                    "reference": "Use a feature-local RatingEditorComponent for reviews. Its Angular template owns the heading select and the library's exported toolbar controls, eliminating DOM reparenting. Keep the existing library to satisfy builder reuse; its native editing commands are contained in this adapter rather than replacing the editor engine in this ticket. Keep component inputs/outputs typed, synchronize selection and formatting through the adapter, and use Angular lifecycle cleanup for document listeners. Preserve current visual sizing, inline heading behavior, keyboard shortcuts and sanitization."
+                },
+                {
+                    "line": 35,
+                    "reference": "- [x] (2026-09-25) Extracted RatingEditorComponent with Angular-owned heading select and exported library toolbar controls, accessible textbox attributes and typed inputs/outputs. Removed toolbar DOM reparenting. HostListener lifecycle handles listener cleanup."
+                },
+                {
+                    "line": 41,
+                    "reference": "Discovery: the library's mutation observer reports external writes as changes. RatingEditorComponent filters unchanged input echoes and keeps its own ngModel value, avoiding DOM replacement that destroys native undo history. Regression tests cover external reset silence and identity preservation when a parent echoes user input. No backend updates or editor-engine migration were performed."
+                },
+                {
+                    "line": 134,
+                    "reference": "- [x] Passed an empty string to the library for an absent comment; its direct innerHTML assignment otherwise renders literal undefined."
+                },
+                {
+                    "line": 135,
+                    "reference": "- [x] Replaced the library's format selector with one accessible native select above the toolbar. Track the heading at the caret; map plain text/div/p to one Paragraph option, and restore the selection when applying formatting."
+                },
+                {
+                    "line": 179,
+                    "reference": "- [x] 2026-09-21: Moved the existing stateful heading select inside the library toolbar using Renderer2 after view initialization (the library exposes no projection slot). Preserved the Angular-owned control and bindings. Chrome checks confirm toolbar placement, all four formats after typing, and desktop/mobile wrapping; Angular build passed."
+                }
+            ]
+        },
+        {
+            "file": "plans/two-tab-profile.execplan.md",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 103,
+                    "reference": "Compared index stages 2 and 3 for all seven unmerged files before resolving. Playlist files differ only in the existing feature's userId query support/public-only service method and regression test; keep those. The incoming profile-learning-objects code restores collection grouping, superseded by the requested flat presentation; keep the flat component/template and state inputs. Both metrics versions use learningObjectcuid; keep encoding from this branch. Preserve all unrelated incoming staged work (including rating, library and builder changes). Resolve and stage only the seven conflict paths plus this plan, then run profile/playlist/metrics tests and the Angular build. Do not commit or finish the merge automatically."
+                }
+            ]
+        },
+        {
+            "file": "src/app/components/primary-navbar/primary-navbar.component.html",
+            "classification": "retain",
+            "reason": "Both desktop and mobile navigation already link to /download-history; no Library navigation remains.",
+            "consumers": ["Desktop and mobile navigation"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 68,
+                    "reference": "[routerLink]=\"['/download-history']\""
+                },
+                {
+                    "line": 224,
+                    "reference": "<li [routerLink]=\"['/download-history']\">"
+                }
+            ]
+        },
+        {
+            "file": "plans/sc-39968-owner-playlist-management.execplan.md",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 44,
+                    "reference": "- Observation: The backend requires a `userId` query parameter to return the current owner's complete playlist library, including private playlists."
+                },
+                {
+                    "line": 77,
+                    "reference": "On the current user's filtered playlist library, add a right-aligned Add playlist action and a local title-and-description creation dialog. Reuse PlaylistService.createPlaylist; require a nonblank title and description and default visibility to private. Optional descriptions are deferred to another ticket; this client change uses the existing backend contract. Navigate to the returned playlist's details on success; preserve the form with a recoverable error on failure and prevent duplicate submits. This extends the existing page without changing routing definitions, guards, types, service contracts, environment configuration, or shared UI contracts."
+                },
+                {
+                    "line": 122,
+                    "reference": "- Playlist library navigation: “My Playlist” passes the signed-in `userId` as a query parameter; the library uses it to load only playlists belonging to that user."
+                }
+            ]
+        },
+        {
+            "file": "plans/sc-40720-deprecate-library-client.execplan.md",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 1,
+                    "reference": "# SC-40720: Deprecate Library client exposure"
+                },
+                {
+                    "line": 7,
+                    "reference": "Retire the remaining saved-item Library exposure while preserving Download History, downloads, shared pagination, playlists, browse, collections, and builder behavior."
+                },
+                {
+                    "line": 17,
+                    "reference": "The Library-named page/module and service now implement Download History. The only library URL is an alias to download-history. No saved-item Library API helper remains. Pagination is standalone and directly imported by browse and Cyberskills. Eager LibraryModule imports also register its empty child route in unrelated feature modules."
+                },
+                {
+                    "line": 24,
+                    "reference": "- Decision: Remove /library alias; preserve authenticated /download-history and its lazy module. Remove eager module imports from cube and collection, which already import standalone consumers."
+                },
+                {
+                    "line": 25,
+                    "reference": "Rationale: Old Library URLs should reach the existing not-found route, while Download History retains its AuthGuard and API."
+                },
+                {
+                    "line": 34,
+                    "reference": "src/app/cube/cube.routing.ts maps authenticated download-history to src/app/cube/library/library.module.ts and LibraryComponent. The component calls LibraryService.getDownloadHistory at /users/download-history. Details ActionPanel calls LibraryService.downloadBundle. Primary navbar already links to Download History. GuidelineFilterComponent and CyberskillsDashboardComponent directly import standalone PaginationComponent. LibraryModule is additionally imported eagerly by CubeModule and collection/CollectionModule. FAQ copy still advertises saving to Library."
+                },
+                {
+                    "line": 38,
+                    "reference": "Remove the old alias and stale FAQ claim, remove eager LibraryModule registrations, and disconnect the unused notification card from the download-history module. Retain its source if needed as documented legacy code; no user data operations are involved. Create an inventory of source references, consumers, historical documentation, and intentional exclusions. No guards, interceptors, shared UI contracts, state, types, service/API contracts, environment, or build configuration changes."
+                },
+                {
+                    "line": 42,
+                    "reference": "From clark-client run rg -n -i library src, inspect consumers, then apply scoped patches. Run npm run build and focused Jest tests for library service/page, pagination, action panel, browse, and playlists. Validate the inventory with JSON.parse and git diff --check."
+                },
+                {
+                    "line": 46,
+                    "reference": "Expect /library to fall through to NotFoundComponent; /download-history retains AuthGuard. Existing service tests prove download-history request behavior; page tests cover history and re-download behavior. Compile the complete app to check browse, collection, details, and builder dependency graphs. Manual authenticated checks remain necessary for real backend downloads, playlist editing, browse filters, collection pagination, and builder editing. Do not claim these were executed without evidence."
+                },
+                {
+                    "line": 54,
+                    "reference": "library-deprecation-inventory.json records classifications, consumers, retained dependencies, and verification outcomes. Historical plans and generic digital-library branding are retained."
+                },
+                {
+                    "line": 58,
+                    "reference": "LibraryService.getDownloadHistory, downloadBundle, DownloadHistoryItem, DOWNLOAD_HISTORY_ROUTE, PaginationComponent inputs/outputs, AuthGuard, and all external APIs retain their contracts. Gateway/service deprecation and database retention approval belong to separate tickets."
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/cube.routing.ts",
+            "classification": "remove",
+            "reason": "Legacy /library alias is the remaining route exposure.",
+            "consumers": ["Old /library bookmarks"],
+            "plannedChange": "Remove only /library redirect; existing wildcard renders NotFoundComponent. Preserve /download-history lazy loading and AuthGuard.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 127,
+                    "reference": "path: \"library\","
+                },
+                {
+                    "line": 128,
+                    "reference": "redirectTo: \"download-history\","
+                },
+                {
+                    "line": 132,
+                    "reference": "path: \"download-history\","
+                },
+                {
+                    "line": 134,
+                    "reference": "import(\"../cube/library/library.module\").then("
+                },
+                {
+                    "line": 135,
+                    "reference": "(l) => l.LibraryModule,"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/browse/components/guideline-filter/guideline-filter.component.ts",
+            "classification": "retain",
+            "reason": "Shared pagination used by supported browse filters, Cyberskills collections, and Download History.",
+            "consumers": [
+                "src/app/cube/browse/components/guideline-filter/guideline-filter.component.ts",
+                "src/app/collection/pages/cyberskills-dashboard/cyberskills-dashboard.component.ts",
+                "src/app/cube/library/library.component.ts"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 20,
+                    "reference": "import { PaginationComponent } from \"../../../library/components/pagination/pagination.component\";"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/library/library.module.ts",
+            "classification": "replace",
+            "reason": "Module serves supported Download History; notification card is unused by its template.",
+            "consumers": ["/download-history"],
+            "plannedChange": "Retain module and routing, remove unused NotificationCardComponent import/registration.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 3,
+                    "reference": "import { LibraryComponent } from \"./library.component\";"
+                },
+                {
+                    "line": 4,
+                    "reference": "import { NotificationCardComponent } from \"./components/notification-card/notification-card.component\";"
+                },
+                {
+                    "line": 12,
+                    "reference": "component: LibraryComponent,"
+                },
+                {
+                    "line": 23,
+                    "reference": "LibraryComponent,"
+                },
+                {
+                    "line": 24,
+                    "reference": "NotificationCardComponent,"
+                },
+                {
+                    "line": 29,
+                    "reference": "export class LibraryModule {}"
+                }
+            ]
+        },
+        {
+            "file": "plans/sc-39979-add-user-download-history-client.execplan.md",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 5,
+                    "reference": "Replace the authenticated user's legacy Library page with a Download History page backed by the new CLARK API endpoint. Users should be able to audit what they downloaded and when, without treating history as current authorization."
+                },
+                {
+                    "line": 19,
+                    "reference": "- [x] (2026-09-16 18:11Z) Re-audited the client after the Library endpoint retirement: startup, service, action panel, routing, navbar, usage metrics, and legacy Library item dependencies."
+                },
+                {
+                    "line": 20,
+                    "reference": "- [x] (2026-09-16 18:15Z) Removed retired Library/cart HTTP helpers, saved-item state, startup fetch, Library metrics request, and unused delete UI."
+                },
+                {
+                    "line": 25,
+                    "reference": "- [x] (2026-09-09 00:00Z) Inspected existing `/library` route, Library component, Library service, navbar links, download flow, and delete modal behavior."
+                },
+                {
+                    "line": 26,
+                    "reference": "- [x] (2026-09-09 00:00Z) Implemented `/download-history` route, `/library` redirect, and account/profile nav label updates."
+                },
+                {
+                    "line": 27,
+                    "reference": "- [x] (2026-09-09 00:00Z) Added typed download-history API client method."
+                },
+                {
+                    "line": 28,
+                    "reference": "- [x] (2026-09-09 00:00Z) Replaced Library page content with Download History list states and safe details navigation."
+                },
+                {
+                    "line": 34,
+                    "reference": "- The initial Download History implementation left the old Library service methods and their `/users/:username/library` route helpers in place. They must now be deleted rather than merely unused because the backend intentionally returns 404 for them."
+                },
+                {
+                    "line": 35,
+                    "reference": "- `UsageStatsService` still combines `STATS_ROUTES.LIBRARY_METRICS` with learning-object metrics. This retired metric request must be removed while preserving the learning-object statistics returned to callers."
+                },
+                {
+                    "line": 36,
+                    "reference": "- The details action panel currently records a Library save before downloading. Download must directly invoke the existing bundle endpoint and must retain its current access checks. An uncommitted one-line removal of the primary button's obsolete save handler was present before this implementation pass; it is consistent with this story and will be retained."
+                },
+                {
+                    "line": 37,
+                    "reference": "- The old `LibraryItemComponent` is no longer rendered by the Download History page and is not consumed elsewhere. It retains the retired delete/save UI and should be removed from the feature module."
+                },
+                {
+                    "line": 39,
+                    "reference": "- The old Library delete icon calls `libraryService.removeFromLibrary`, which removes saved Library items. It must not be reused for Download History because there is no delete-history endpoint."
+                },
+                {
+                    "line": 40,
+                    "reference": "- The existing details route requires an author username, but the download-history DTO only provides `cuid`, `version`, and `learningObjectId`. Downloads can safely reuse the bundle flow with `learningObjectId`; title links should not invent a details URL without author data."
+                },
+                {
+                    "line": 52,
+                    "reference": "- Decision: Stabilize in place by retaining the existing `LibraryService` file and injection token for Download History and bundle-download support, but remove all Library/cart state and endpoint methods."
+                },
+                {
+                    "line": 56,
+                    "reference": "- Decision: Return learning-object statistics directly instead of merging retired Library metrics."
+                },
+                {
+                    "line": 57,
+                    "reference": "Rationale: The Library metrics endpoint is no longer supported; its values are not required by the `LearningObjectStats` contract used by current consumers."
+                },
+                {
+                    "line": 60,
+                    "reference": "- Decision: Add `/download-history` and redirect `/library` to it."
+                },
+                {
+                    "line": 61,
+                    "reference": "Rationale: Product wants the old Library experience sunset while using a URL-safe route for the new page."
+                },
+                {
+                    "line": 65,
+                    "reference": "Rationale: The existing delete action is for saved Library items, not audit records."
+                },
+                {
+                    "line": 72,
+                    "reference": "The client no longer requests any retired `/users/:username/library` endpoint. `LibraryService` now contains only Download History retrieval and the existing bundle-download implementation. `ClarkComponent` no longer initializes a saved Library, the details action panel downloads directly through the supported bundle flow without saving/removing/checking Library state, and the obsolete Library item/delete component has been removed. `UsageStatsService` no longer calls retired Library metrics."
+                },
+                {
+                    "line": 74,
+                    "reference": "The existing Download History page remains at `/download-history`, with `/library` redirecting to it and both navbar variants labeled Download History. Unavailable records remain filtered from the history page as required by the preceding UI decision; focused tests cover that behavior alongside rendering, loading, empty, error/retry, pagination, and details navigation."
+                },
+                {
+                    "line": 78,
+                    "reference": "Implemented the client Download History page by reusing the old Library feature shell. `/download-history` now lazy-loads the page, `/library` redirects to it, and authenticated navbar entries point to Download History. The page calls `GET /users/download-history`, renders history rows with type, course/resource name, downloaded timestamp, unavailable state, loading, empty, error/retry, and load-more pagination. Available course/resource names fetch the current learning object and navigate to the details page; they do not download. The old Library rating column, download button, delete modal, and `removeFromLibrary` flow are not used."
+                },
+                {
+                    "line": 84,
+                    "reference": "The client is an Angular 18 SPA with lazy-loaded NgModule routes. The current Library feature lives under `src/app/cube/library`, with route registration in `src/app/cube/cube.routing.ts` and account dropdown links in `src/app/components/primary-navbar/primary-navbar.component.html`."
+                },
+                {
+                    "line": 86,
+                    "reference": "API access for the old Library page is in `src/app/core/library-module/library.service.ts` and `src/app/core/library-module/library.routes.ts`. The existing supported bundle download flow is `LibraryService.downloadBundle(BUNDLING_ROUTES.DOWNLOAD_BUNDLE(learningObjectId))`."
+                },
+                {
+                    "line": 92,
+                    "reference": "Reuse the existing Library module as the Download History page shell to minimize churn. Add a typed client request method for `GET /users/download-history`, then simplify `LibraryComponent` to load and render download-history rows with loading, empty, error, unavailable, and load-more states. Update navigation labels and route metadata."
+                },
+                {
+                    "line": 97,
+                    "reference": "2. Add `DownloadHistoryItem` and `DownloadHistoryResponse` types near the existing Library service."
+                },
+                {
+                    "line": 98,
+                    "reference": "3. Add `LibraryService.getDownloadHistory({ limit, cursor })`."
+                },
+                {
+                    "line": 99,
+                    "reference": "4. Replace old Library page template logic with Download History content."
+                },
+                {
+                    "line": 101,
+                    "reference": "6. Update `/library` routing to redirect to `/download-history`."
+                },
+                {
+                    "line": 110,
+                    "reference": "- Focused Jest tests for Library service/component."
+                },
+                {
+                    "line": 111,
+                    "reference": "- Manual validation: authenticated user can open `/download-history`, see rows newest first, load more when `nextCursor` exists, retry errors, and cannot delete history rows."
+                },
+                {
+                    "line": 115,
+                    "reference": "All changes are additive or scoped replacements in the Library feature. If the route replacement causes navigation issues, revert the route redirect and keep `/library` loading the same module while preserving Download History text and data."
+                },
+                {
+                    "line": 122,
+                    "reference": "npx jest src/app/cube/library/library.component.spec.ts --runInBand --no-cache --modulePaths '<rootDir>/src' --transform '{\"^.+\\\\.(ts|js|mjs|html)$\":[\"jest-preset-angular\",{\"tsconfig\":{\"target\":\"ES2016\",\"experimentalDecorators\":true,\"emitDecoratorMetadata\":true,\"esModuleInterop\":true},\"stringifyContentPathRegex\":\"\\\\.html$\",\"diagnostics\":false}]}'"
+                },
+                {
+                    "line": 127,
+                    "reference": "Backend endpoint: `GET /users/download-history?limit=20&cursor=<optional>`."
+                }
+            ]
+        },
+        {
+            "file": "plans/agentic-builder-suggestion-review.execplan.md",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 19,
+                    "reference": "- [x] (2026-10-12) Evaluated the library-backed diff iteration and removed it per the updated content-first UX direction, including its direct dependencies and reusable component."
+                }
+            ]
+        },
+        {
+            "file": "plans/library-download-history-pagination.execplan.md",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 5,
+                    "reference": "Update the Cube library download-history view to consume the page-based API response and show one page of up to 20 download-history records at a time. Users should be able to select numbered pages and navigate through all pages reported by the API without accumulating every page in the browser."
+                },
+                {
+                    "line": 9,
+                    "reference": "- [x] (2026-09-30) Read repository planning guidance and inspected the library component, service, route helper, pagination component, and nearby tests."
+                },
+                {
+                    "line": 11,
+                    "reference": "- [x] (2026-09-30) Updated the service request/response types for page-based pagination and fixed the default page size at 20 from the library view."
+                },
+                {
+                    "line": 12,
+                    "reference": "- [x] (2026-09-30) Updated the library component/template to load and display one page at a time using the existing numbered paginator."
+                },
+                {
+                    "line": 17,
+                    "reference": "- [x] (2026-10-02) Switched the library request to `availableOnly=true`, so the backend filters before pagination and the view receives only usable records."
+                },
+                {
+                    "line": 18,
+                    "reference": "- [x] (2026-10-02) Expanded library component coverage for initial/page-2 request flags, page replacement, backend-provided `totalPages`, available-only rows, and the empty state."
+                },
+                {
+                    "line": 21,
+                    "reference": "- [x] (2026-10-19) Restored complete-history rendering: removed `availableOnly` from the library request, added unavailable-item tooltips, and gated file links with `fileExists`."
+                },
+                {
+                    "line": 25,
+                    "reference": "- The library feature already has a standalone numbered `PaginationComponent`, but the library page currently renders a separate cursor-based “Load More” button instead of using it."
+                },
+                {
+                    "line": 34,
+                    "reference": "- Decision: Reuse the existing Cube library `PaginationComponent` without changing its public API."
+                },
+                {
+                    "line": 37,
+                    "reference": "- Decision: Render every record returned by the download-history endpoint."
+                },
+                {
+                    "line": 43,
+                    "reference": "Implemented page-based download-history pagination with complete-history rendering. The library requests every record page with `limit: 20`, preserves unavailable items, displays their names with file/bundle-specific tooltips, and prevents file links when `fileExists` is false. Jest execution remains blocked before test discovery by the repository’s `jest-preset-angular`/TypeScript tooling mismatch; formatting and diff checks pass, and Angular bundle compilation completes before the environment-dependent Google Fonts fetch fails."
+                },
+                {
+                    "line": 47,
+                    "reference": "The route is defined in `src/app/cube/cube.routing.ts` and lazy-loads `src/app/cube/library`. `LibraryComponent` calls `LibraryService.getDownloadHistory`, enriches available records with learning-object details, and renders the table. `LibraryService` builds the authenticated request to `src/app/core/library-module/library.routes.ts`. `src/app/cube/library/components/pagination/pagination.component.ts` is a reusable numbered paginator that emits the selected page number."
+                },
+                {
+                    "line": 49,
+                    "reference": "This is a local feature change across the library component, its domain service/type, template, and tests. It does not change routing, guards, interceptors, shared API boundaries beyond the library service method, state ownership, entities, environment configuration, or build behavior."
+                },
+                {
+                    "line": 53,
+                    "reference": "1. Change the download-history response model and service options to send `page` plus a fixed page size of 20, while retaining the authenticated request behavior."
+                },
+                {
+                    "line": 54,
+                    "reference": "2. Track the current page and total page count in `LibraryComponent`; replace cursor accumulation with replacement of the current page’s items."
+                },
+                {
+                    "line": 61,
+                    "reference": "- Edit `src/app/core/library-module/library.service.ts` and its spec to type and send `page`/`limit`."
+                },
+                {
+                    "line": 62,
+                    "reference": "- Edit `src/app/cube/library/library.component.ts`, `.html`, and tests to use page navigation."
+                },
+                {
+                    "line": 73,
+                    "reference": "- Run the library component and service Jest specs; run lint or a focused Angular build if practical."
+                },
+                {
+                    "line": 77,
+                    "reference": "The changes are additive and limited to the library feature. Re-running tests is safe. If the API still supports only cursor pagination in an environment, revert the service/component page-contract edits together and restore the existing cursor flow; do not leave mixed page and cursor parameters in the request path."
+                },
+                {
+                    "line": 85,
+                    "reference": "- API: `GET /users/download-history?page=<page>&limit=20` with the supplied page metadata."
+                },
+                {
+                    "line": 86,
+                    "reference": "- Service: `LibraryService.getDownloadHistory({ page, limit, availableOnly })` returns `DownloadHistoryResponse`."
+                },
+                {
+                    "line": 88,
+                    "reference": "- Tests: Jest specs under `src/app/cube/library` and `src/app/core/library-module`."
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/library/library.component.spec.ts",
+            "classification": "retain",
+            "reason": "Supports authenticated Download History, re-downloads, or bundle downloads.",
+            "consumers": [
+                "src/app/cube/library/library.component.ts",
+                "src/app/cube/details/components/action-panel/action-panel.component.ts",
+                "/download-history"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 5,
+                    "reference": "LibraryService,"
+                },
+                {
+                    "line": 6,
+                    "reference": "} from \"app/core/library-module/library.service\";"
+                },
+                {
+                    "line": 9,
+                    "reference": "import { LibraryComponent } from \"./library.component\";"
+                },
+                {
+                    "line": 15,
+                    "reference": "describe(\"LibraryComponent\", () => {"
+                },
+                {
+                    "line": 16,
+                    "reference": "let component: LibraryComponent;"
+                },
+                {
+                    "line": 17,
+                    "reference": "let fixture: ComponentFixture<LibraryComponent>;"
+                },
+                {
+                    "line": 18,
+                    "reference": "let libraryService: {"
+                },
+                {
+                    "line": 55,
+                    "reference": "fixture = TestBed.createComponent(LibraryComponent);"
+                },
+                {
+                    "line": 63,
+                    "reference": "libraryService = {"
+                },
+                {
+                    "line": 99,
+                    "reference": "imports: [LibraryComponent],"
+                },
+                {
+                    "line": 102,
+                    "reference": "provide: LibraryService,"
+                },
+                {
+                    "line": 103,
+                    "reference": "useValue: libraryService,"
+                },
+                {
+                    "line": 143,
+                    "reference": "expect(libraryService.getDownloadHistory).toHaveBeenCalledWith({"
+                },
+                {
+                    "line": 155,
+                    "reference": "libraryService.getDownloadHistory.mockResolvedValueOnce({ items: [] });"
+                },
+                {
+                    "line": 159,
+                    "reference": "expect(libraryService.getDownloadHistory).toHaveBeenCalledWith({"
+                },
+                {
+                    "line": 178,
+                    "reference": "libraryService.getDownloadHistory.mockResolvedValueOnce({"
+                },
+                {
+                    "line": 192,
+                    "reference": "By.css(\".download-history-table__row\"),"
+                },
+                {
+                    "line": 199,
+                    "reference": "By.css(\".download-history-unavailable-indicator\"),"
+                },
+                {
+                    "line": 207,
+                    "reference": "By.css(\".download-history-unavailable-title\"),"
+                },
+                {
+                    "line": 214,
+                    "reference": "libraryService.getDownloadHistory.mockReturnValueOnce("
+                },
+                {
+                    "line": 220,
+                    "reference": "fixture = TestBed.createComponent(LibraryComponent);"
+                },
+                {
+                    "line": 238,
+                    "reference": "libraryService.getDownloadHistory"
+                },
+                {
+                    "line": 255,
+                    "reference": "expect(libraryService.getDownloadHistory).toHaveBeenCalledTimes(2);"
+                },
+                {
+                    "line": 268,
+                    "reference": "libraryService.getDownloadHistory"
+                },
+                {
+                    "line": 293,
+                    "reference": "expect(libraryService.getDownloadHistory).toHaveBeenLastCalledWith({"
+                },
+                {
+                    "line": 328,
+                    "reference": ".queryAll(By.css(\".download-history-table__header div\"))"
+                },
+                {
+                    "line": 341,
+                    "reference": "By.css(\".library-item__download-button\"),"
+                },
+                {
+                    "line": 348,
+                    "reference": "libraryService.getDownloadHistory.mockResolvedValueOnce({"
+                },
+                {
+                    "line": 369,
+                    "reference": "By.css(\".download-history-table__row [role=cell]\"),"
+                },
+                {
+                    "line": 374,
+                    "reference": "fixture.debugElement.query(By.css(\".download-history-file-name\")),"
+                },
+                {
+                    "line": 382,
+                    "reference": "By.css(\".download-history-file-name\"),"
+                },
+                {
+                    "line": 385,
+                    "reference": "\"library-item__title-button\","
+                },
+                {
+                    "line": 400,
+                    "reference": "libraryService.getDownloadHistory.mockResolvedValueOnce({"
+                },
+                {
+                    "line": 407,
+                    "reference": "By.css(\".download-history-file-name\"),"
+                },
+                {
+                    "line": 417,
+                    "reference": "libraryService.getDownloadHistory.mockResolvedValueOnce({"
+                },
+                {
+                    "line": 424,
+                    "reference": "By.css(\".download-history-table__row [role=cell]\"),"
+                },
+                {
+                    "line": 428,
+                    "reference": "fixture.debugElement.query(By.css(\".download-history-file-name\")),"
+                },
+                {
+                    "line": 452,
+                    "reference": "By.css(\".download-history-file-name\"),"
+                },
+                {
+                    "line": 477,
+                    "reference": "fixture.debugElement.query(By.css(\".download-history-file-name\")),"
+                },
+                {
+                    "line": 499,
+                    "reference": "fixture.debugElement.query(By.css(\".download-history-file-name\")),"
+                },
+                {
+                    "line": 515,
+                    "reference": ".query(By.css(\".download-history-file-name\"))"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/library/library.component.html",
+            "classification": "retain",
+            "reason": "Supports authenticated Download History, re-downloads, or bundle downloads.",
+            "consumers": [
+                "src/app/cube/library/library.component.ts",
+                "src/app/cube/details/components/action-panel/action-panel.component.ts",
+                "/download-history"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 1,
+                    "reference": "<section class=\"library\">"
+                },
+                {
+                    "line": 2,
+                    "reference": "<div class=\"library__splash\">"
+                },
+                {
+                    "line": 3,
+                    "reference": "<div class=\"library__splash-container\">"
+                },
+                {
+                    "line": 4,
+                    "reference": "<h1 class=\"library__splash-container__title\">Download History</h1>"
+                },
+                {
+                    "line": 8,
+                    "reference": "<div class=\"library__content-container\">"
+                },
+                {
+                    "line": 9,
+                    "reference": "<div class=\"library__content-container__saved-items\">"
+                },
+                {
+                    "line": 10,
+                    "reference": "<h2 class=\"library-items__title\">Downloaded Items</h2>"
+                },
+                {
+                    "line": 14,
+                    "reference": "class=\"download-history-state\""
+                },
+                {
+                    "line": 22,
+                    "reference": "class=\"download-history-state\""
+                },
+                {
+                    "line": 49,
+                    "reference": "class=\"library-items__list-items\">"
+                },
+                {
+                    "line": 50,
+                    "reference": "<div class=\"download-history-table\" role=\"table\">"
+                },
+                {
+                    "line": 51,
+                    "reference": "<div class=\"download-history-table__header\" role=\"row\">"
+                },
+                {
+                    "line": 65,
+                    "reference": "class=\"download-history-table__row\""
+                },
+                {
+                    "line": 70,
+                    "reference": "'library-item__length ' + item.displayType"
+                },
+                {
+                    "line": 76,
+                    "reference": "<div class=\"download-history-table__type\" role=\"cell\">"
+                },
+                {
+                    "line": 80,
+                    "reference": "? 'fas fa-layer-group download-history-table__type-icon'"
+                },
+                {
+                    "line": 81,
+                    "reference": ": 'far fa-file download-history-table__type-icon'"
+                },
+                {
+                    "line": 88,
+                    "reference": "class=\"download-history-table__resource\""
+                },
+                {
+                    "line": 92,
+                    "reference": "class=\"library-item__title library-item__title-button\""
+                },
+                {
+                    "line": 98,
+                    "reference": "class=\"library-item__title download-history-unavailable-title\">"
+                },
+                {
+                    "line": 103,
+                    "reference": "class=\"download-history-unavailable-indicator\""
+                },
+                {
+                    "line": 122,
+                    "reference": "class=\"library-item__title library-item__title-button download-history-file-name\""
+                },
+                {
+                    "line": 126,
+                    "reference": "[class.download-history-file-name--has-path]=\""
+                },
+                {
+                    "line": 134,
+                    "reference": "class=\"download-history-file-name__short\""
+                },
+                {
+                    "line": 139,
+                    "reference": "class=\"download-history-file-name__path\""
+                },
+                {
+                    "line": 162,
+                    "reference": "class=\"download-history-state\""
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/library/library.component.ts",
+            "classification": "retain",
+            "reason": "Supports authenticated Download History, re-downloads, or bundle downloads.",
+            "consumers": [
+                "src/app/cube/library/library.component.ts",
+                "src/app/cube/details/components/action-panel/action-panel.component.ts",
+                "/download-history"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 4,
+                    "reference": "LibraryService,"
+                },
+                {
+                    "line": 5,
+                    "reference": "} from \"app/core/library-module/library.service\";"
+                },
+                {
+                    "line": 25,
+                    "reference": "selector: \"clark-library\","
+                },
+                {
+                    "line": 26,
+                    "reference": "templateUrl: \"./library.component.html\","
+                },
+                {
+                    "line": 27,
+                    "reference": "styleUrls: [\"./library.component.scss\"],"
+                },
+                {
+                    "line": 39,
+                    "reference": "export class LibraryComponent implements OnInit {"
+                },
+                {
+                    "line": 48,
+                    "reference": "public libraryService: LibraryService,"
+                },
+                {
+                    "line": 66,
+                    "reference": "const response = await this.libraryService.getDownloadHistory({"
+                }
+            ]
+        },
+        {
+            "file": "plans/modernize-playlists-page.execplan.md",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 113,
+                    "reference": "- Existing Sass variables in `_vars.scss` should be reused for CLARK blue, neutral colors, borders, and typography. No new icon library, image asset, or external dependency is needed."
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/library/library.component.scss",
+            "classification": "retain",
+            "reason": "Supports authenticated Download History, re-downloads, or bundle downloads.",
+            "consumers": [
+                "src/app/cube/library/library.component.ts",
+                "src/app/cube/details/components/action-panel/action-panel.component.ts",
+                "/download-history"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 3,
+                    "reference": ".library {"
+                },
+                {
+                    "line": 10,
+                    "reference": ".library__splash {"
+                },
+                {
+                    "line": 20,
+                    "reference": ".library__splash-container {"
+                },
+                {
+                    "line": 55,
+                    "reference": ".library__splash-container__title {"
+                },
+                {
+                    "line": 61,
+                    "reference": ".library__content-container {"
+                },
+                {
+                    "line": 68,
+                    "reference": ".library__content-container__saved-items {"
+                },
+                {
+                    "line": 74,
+                    "reference": ".library-items__title {"
+                },
+                {
+                    "line": 79,
+                    "reference": ".library-items__list-items {"
+                },
+                {
+                    "line": 84,
+                    "reference": ".download-history-table {"
+                },
+                {
+                    "line": 88,
+                    "reference": ".download-history-table__header,"
+                },
+                {
+                    "line": 89,
+                    "reference": ".download-history-table__row {"
+                },
+                {
+                    "line": 99,
+                    "reference": ".download-history-table__header {"
+                },
+                {
+                    "line": 107,
+                    "reference": ".download-history-table__row {"
+                },
+                {
+                    "line": 113,
+                    "reference": ".download-history-table__resource {"
+                },
+                {
+                    "line": 119,
+                    "reference": ".download-history-unavailable-title {"
+                },
+                {
+                    "line": 123,
+                    "reference": ".download-history-unavailable-indicator {"
+                },
+                {
+                    "line": 129,
+                    "reference": ".download-history-unavailable-indicator:focus-visible {"
+                },
+                {
+                    "line": 134,
+                    "reference": ".download-history-table__type {"
+                },
+                {
+                    "line": 140,
+                    "reference": ".download-history-table__type-icon {"
+                },
+                {
+                    "line": 144,
+                    "reference": ".download-history-file-name {"
+                },
+                {
+                    "line": 161,
+                    "reference": ".download-history-file-name__short,"
+                },
+                {
+                    "line": 162,
+                    "reference": ".download-history-file-name__path {"
+                },
+                {
+                    "line": 169,
+                    "reference": ".download-history-file-name__path {"
+                },
+                {
+                    "line": 173,
+                    "reference": ".download-history-file-name--has-path:hover .download-history-file-name__short,"
+                },
+                {
+                    "line": 174,
+                    "reference": ".download-history-file-name--has-path:focus .download-history-file-name__short {"
+                },
+                {
+                    "line": 178,
+                    "reference": ".download-history-file-name--has-path:hover .download-history-file-name__path,"
+                },
+                {
+                    "line": 179,
+                    "reference": ".download-history-file-name--has-path:focus .download-history-file-name__path {"
+                },
+                {
+                    "line": 187,
+                    "reference": ".download-history-file-name:focus-visible {"
+                },
+                {
+                    "line": 192,
+                    "reference": ".download-history-state {"
+                },
+                {
+                    "line": 197,
+                    "reference": ".library-item__length {"
+                },
+                {
+                    "line": 235,
+                    "reference": ".library-item__title {"
+                },
+                {
+                    "line": 245,
+                    "reference": ".library-item__title-button {"
+                },
+                {
+                    "line": 252,
+                    "reference": ".library-item__title-button:hover,"
+                },
+                {
+                    "line": 253,
+                    "reference": ".library-item__title-button:focus {"
+                },
+                {
+                    "line": 282,
+                    "reference": ".library-items__title {"
+                },
+                {
+                    "line": 286,
+                    "reference": ".download-history-table__header {"
+                },
+                {
+                    "line": 290,
+                    "reference": ".download-history-table__row {"
+                },
+                {
+                    "line": 297,
+                    "reference": ".download-history-table__row > div:nth-child(1),"
+                },
+                {
+                    "line": 298,
+                    "reference": ".download-history-table__row > div:nth-child(2),"
+                },
+                {
+                    "line": 299,
+                    "reference": ".download-history-table__row > div:nth-child(3),"
+                },
+                {
+                    "line": 300,
+                    "reference": ".download-history-table__row > div:nth-child(4),"
+                },
+                {
+                    "line": 301,
+                    "reference": ".download-history-table__row > div:nth-child(5) {"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/library/components/notification-card/notification-card.component.ts",
+            "classification": "retain",
+            "reason": "Disconnected legacy notification UI, no template consumers found; source retained to minimize deletions.",
+            "consumers": [
+                "Own unit test only after module registration removal"
+            ],
+            "plannedChange": "Disable by removing module registration; retain source and test.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 7,
+                    "reference": "selector: \"clark-notification-card\","
+                },
+                {
+                    "line": 13,
+                    "reference": "export class NotificationCardComponent implements OnInit {"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/library/components/notification-card/notification-card.component.spec.ts",
+            "classification": "retain",
+            "reason": "Disconnected legacy notification UI, no template consumers found; source retained to minimize deletions.",
+            "consumers": [
+                "Own unit test only after module registration removal"
+            ],
+            "plannedChange": "Disable by removing module registration; retain source and test.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 3,
+                    "reference": "import { NotificationCardComponent } from \"./notification-card.component\";"
+                },
+                {
+                    "line": 5,
+                    "reference": "describe(\"NotificationCardComponent\", () => {"
+                },
+                {
+                    "line": 6,
+                    "reference": "let component: NotificationCardComponent;"
+                },
+                {
+                    "line": 7,
+                    "reference": "let fixture: ComponentFixture<NotificationCardComponent>;"
+                },
+                {
+                    "line": 11,
+                    "reference": "imports: [NotificationCardComponent],"
+                },
+                {
+                    "line": 17,
+                    "reference": "fixture = TestBed.createComponent(NotificationCardComponent);"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/library/components/pagination/pagination.component.html",
+            "classification": "retain",
+            "reason": "Shared pagination used by supported browse filters, Cyberskills collections, and Download History.",
+            "consumers": [
+                "src/app/cube/browse/components/guideline-filter/guideline-filter.component.ts",
+                "src/app/collection/pages/cyberskills-dashboard/cyberskills-dashboard.component.ts",
+                "src/app/cube/library/library.component.ts"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 1,
+                    "reference": "<div class=\"library-items__pagination-container\">"
+                },
+                {
+                    "line": 3,
+                    "reference": "class=\"library-items__pagination-container__arrow-button\""
+                },
+                {
+                    "line": 11,
+                    "reference": "class=\"library-items__pagination-container__page-label\""
+                },
+                {
+                    "line": 17,
+                    "reference": "class=\"library-items__pagination-container__arrow-button\""
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/library/components/pagination/pagination.component.scss",
+            "classification": "retain",
+            "reason": "Shared pagination used by supported browse filters, Cyberskills collections, and Download History.",
+            "consumers": [
+                "src/app/cube/browse/components/guideline-filter/guideline-filter.component.ts",
+                "src/app/collection/pages/cyberskills-dashboard/cyberskills-dashboard.component.ts",
+                "src/app/cube/library/library.component.ts"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 3,
+                    "reference": ".library-items__pagination-container {"
+                },
+                {
+                    "line": 8,
+                    "reference": ".library-items__pagination-container__page-label {"
+                },
+                {
+                    "line": 14,
+                    "reference": ".library-items__pagination-container__arrow-button {"
+                },
+                {
+                    "line": 23,
+                    "reference": ".library-items__pagination-container__arrow-button:disabled {"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/usage-stats/usage-stats.component.ts",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 425,
+                    "reference": "* Library Service"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/playlists/playlists.component.ts",
+            "classification": "retain",
+            "reason": "Library terminology refers to playlist ownership and navigation, not saved-item Library APIs.",
+            "consumers": [
+                "Playlist creation, owner context, detail navigation and tests"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 104,
+                    "reference": "get isOwnLibrary(): boolean {"
+                },
+                {
+                    "line": 112,
+                    "reference": "if (!this.isOwnLibrary || this.creating) {"
+                },
+                {
+                    "line": 131,
+                    "reference": "if (!this.isOwnLibrary || this.creating || this.createForm.invalid) {"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/playlists/playlists.component.spec.ts",
+            "classification": "retain",
+            "reason": "Library terminology refers to playlist ownership and navigation, not saved-item Library APIs.",
+            "consumers": [
+                "Playlist creation, owner context, detail navigation and tests"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 52,
+                    "reference": "expect(component.isOwnLibrary).toBe(false);"
+                },
+                {
+                    "line": 88,
+                    "reference": "it(\"offers creation only on the signed-in user's library\", () => {"
+                },
+                {
+                    "line": 94,
+                    "reference": "expect(component.isOwnLibrary).toBe(true);"
+                },
+                {
+                    "line": 100,
+                    "reference": "it(\"does not open or create a playlist from someone else's library\", () => {"
+                },
+                {
+                    "line": 109,
+                    "reference": "expect(component.isOwnLibrary).toBe(false);"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/playlists/playlists.component.html",
+            "classification": "retain",
+            "reason": "Library terminology refers to playlist ownership and navigation, not saved-item Library APIs.",
+            "consumers": [
+                "Playlist creation, owner context, detail navigation and tests"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 20,
+                    "reference": "*ngIf=\"isOwnLibrary\""
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/about-us/components/about-clark/about-clark.component.html",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 31,
+                    "reference": "curriculum, the digital library system to"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/playlists/components/playlist-card/playlist-card.component.spec.ts",
+            "classification": "retain",
+            "reason": "Library terminology refers to playlist ownership and navigation, not saved-item Library APIs.",
+            "consumers": [
+                "Playlist creation, owner context, detail navigation and tests"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 35,
+                    "reference": "it(\"preserves owner-library URL context\", () => {"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/playlists/playlist-details/playlist-details.component.spec.ts",
+            "classification": "retain",
+            "reason": "Library terminology refers to playlist ownership and navigation, not saved-item Library APIs.",
+            "consumers": [
+                "Playlist creation, owner context, detail navigation and tests"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 29,
+                    "reference": "it(\"uses URL state to return to the source owner library\", () => {"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/details/components/action-panel/action-panel.component.spec.ts",
+            "classification": "retain",
+            "reason": "Details downloads use LibraryService.downloadBundle; preserve behavior and regression coverage.",
+            "consumers": ["Details ActionPanel download and playlist dialog"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 8,
+                    "reference": "const libraryService = {"
+                },
+                {
+                    "line": 21,
+                    "reference": "libraryService as any,"
+                },
+                {
+                    "line": 38,
+                    "reference": "return { component, libraryService, dialog, dialogRef, closed };"
+                },
+                {
+                    "line": 42,
+                    "reference": "const { component, libraryService } = createComponent();"
+                },
+                {
+                    "line": 46,
+                    "reference": "expect(libraryService.downloadBundle).toHaveBeenCalledWith("
+                },
+                {
+                    "line": 52,
+                    "reference": "const { component, libraryService } = createComponent();"
+                },
+                {
+                    "line": 57,
+                    "reference": "expect(libraryService.downloadBundle).not.toHaveBeenCalled();"
+                }
+            ]
+        },
+        {
+            "file": "src/_rating-rich-text.scss",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 15,
+                    "reference": "// Outrank the library's emulated-encapsulation selector so its empty"
+                },
+                {
+                    "line": 20,
+                    "reference": "// Compact library buttons keep the heading selector and all allowed controls"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/content-pages/about-us/copy.ts",
+            "classification": "replace",
+            "reason": "FAQ advertises the retired personal save-to-Library capability.",
+            "consumers": ["About/FAQ page"],
+            "plannedChange": "Remove that claim only; preserve general digital-library branding.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 12,
+                    "reference": "\"cybersecurity curricula. It includes a model for building curriculum, the digital library system, and \" +"
+                },
+                {
+                    "line": 68,
+                    "reference": "\"objects to their personalized CLARK library.\","
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/details/details.component.html",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 9,
+                    "reference": "To learn more about our process for this review please read our <a href=\"https://blogs.clark.center/the-relevant-solution-how-the-clark-library-handles-curriculum-relevancy-2faadbd35aa7\" target=\"_blank\">blog post</a>."
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/details/components/action-panel/action-panel.component.ts",
+            "classification": "retain",
+            "reason": "Details downloads use LibraryService.downloadBundle; preserve behavior and regression coverage.",
+            "consumers": ["Details ActionPanel download and playlist dialog"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 25,
+                    "reference": "import { LibraryService } from \"app/core/library-module/library.service\";"
+                },
+                {
+                    "line": 105,
+                    "reference": "private libraryService: LibraryService,"
+                },
+                {
+                    "line": 178,
+                    "reference": "await this.libraryService.downloadBundle("
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/details/components/rating-editor/rating-editor.component.ts",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 55,
+                    "reference": "// An empty library toolbar leaves the editable surface intact; this component"
+                },
+                {
+                    "line": 59,
+                    "reference": "// Inline sizes preserve mixed styles on one line; the library uses sizes 1–7."
+                },
+                {
+                    "line": 87,
+                    "reference": "// of its toolbar. The library renders a div, so supply textbox semantics."
+                },
+                {
+                    "line": 95,
+                    "reference": "// The library's DOM observer also reports external writes. Do not echo"
+                },
+                {
+                    "line": 213,
+                    "reference": "// The library only tracks its hidden toolbar. Mirror formatting state for"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/home/mission/mission.component.html",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 7,
+                    "reference": "includes a model for building curriculum, the digital library"
+                },
+                {
+                    "line": 66,
+                    "reference": "href=\"https://blogs.clark.center/the-relevant-solution-how-the-clark-library-handles-curriculum-relevancy-2faadbd35aa7\""
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/cube.module.ts",
+            "classification": "remove",
+            "reason": "Eager route-bearing LibraryModule import is redundant; supported components directly import standalone pagination.",
+            "consumers": ["CubeModule", "CollectionModule"],
+            "plannedChange": "Remove only LibraryModule import and registration; keep all other imports.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 45,
+                    "reference": "import { LibraryModule } from \"./library/library.module\";"
+                },
+                {
+                    "line": 80,
+                    "reference": "LibraryModule,"
+                }
+            ]
+        },
+        {
+            "file": "src/app/core/library-module/library.routes.ts",
+            "classification": "retain",
+            "reason": "Supports authenticated Download History, re-downloads, or bundle downloads.",
+            "consumers": [
+                "src/app/cube/library/library.component.ts",
+                "src/app/cube/details/components/action-panel/action-panel.component.ts",
+                "/download-history"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 11,
+                    "reference": "return `${environment.apiURL}/users/download-history?${query.toString()}`;"
+                }
+            ]
+        },
+        {
+            "file": "src/app/core/library-module/library.service.spec.ts",
+            "classification": "retain",
+            "reason": "Supports authenticated Download History, re-downloads, or bundle downloads.",
+            "consumers": [
+                "src/app/cube/library/library.component.ts",
+                "src/app/cube/details/components/action-panel/action-panel.component.ts",
+                "/download-history"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 9,
+                    "reference": "import { DOWNLOAD_HISTORY_ROUTE } from \"./library.routes\";"
+                },
+                {
+                    "line": 10,
+                    "reference": "import { LibraryService } from \"./library.service\";"
+                },
+                {
+                    "line": 12,
+                    "reference": "describe(\"LibraryService\", () => {"
+                },
+                {
+                    "line": 13,
+                    "reference": "let service: LibraryService;"
+                },
+                {
+                    "line": 20,
+                    "reference": "LibraryService,"
+                },
+                {
+                    "line": 38,
+                    "reference": "service = TestBed.inject(LibraryService);"
+                },
+                {
+                    "line": 65,
+                    "reference": "`${environment.apiURL}/users/download-history?page=2&limit=20&availableOnly=true`,"
+                },
+                {
+                    "line": 74,
+                    "reference": "it(\"exposes no retired Library endpoint helpers\", () => {"
+                }
+            ]
+        },
+        {
+            "file": "src/app/core/library-module/library.service.ts",
+            "classification": "retain",
+            "reason": "Supports authenticated Download History, re-downloads, or bundle downloads.",
+            "consumers": [
+                "src/app/cube/library/library.component.ts",
+                "src/app/cube/details/components/action-panel/action-panel.component.ts",
+                "/download-history"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 12,
+                    "reference": "import { DOWNLOAD_HISTORY_ROUTE } from \"./library.routes\";"
+                },
+                {
+                    "line": 49,
+                    "reference": "export class LibraryService {"
+                }
+            ]
+        },
+        {
+            "file": "src/app/collection/pages/cyberskills-dashboard/cyberskills-dashboard.component.ts",
+            "classification": "retain",
+            "reason": "Shared pagination used by supported browse filters, Cyberskills collections, and Download History.",
+            "consumers": [
+                "src/app/cube/browse/components/guideline-filter/guideline-filter.component.ts",
+                "src/app/collection/pages/cyberskills-dashboard/cyberskills-dashboard.component.ts",
+                "src/app/cube/library/library.component.ts"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 14,
+                    "reference": "import { PaginationComponent } from \"../../../cube/library/components/pagination/pagination.component\";"
+                }
+            ]
+        },
+        {
+            "file": "src/app/collection/pages/collection-ncyte/components/stats/stats.component.ts",
+            "classification": "retain",
+            "reason": "Generic branding, third-party library terminology, existing comments, or historical documentation; not saved-item Library functionality.",
+            "consumers": ["Existing application or documentation readers"],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 82,
+                    "reference": "* Library Service"
+                }
+            ]
+        },
+        {
+            "file": "src/app/collection/collection.module.ts",
+            "classification": "remove",
+            "reason": "Eager route-bearing LibraryModule import is redundant; supported components directly import standalone pagination.",
+            "consumers": ["CubeModule", "CollectionModule"],
+            "plannedChange": "Remove only LibraryModule import and registration; keep all other imports.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": [
+                {
+                    "line": 45,
+                    "reference": "import { LibraryModule } from \"../cube/library/library.module\";"
+                },
+                {
+                    "line": 73,
+                    "reference": "LibraryModule,"
+                }
+            ]
+        },
+        {
+            "file": "src/app/cube/library/components/pagination/pagination.component.ts",
+            "classification": "retain",
+            "reason": "Shared pagination used by supported browse filters, Cyberskills collections, and Download History.",
+            "consumers": [
+                "src/app/cube/browse/components/guideline-filter/guideline-filter.component.ts",
+                "src/app/collection/pages/cyberskills-dashboard/cyberskills-dashboard.component.ts",
+                "src/app/cube/library/library.component.ts"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": []
+        },
+        {
+            "file": "src/app/cube/library/components/pagination/pagination.component.spec.ts",
+            "classification": "retain",
+            "reason": "Shared pagination used by supported browse filters, Cyberskills collections, and Download History.",
+            "consumers": [
+                "src/app/cube/browse/components/guideline-filter/guideline-filter.component.ts",
+                "src/app/collection/pages/cyberskills-dashboard/cyberskills-dashboard.component.ts",
+                "src/app/cube/library/library.component.ts"
+            ],
+            "plannedChange": "Leave unchanged.",
+            "dependencyStatus": "Source references inspected; retained consumer contracts unchanged.",
+            "verificationStatus": "Source dependency audit complete; TypeScript passed. See validation for build/test blockers and browser checks not performed.",
+            "referencesBeforeChange": []
+        }
+    ],
+    "apiAudit": {
+        "retiredRoutes": [
+            "GET /users/:username/library",
+            "POST /users/:username/library",
+            "DELETE /users/:username/library/:id"
+        ],
+        "activeClientCallsFound": 0,
+        "retained": [
+            "GET /users/download-history",
+            "LibraryService.downloadBundle(url)",
+            "FileService download methods"
+        ]
+    },
+    "crossRepositoryWork": [
+        {
+            "classification": "approval-required",
+            "target": "Gateway and service Library routes, models, collections, indexes and saved records",
+            "plannedChange": "Separate tickets; inventory data and approve retention and rollback before destructive work.",
+            "dependencyStatus": "Not modified or validated by this client implementation."
+        }
+    ],
+    "dataProtection": {
+        "databaseChangesMade": false,
+        "destructiveChangesMade": false,
+        "sourceFilesDeleted": false,
+        "userDataIncluded": false,
+        "executableDeletionCommandsIncluded": false,
+        "retentionDecision": "Pending separate approved data plan"
+    },
+    "validation": {
+        "typecheck": "PASS: ./node_modules/.bin/tsc --noEmit -p src/tsconfig.app.json",
+        "routeAudit": "PASS: TypeScript AST confirms no library route, guarded lazy download-history, NotFound wildcard; eager imports absent.",
+        "json": "PASS: JSON.parse",
+        "build": "BLOCKED: npm run build reports NG6008 ContentUploadComponent standalone declaration and cascading NG6002. Component metadata is unchanged from HEAD.",
+        "focusedTests": "Default config fails before tests: configSet.processWithEsbuild is not a function. Command-line Angular transformer and app alias override: 4 suites passed (service, action-panel, pagination, playlists), 2 failed (Download History and Browse); 25 tests passed, 16 failed. Tested source/spec files are unchanged.",
+        "testFailureDetails": [
+            "Download History fixture renders loading state during async expectations.",
+            "Browse fixture lacks HttpClient provider."
+        ],
+        "manualChecks": "Not performed: authenticated browse, details, download/re-download, playlists, collections and builder require a running app/backend.",
+        "logs": [
+            "/tmp/sc-40720-client-build.log",
+            "/tmp/sc-40720-client-tests.log"
+        ]
+    }
+}
