@@ -74,7 +74,9 @@ describe("FileManagerComponent explorer operations", () => {
 
     it.each([
         ["", "guide.pdf", true, "A name is required."],
-        ["bad/name.pdf", "guide.pdf", true, "invalid character"],
+        ["bad/name.pdf", "guide.pdf", true, 'invalid character: "/"'],
+        [".", "guide.pdf", true, 'name "." is not allowed'],
+        ["..", "guide.pdf", true, 'name ".." is not allowed'],
         ["guide.txt", "guide.pdf", true, "extension"],
         ["guide.pdf", "guide.pdf", true, "different name"],
     ])("validates rename value %p", (name, original, isFile, message) => {

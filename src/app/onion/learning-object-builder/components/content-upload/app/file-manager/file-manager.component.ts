@@ -36,12 +36,14 @@ export function validateMaterialName(
 ): string | null {
     const trimmedName = name.trim();
     if (!trimmedName) return "A name is required.";
-    if (
-        trimmedName === "." ||
-        trimmedName === ".." ||
-        INVALID_MATERIAL_NAME_CHARACTERS.test(trimmedName)
-    ) {
-        return "The name contains an invalid character.";
+    if (trimmedName === "." || trimmedName === "..") {
+        return `The name "${trimmedName}" is not allowed.`;
+    }
+    const invalidCharacter = trimmedName.match(
+        INVALID_MATERIAL_NAME_CHARACTERS,
+    )?.[0];
+    if (invalidCharacter) {
+        return `The name contains an invalid character: "${invalidCharacter}".`;
     }
     if (trimmedName === originalName) return "Enter a different name.";
     if (isFile && getExtension(trimmedName) !== getExtension(originalName)) {
