@@ -71,9 +71,46 @@ export class FileManagementService {
                 this.startUploads(files, bucketPath, uploadUpdate$);
             })
             .catch((e) => {
-                uploadUpdate$.next({ type: "error", data: e });
+                const errorUpdate: UploadErrorUpdate = {
+                    type: "error",
+                    error: this.toUploadError(e),
+                };
+                uploadUpdate$.next(errorUpdate);
             });
         return uploadUpdate$;
+    }
+
+    /**
+     * Normalizes errors raised before any file upload starts (e.g. while fetching the file access id)
+     * into an Error instance. Unauthorized responses are mapped to a Credentials error so the
+     * consumer can attempt a credential refresh.
+     *
+     * @private
+     * @param {any} e [The raw error/rejection value]
+     * @returns {Error}
+     * @memberof FileManagementService
+     */
+    private toUploadError(e: any): Error {
+        if (e?.status === 401) {
+            const credentialsError = new Error(
+                e?.message || "Unauthorized to retrieve upload location.",
+            );
+            credentialsError.name = UploadErrorReason.Credentials;
+            return credentialsError;
+        }
+        if (e instanceof Error) {
+            return e;
+        }
+        const message =
+            typeof e === "string"
+                ? e
+                : e?.message ||
+                  "An unknown error occurred while starting upload.";
+        const error = new Error(message);
+        if (e?.name) {
+            error.name = e.name;
+        }
+        return error;
     }
 
     /**
