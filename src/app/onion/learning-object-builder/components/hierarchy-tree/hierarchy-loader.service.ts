@@ -223,7 +223,13 @@ export class HierarchyLoaderService implements OnDestroy {
                             parentReadOnly: !node.editable,
                             ancestors: new Set([...ctx.ancestors, payload.id]),
                             depth: ctx.depth + 1,
-                        }).pipe(map((kids) => ({ ...node, children: kids })));
+                        }).pipe(
+                            map((kids) => ({
+                                ...node,
+                                children: kids,
+                                expanded: kids.length > 0,
+                            })),
+                        );
                     }),
                 );
             }),

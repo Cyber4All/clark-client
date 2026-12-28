@@ -1164,7 +1164,7 @@ describe("HierarchyTreeComponent (integration)", () => {
             expect(searchLinkCandidates).toHaveBeenCalledTimes(2);
         }));
 
-        it("shows the linked object's inherited objects under it", fakeAsync(() => {
+        it("shows inherited objects immediately after linking", fakeAsync(() => {
             loadLinkedSubtree.mockReturnValue(
                 of([
                     {
@@ -1178,9 +1178,6 @@ describe("HierarchyTreeComponent (integration)", () => {
                 ]),
             );
             linkViaMenu("unit-foundations");
-            // Like a loaded hierarchy, a linked branch starts collapsed.
-            viewService.toggleExpanded("unit-foundations/rel-1");
-            fixture.detectChanges();
 
             const row = fixture.nativeElement.querySelector(
                 '.node-row[data-node-id="unit-foundations/rel-1/inh"]',
@@ -1286,7 +1283,6 @@ describe("HierarchyTreeComponent (integration)", () => {
                 linkViaMenu("unit-foundations");
                 escapeKey();
                 flush();
-                viewService.toggleExpanded("unit-foundations/rel-1");
                 fixture.detectChanges();
 
                 chooseViewDetails("unit-foundations/rel-1/inh");

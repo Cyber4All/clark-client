@@ -321,8 +321,8 @@ export class HierarchyViewService {
     }
 
     /**
-     * Replace the children of the node `nodeId`, keeping everything else as it
-     * is. Used to attach the inherited subtree of a freshly linked object
+     * Replace children and open a new branch unless the user already toggled it.
+     * Used to attach the inherited subtree of a freshly linked object
      * (sc-40641). Returns false when the node is unknown.
      */
     setChildrenOf(nodeId: string, children: HierarchyNode[]): boolean {
@@ -331,7 +331,13 @@ export class HierarchyViewService {
         }
         this.treeSubject.next(
             mapNodes(this.treeSubject.value, (node) =>
-                node.id === nodeId ? { ...node, children } : node,
+                node.id === nodeId
+                    ? {
+                          ...node,
+                          children,
+                          expanded: node.expanded ?? children.length > 0,
+                      }
+                    : node,
             ),
         );
 
