@@ -41,7 +41,11 @@ describe("HierarchyTreeComponent load states", () => {
                 {
                     // Editing is covered by hierarchy-edit.service.spec.ts.
                     provide: HierarchyEditService,
-                    useValue: { saving: false, saving$: of(false) },
+                    useValue: {
+                        saving: false,
+                        saving$: of(false),
+                        canEditLength: () => false,
+                    },
                 },
                 {
                     provide: ToastrOvenService,

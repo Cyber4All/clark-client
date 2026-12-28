@@ -1,0 +1,36 @@
+<button
+    class="length-trigger"
+    type="button"
+    [matMenuTriggerFor]="choices.length ? menu : null"
+    aria-haspopup="menu"
+    [disabled]="edits.saving"
+    [attr.aria-label]="
+        'Change length of ' +
+        node.name +
+        ', currently ' +
+        (node.length | titlecase)
+    "
+    (pointerdown)="$event.stopPropagation()"
+    (mousedown)="$event.stopPropagation()"
+    (touchstart)="$event.stopPropagation()"
+    (click)="loadChoices()"
+    (blur)="cancelCheck()"
+    (keydown.escape)="cancelCheck()"
+    (menuClosed)="choices = []">
+    <ng-container
+        *ngTemplateOutlet="
+            badge;
+            context: { $implicit: node.length }
+        "></ng-container>
+</button>
+<mat-menu #menu="matMenu">
+    @for (length of choices; track length) {
+        <button mat-menu-item (click)="selected.emit(length)">
+            <ng-container
+                *ngTemplateOutlet="
+                    badge;
+                    context: { $implicit: length }
+                "></ng-container>
+        </button>
+    }
+</mat-menu>

@@ -1,3 +1,4 @@
+import { LearningObject } from "@entity";
 import { Injectable } from "@angular/core";
 import { BehaviorSubject, Observable } from "rxjs";
 import { HierarchyNode, MoveDestination } from "./hierarchy-tree.types";
@@ -35,6 +36,15 @@ export class HierarchyViewService {
     /** Replace the whole tree (used by tests and, later, real data loads). */
     setTree(tree: HierarchyNode[]): void {
         this.treeSubject.next(tree);
+    }
+
+    /** A shared child has one saved length across all occurrences. */
+    setLength(id: string, length: HierarchyNode["length"]): void {
+        this.treeSubject.next(
+            mapNodes(this.tree, (node) =>
+                learningObjectIdOf(node) === id ? { ...node, length } : node,
+            ),
+        );
     }
 
     /** Toggle expand/collapse for the node with the given id. */
@@ -306,6 +316,25 @@ export class HierarchyViewService {
         const node = findNode(this.treeSubject.value, nodeId);
 
         return !!node && node.editable && canHaveChildren(node.length);
+    }
+
+    private indexedTree?: HierarchyNode[];
+    private readonly micromoduleChildren = new Set<string>();
+
+    /** A shared child is constrained even under a different parent. */
+    hasMicromoduleParent(id: string): boolean {
+        if (this.indexedTree !== this.tree) {
+            this.indexedTree = this.tree;
+            this.micromoduleChildren.clear();
+            walk(this.tree, (parent) => {
+                if (parent.length === LearningObject.Length.MICROMODULE) {
+                    for (const child of parent.children) {
+                        this.micromoduleChildren.add(learningObjectIdOf(child));
+                    }
+                }
+            });
+        }
+        return this.micromoduleChildren.has(id);
     }
 
     /** Whether any node in the tree stands for the learning object `id`. */

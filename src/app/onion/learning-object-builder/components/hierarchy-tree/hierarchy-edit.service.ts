@@ -1,5 +1,14 @@
+import { AuthService } from "../../../../core/auth-module/auth.service";
 import { Injectable } from "@angular/core";
-import { BehaviorSubject, defer, from, Observable, of, throwError } from "rxjs";
+import {
+    BehaviorSubject,
+    defer,
+    forkJoin,
+    from,
+    Observable,
+    of,
+    throwError,
+} from "rxjs";
 import { catchError, finalize, map, switchMap } from "rxjs/operators";
 import { LearningObjectService } from "../../../../core/learning-object-module/learning-object/learning-object.service";
 import { LearningObject } from "@entity";
@@ -7,7 +16,11 @@ import { HierarchyViewService } from "./hierarchy-view.service";
 import { HierarchyLoaderService } from "./hierarchy-loader.service";
 import { HierarchyNode, NewChildRequest } from "./hierarchy-tree.types";
 import { authorIdentity, builderIdentity } from "./hierarchy-node.mapper";
-import { canHaveChildren, isValidChildLength } from "./hierarchy-length.util";
+import {
+    canHaveChildren,
+    isValidChildLength,
+    LENGTH_ORDER,
+} from "./hierarchy-length.util";
 
 /**
  * Characters the API refuses in a learning object name. Mirrors
@@ -127,11 +140,95 @@ export class HierarchyEditService {
         private learningObjectService: LearningObjectService,
         private viewService: HierarchyViewService,
         private loader: HierarchyLoaderService,
+        private auth: AuthService,
     ) {}
 
     /** Synchronous snapshot of {@link saving$}. */
     get saving(): boolean {
         return this.savingSubject.value;
+    }
+
+    canEditLength(node: HierarchyNode): boolean {
+        return (
+            !!node.learningObjectId &&
+            node.editable &&
+            !!node.authorUsername &&
+            node.authorUsername === this.auth.username &&
+            !this.viewService.hasMicromoduleParent(node.learningObjectId)
+        );
+    }
+
+    // The current tree may omit other parents or descendants of a legacy Nanomodule.
+    lengthChoices(node: HierarchyNode): Observable<LearningObject.Length[]> {
+        const parent = this.viewService.getParent(node.id);
+        if (
+            !parent ||
+            !this.canEditLength(node) ||
+            this.viewService.getNode(node.id) !== node
+        ) {
+            return this.refuse("invalid");
+        }
+        const id = learningObjectIdOf(node);
+        return defer(() =>
+            forkJoin([
+                this.learningObjectService.getLearningObjectParents(id),
+                this.learningObjectService.getLearningObjectChildren(id),
+            ]),
+        ).pipe(
+            map(([parents, children]) => {
+                if (
+                    parents.some(
+                        (parent) =>
+                            parent.length === LearningObject.Length.MICROMODULE,
+                    )
+                ) {
+                    return [];
+                }
+                return LENGTH_ORDER.filter(
+                    (length) =>
+                        length !== node.length &&
+                        isValidChildLength(parent.length, length) &&
+                        parents.every((p) =>
+                            isValidChildLength(p.length, length),
+                        ) &&
+                        node.children.every((c) =>
+                            isValidChildLength(length, c.length),
+                        ) &&
+                        children.every((c) =>
+                            isValidChildLength(length, c.length),
+                        ),
+                );
+            }),
+        );
+    }
+
+    changeLength(
+        node: HierarchyNode,
+        length: LearningObject.Length,
+    ): Observable<void> {
+        return defer(() => {
+            if (this.saving) {
+                return this.refuse("busy");
+            }
+            this.savingSubject.next(true);
+            const id = learningObjectIdOf(node);
+            return this.lengthChoices(node).pipe(
+                switchMap((choices) => {
+                    if (
+                        !choices.includes(length) ||
+                        this.viewService.getNode(node.id) !== node ||
+                        !this.canEditLength(node)
+                    ) {
+                        return this.refuse("invalid");
+                    }
+                    return from(
+                        this.learningObjectService.save(id, { length }),
+                    );
+                }),
+                map(() => this.viewService.setLength(id, length)),
+                finalize(() => this.savingSubject.next(false)),
+            );
+        });
     }
 
     /**
@@ -338,6 +435,7 @@ export class HierarchyEditService {
                                 {
                                     learningObjectId: childId,
                                     ...builderIdentity(created),
+                                    authorUsername: this.auth.username,
                                     name,
                                     length: request.length,
                                     editable: true,

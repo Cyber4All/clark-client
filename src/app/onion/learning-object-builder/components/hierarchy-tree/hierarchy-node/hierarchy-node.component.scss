@@ -13,7 +13,6 @@ $line-w: 2px;
 
 $course: #0b3a57;
 $micro: #4a6286;
-$nano: #a45b57;
 
 $text: #1f2a33;
 $node-gutter: 40px;
@@ -203,7 +202,6 @@ $elbow-top: 30px; // distance from a branch wrapper's top down to the elbow
     line-height: 1;
     padding: 7px 12px;
     border-radius: 4px;
-    color: #fff;
     font-weight: 600;
     letter-spacing: 0.1px;
     white-space: nowrap;
@@ -219,17 +217,20 @@ $elbow-top: 30px; // distance from a branch wrapper's top down to the elbow
     }
 
     &--course {
-        background: $course;
+        background: var(--theme-action-primary);
+        color: var(--theme-action-on-primary);
     }
 
     &--unit,
     &--module,
     &--micromodule {
-        background: $micro;
+        background: var(--theme-action-secondary);
+        color: var(--theme-action-on-secondary);
     }
 
     &--nanomodule {
-        background: $nano;
+        background: var(--theme-status-error);
+        color: var(--theme-action-on-status);
     }
 }
 

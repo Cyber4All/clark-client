@@ -171,12 +171,34 @@ export class HierarchyTreeComponent implements OnInit, OnChanges, OnDestroy {
     readonly canMove = (nodeId: string): boolean =>
         !this.editService.saving && this.viewService.canMove(nodeId);
 
+    readonly canEditLength = (node: HierarchyNode): boolean =>
+        this.editService.canEditLength(node);
+
     /**
      * Whether a new child may be created under a node; handed to each node.
      * Like {@link canMove}, nothing starts while a change is saving.
      */
     readonly canAddChild = (nodeId: string): boolean =>
         !this.editService.saving && this.viewService.canAddChild(nodeId);
+
+    onChangeLength(node: HierarchyNode, length: LearningObject.Length): void {
+        this.editService
+            .changeLength(node, length)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+                next: () => {
+                    const message = `Changed “${node.name}” to ${length}.`;
+                    this.notifications.success("Length updated", message);
+                    this.liveAnnouncer.announce(message, "polite");
+                },
+                error: () => {
+                    const message =
+                        "Couldn’t save this length. Reopen the badge to check available lengths.";
+                    this.notifications.error("Length unchanged", message);
+                    this.liveAnnouncer.announce(message, "assertive");
+                },
+            });
+    }
 
     onToggleExpanded(id: string): void {
         this.viewService.toggleExpanded(id);

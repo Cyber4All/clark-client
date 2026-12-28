@@ -1,4 +1,11 @@
-import { NgClass, NgFor, NgIf, TitleCasePipe } from "@angular/common";
+import { ChildLengthComponent } from "./child-length/child-length.component";
+import {
+    NgClass,
+    NgFor,
+    NgIf,
+    NgTemplateOutlet,
+    TitleCasePipe,
+} from "@angular/common";
 import { Component, EventEmitter, Input, Output } from "@angular/core";
 import {
     CdkDrag,
@@ -43,15 +50,12 @@ export const branchExpand = trigger("branchExpand", [
     ]),
 ]);
 
-/**
- * FontAwesome icon per length, matching the CLARK home-page hierarchy badges
- * (course = book, micro/module/unit = cubes, nano = file lines).
- */
+/** Distinct icons for the hierarchy rows and length menu. */
 const LENGTH_BADGE_ICON: Record<LearningObject.Length, string> = {
     [LearningObject.Length.COURSE]: "fa-solid fa-book-open",
-    [LearningObject.Length.UNIT]: "fa-solid fa-cubes",
+    [LearningObject.Length.UNIT]: "fa-solid fa-layer-group",
     [LearningObject.Length.MODULE]: "fa-solid fa-cubes",
-    [LearningObject.Length.MICROMODULE]: "fa-solid fa-cubes",
+    [LearningObject.Length.MICROMODULE]: "fa-solid fa-cube",
     [LearningObject.Length.NANOMODULE]: "fa-regular fa-file-alt",
 };
 
@@ -84,6 +88,8 @@ const LENGTH_BADGE_ICON: Record<LearningObject.Length, string> = {
         NgIf,
         NgFor,
         NgClass,
+        ChildLengthComponent,
+        NgTemplateOutlet,
         TitleCasePipe,
         CdkDrag,
         CdkDragHandle,
@@ -100,6 +106,7 @@ export class HierarchyNodeComponent {
 
     /** Nesting depth, used for indentation. The root is depth 0. */
     @Input() depth = 0;
+    @Input() canEditLength: (node: HierarchyNode) => boolean = () => false;
 
     /** True for the root learning object, which renders as a distinct banner row. */
     @Input() isRoot = false;
@@ -132,6 +139,11 @@ export class HierarchyNodeComponent {
      * and while a change is saving.
      */
     @Input() canAddChildPredicate: (nodeId: string) => boolean = () => false;
+
+    @Output() changeLength = new EventEmitter<{
+        node: HierarchyNode;
+        length: LearningObject.Length;
+    }>();
 
     /** Emitted when the user toggles this node's expand/collapse chevron. */
     @Output() toggleExpanded = new EventEmitter<string>();
@@ -166,8 +178,8 @@ export class HierarchyNodeComponent {
     menuOpened: boolean = false;
 
     /** FontAwesome classes for this node's length badge icon (home-page style). */
-    get badgeIcon(): string {
-        return LENGTH_BADGE_ICON[this.node?.length] ?? "fa-regular fa-file-alt";
+    badgeIcon(length: LearningObject.Length): string {
+        return LENGTH_BADGE_ICON[length] ?? "fa-regular fa-file-alt";
     }
 
     /** True only for descendants of a linked root. */
