@@ -90,11 +90,24 @@
                     <div title class="field-label">
                         {{ copy.LENGTH }}
                     </div>
+                    <div directions role="status">
+                        @if (lengthStatus === "loading") {
+                            {{ copy.CHECKING_LENGTH }}
+                        } @else if (lengthStatus === "error") {
+                            {{ copy.LENGTH_ERROR }}
+                            <button type="button" (click)="retryChildren()">
+                                {{ copy.RETRY }}
+                            </button>
+                        } @else {
+                            {{ lengthGuidance }}
+                        }
+                    </div>
                     <div data>
                         <clark-dropdown-filter
                             [name]="''"
                             [isMultiSelect]="false"
                             [allowEmptySelection]="false"
+                            [disabled]="lengthStatus !== 'ready'"
                             [values]="lengthOptions"
                             [selectedValues]="[selectedLength]"
                             (selectionChange)="updateLength($event)">

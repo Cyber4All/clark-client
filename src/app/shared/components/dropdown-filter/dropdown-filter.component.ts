@@ -9,12 +9,15 @@ import {
     Output,
     SimpleChanges,
 } from "@angular/core";
-import { NgIf, NgFor } from "@angular/common";
+import { NgIf, NgFor, NgTemplateOutlet } from "@angular/common";
+
+import { TipDirective } from "../../directives/tip.directive";
 
 export interface DropdownFilterOption {
     label: string;
     value: string;
     disabled?: boolean;
+    disabledTooltip?: string;
 }
 
 export interface DropdownFilterSelection {
@@ -27,7 +30,7 @@ export interface DropdownFilterSelection {
     templateUrl: "./dropdown-filter.component.html",
     styleUrls: ["./dropdown-filter.component.scss"],
     standalone: true,
-    imports: [NgIf, NgFor],
+    imports: [NgIf, NgFor, NgTemplateOutlet, TipDirective],
 })
 export class DropdownFilterComponent implements OnChanges {
     @Input() name = "";

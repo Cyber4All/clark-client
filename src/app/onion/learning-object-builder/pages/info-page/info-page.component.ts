@@ -2,7 +2,7 @@ import { NgFor, NgIf } from "@angular/common";
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from "@angular/core";
 import { LearningObject, User } from "@entity";
 import { LearningObjectService } from "app/core/learning-object-module/learning-object/learning-object.service";
-import { Observable, Subject, from, of } from "rxjs";
+import { Observable, Subject, from, merge, of } from "rxjs";
 import {
     catchError,
     distinctUntilChanged,
@@ -12,6 +12,7 @@ import {
 } from "rxjs/operators";
 import {
     DropdownFilterComponent,
+    DropdownFilterOption,
     DropdownFilterSelection,
 } from "../../../../shared/components/dropdown-filter/dropdown-filter.component";
 import { PillComponent } from "../../../../shared/components/pill/pill.component";
@@ -24,11 +25,23 @@ import {
 import { ColumnWrapperComponent } from "../../components/column-wrapper/column-wrapper.component";
 import { ContributorPillComponent } from "../../components/contributor-pill/contributor-pill.component";
 import { LearningObjectDescriptionComponent } from "../../components/description.component";
+import {
+    isValidChildLength,
+    lengthRank,
+} from "../../components/hierarchy-tree/hierarchy-length.util";
 import { ScaffoldComponent } from "../../components/scaffold/scaffold.component";
 import { UserDropdownComponent } from "../../components/user-dropdown/user-dropdown.component";
 import { LearningObjectValidator } from "../../validators/learning-object.validator";
 import { COPY } from "./info-page.copy";
 import { MetadataComponent } from "./metadata/metadata.component";
+
+const LENGTH_OPTIONS = [
+    { label: COPY.NANO, value: LearningObject.Length.NANOMODULE },
+    { label: COPY.MICRO, value: LearningObject.Length.MICROMODULE },
+    { label: COPY.MOD, value: LearningObject.Length.MODULE },
+    { label: COPY.UNIT, value: LearningObject.Length.UNIT },
+    { label: COPY.COURSE, value: LearningObject.Length.COURSE },
+];
 
 @Component({
     selector: "clark-info-page",
@@ -57,13 +70,10 @@ export class InfoPageComponent implements OnInit, OnDestroy {
     selectedLevels: string[] = [];
     selectedLength: string;
     academicLevels = Object.values(LearningObject.Level);
-    lengthOptions = [
-        { label: COPY.NANO, value: "nanomodule" },
-        { label: COPY.MICRO, value: "micromodule" },
-        { label: COPY.MOD, value: "module" },
-        { label: COPY.UNIT, value: "unit" },
-        { label: COPY.COURSE, value: "course" },
-    ];
+    lengthOptions: DropdownFilterOption[] = LENGTH_OPTIONS;
+    lengthStatus: "loading" | "error" | "ready" = "loading";
+    lengthGuidance = "";
+    private readonly retryChildren$ = new Subject<string>();
 
     descriptionTouched: boolean;
     descriptionDirty: boolean;
@@ -93,7 +103,56 @@ export class InfoPageComponent implements OnInit, OnDestroy {
                 this.cd.markForCheck();
             });
 
-        // listen for outcome events and update component stores
+        // Compare primitive IDs because the store can mutate an object in place.
+        const objectId$ = this.store.learningObjectEvent.pipe(
+            map((object) => object?.id),
+            distinctUntilChanged(),
+        );
+        merge(objectId$, this.retryChildren$)
+            .pipe(
+                switchMap((id) => {
+                    this.pendingLength = undefined;
+                    if (!id) {
+                        return of<LearningObject[]>([]);
+                    }
+                    this.lengthStatus = "loading";
+                    this.lengthGuidance = "";
+                    // The menu may still be open when switching objects.
+                    this.lengthOptions = LENGTH_OPTIONS.map((option) => ({
+                        ...option,
+                        disabled: true,
+                    }));
+                    return from(this.store.getChildren()).pipe(
+                        catchError(() => of(null)),
+                    );
+                }),
+                takeUntil(this.destroyed$),
+            )
+            .subscribe((children) => {
+                if (
+                    !children ||
+                    children.some((child) => lengthRank(child.length) < 0)
+                ) {
+                    this.lengthStatus = "error";
+                    return;
+                }
+                this.lengthOptions = LENGTH_OPTIONS.map((option) => {
+                    const blockers = children.filter(
+                        (child) =>
+                            !isValidChildLength(option.value, child.length),
+                    );
+                    return {
+                        ...option,
+                        disabled: blockers.length > 0,
+                        disabledTooltip: blockers.length
+                            ? COPY.LENGTH_TOOLTIP(this.childLabels(blockers))
+                            : undefined,
+                    };
+                });
+                this.lengthGuidance = this.getLengthGuidance(children);
+                this.lengthStatus = "ready";
+            });
+
         this.store.learningObjectEvent
             .pipe(takeUntil(this.destroyed$))
             .subscribe((payload: LearningObject) => {
@@ -148,9 +207,45 @@ export class InfoPageComponent implements OnInit, OnDestroy {
         return this.validator.get("name");
     }
 
+    retryChildren(): void {
+        this.retryChildren$.next(this.learningObject.id);
+    }
+
+    private getLengthGuidance(children: LearningObject[]): string {
+        if (!children.length) {
+            return "";
+        }
+        const longest = Math.max(
+            ...children.map((child) => lengthRank(child.length)),
+        );
+        const limiting = children.filter(
+            (child) => lengthRank(child.length) === longest,
+        );
+        const length = this.formatLevelLabel(limiting[0].length);
+        return COPY.LENGTH_RESTRICTION(
+            this.childLabels(limiting),
+            length,
+            limiting.length > 1,
+        );
+    }
+
+    private childLabels(children: LearningObject[]): string {
+        return children
+            .map(
+                (child) =>
+                    `${child.name} (${this.formatLevelLabel(child.length)})`,
+            )
+            .join(", ");
+    }
+
     updateLength(selection: DropdownFilterSelection): void {
         const [length] = selection.selectedValues;
-        if (length) {
+        if (
+            this.lengthStatus === "ready" &&
+            this.lengthOptions.some(
+                (option) => option.value === length && !option.disabled,
+            )
+        ) {
             this.selectedLength = length;
             this.pendingLength = length;
             this.mutateLearningObject({ length });
