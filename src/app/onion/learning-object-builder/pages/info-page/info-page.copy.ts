@@ -5,12 +5,16 @@ export const COPY = {
     CONTRIBUTORSTIP:
         "Include yourself if you helped develop the materials for this Learning Object.",
     LENGTH: "How long should it take to complete this learning object?",
-    CHECKING_LENGTH: "Checking child lengths…",
+    CHECKING_LENGTH: "Checking parent and child lengths…",
     LENGTH_ERROR:
-        "We couldn’t check child lengths. Try again to change the length.",
+        "We couldn’t check parent and child lengths. Try again to change the length.",
     RETRY: "Retry",
     LENGTH_TOOLTIP: (names: string) =>
         `This learning object must be longer than ${names}.`,
+    PARENT_LENGTH_TOOLTIP: (names: string) =>
+        `This learning object must be shorter than ${names}.`,
+    PARENT_LENGTH_RESTRICTION: (names: string, multiple: boolean) =>
+        `This learning object must be shorter than ${names}. To choose a longer length, move or unlink this object in ${multiple ? "each parent’s" : "the parent’s"} Hierarchy tab.`,
     LENGTH_RESTRICTION: (names: string, length: string, multiple: boolean) =>
         `This learning object must be longer than ${names}. To choose ${length}${length === "Nanomodule" ? "" : " or a shorter length"}, move or unlink ${multiple ? "those children" : "that child"} in the Hierarchy tab.`,
     NANO: "Nanomodule - up to 1 hour",

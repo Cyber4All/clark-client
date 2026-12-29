@@ -95,7 +95,7 @@
                             {{ copy.CHECKING_LENGTH }}
                         } @else if (lengthStatus === "error") {
                             {{ copy.LENGTH_ERROR }}
-                            <button type="button" (click)="retryChildren()">
+                            <button type="button" (click)="refreshLengths()">
                                 {{ copy.RETRY }}
                             </button>
                         } @else {

@@ -1,14 +1,21 @@
 import { NgFor, NgIf } from "@angular/common";
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from "@angular/core";
+import {
+    ChangeDetectorRef,
+    Component,
+    HostListener,
+    OnDestroy,
+    OnInit,
+} from "@angular/core";
 import { LearningObject, User } from "@entity";
 import { LearningObjectService } from "app/core/learning-object-module/learning-object/learning-object.service";
-import { Observable, Subject, from, merge, of } from "rxjs";
+import { Observable, Subject, forkJoin, from, merge, of } from "rxjs";
 import {
     catchError,
     distinctUntilChanged,
     map,
     switchMap,
     takeUntil,
+    tap,
 } from "rxjs/operators";
 import {
     DropdownFilterComponent,
@@ -73,7 +80,7 @@ export class InfoPageComponent implements OnInit, OnDestroy {
     lengthOptions: DropdownFilterOption[] = LENGTH_OPTIONS;
     lengthStatus: "loading" | "error" | "ready" = "loading";
     lengthGuidance = "";
-    private readonly retryChildren$ = new Subject<string>();
+    private readonly refreshLengths$ = new Subject<string>();
 
     descriptionTouched: boolean;
     descriptionDirty: boolean;
@@ -107,13 +114,15 @@ export class InfoPageComponent implements OnInit, OnDestroy {
         const objectId$ = this.store.learningObjectEvent.pipe(
             map((object) => object?.id),
             distinctUntilChanged(),
+            tap(() => {
+                this.pendingLength = undefined;
+            }),
         );
-        merge(objectId$, this.retryChildren$)
+        merge(objectId$, this.refreshLengths$)
             .pipe(
                 switchMap((id) => {
-                    this.pendingLength = undefined;
                     if (!id) {
-                        return of<LearningObject[]>([]);
+                        return of({ children: [], parents: [] });
                     }
                     this.lengthStatus = "loading";
                     this.lengthGuidance = "";
@@ -122,34 +131,30 @@ export class InfoPageComponent implements OnInit, OnDestroy {
                         ...option,
                         disabled: true,
                     }));
-                    return from(this.store.getChildren()).pipe(
+                    return forkJoin([
+                        this.store.getChildren(),
+                        this.learningObjectService.getLearningObjectParents(id),
+                    ]).pipe(
+                        map(([children, parents]) => ({ children, parents })),
                         catchError(() => of(null)),
                     );
                 }),
                 takeUntil(this.destroyed$),
             )
-            .subscribe((children) => {
+            .subscribe((links) => {
                 if (
-                    !children ||
-                    children.some((child) => lengthRank(child.length) < 0)
+                    !links?.children ||
+                    !links.parents ||
+                    [...links.children, ...links.parents].some(
+                        (object) => lengthRank(object.length) < 0,
+                    )
                 ) {
                     this.lengthStatus = "error";
                     return;
                 }
-                this.lengthOptions = LENGTH_OPTIONS.map((option) => {
-                    const blockers = children.filter(
-                        (child) =>
-                            !isValidChildLength(option.value, child.length),
-                    );
-                    return {
-                        ...option,
-                        disabled: blockers.length > 0,
-                        disabledTooltip: blockers.length
-                            ? COPY.LENGTH_TOOLTIP(this.childLabels(blockers))
-                            : undefined,
-                    };
-                });
-                this.lengthGuidance = this.getLengthGuidance(children);
+                const { children, parents } = links;
+                this.lengthOptions = this.getLengthOptions(children, parents);
+                this.lengthGuidance = this.getLengthGuidance(children, parents);
                 this.lengthStatus = "ready";
             });
 
@@ -207,33 +212,92 @@ export class InfoPageComponent implements OnInit, OnDestroy {
         return this.validator.get("name");
     }
 
-    retryChildren(): void {
-        this.retryChildren$.next(this.learningObject.id);
-    }
-
-    private getLengthGuidance(children: LearningObject[]): string {
-        if (!children.length) {
-            return "";
+    // Another Builder tab may have changed a parent or its links.
+    @HostListener("window:focus")
+    refreshLengths(): void {
+        if (this.learningObject?.id) {
+            this.refreshLengths$.next(this.learningObject.id);
         }
-        const longest = Math.max(
-            ...children.map((child) => lengthRank(child.length)),
-        );
-        const limiting = children.filter(
-            (child) => lengthRank(child.length) === longest,
-        );
-        const length = this.formatLevelLabel(limiting[0].length);
-        return COPY.LENGTH_RESTRICTION(
-            this.childLabels(limiting),
-            length,
-            limiting.length > 1,
-        );
     }
 
-    private childLabels(children: LearningObject[]): string {
-        return children
+    // Disable each length that would break a hierarchy link and list every
+    // parent or child that blocks that choice in its tooltip.
+    private getLengthOptions(
+        children: LearningObject[],
+        parents: LearningObject[],
+    ): DropdownFilterOption[] {
+        return LENGTH_OPTIONS.map((option) => {
+            const blockedByChildren = children.filter(
+                (child) => !isValidChildLength(option.value, child.length),
+            );
+            const blockedByParents = parents.filter(
+                (parent) => !isValidChildLength(parent.length, option.value),
+            );
+            const reasons: string[] = [];
+            if (blockedByChildren.length) {
+                reasons.push(
+                    COPY.LENGTH_TOOLTIP(this.objectLabels(blockedByChildren)),
+                );
+            }
+            if (blockedByParents.length) {
+                reasons.push(
+                    COPY.PARENT_LENGTH_TOOLTIP(
+                        this.objectLabels(blockedByParents),
+                    ),
+                );
+            }
+            return {
+                ...option,
+                disabled: reasons.length > 0,
+                disabledTooltip: reasons.join(" ") || undefined,
+            };
+        });
+    }
+
+    // Summarize the limits set by the longest children and shortest parents,
+    // including all objects tied at either limit.
+    private getLengthGuidance(
+        children: LearningObject[],
+        parents: LearningObject[],
+    ): string {
+        const messages: string[] = [];
+        if (children.length) {
+            const longest = Math.max(
+                ...children.map((child) => lengthRank(child.length)),
+            );
+            const limiting = children.filter(
+                (child) => lengthRank(child.length) === longest,
+            );
+            messages.push(
+                COPY.LENGTH_RESTRICTION(
+                    this.objectLabels(limiting),
+                    this.formatLevelLabel(limiting[0].length),
+                    limiting.length > 1,
+                ),
+            );
+        }
+        if (parents.length) {
+            const shortest = Math.min(
+                ...parents.map((parent) => lengthRank(parent.length)),
+            );
+            const limiting = parents.filter(
+                (parent) => lengthRank(parent.length) === shortest,
+            );
+            messages.push(
+                COPY.PARENT_LENGTH_RESTRICTION(
+                    this.objectLabels(limiting),
+                    limiting.length > 1,
+                ),
+            );
+        }
+        return messages.join(" ");
+    }
+
+    private objectLabels(objects: LearningObject[]): string {
+        return objects
             .map(
-                (child) =>
-                    `${child.name} (${this.formatLevelLabel(child.length)})`,
+                (object) =>
+                    `${object.name} (${this.formatLevelLabel(object.length)})`,
             )
             .join(", ");
     }

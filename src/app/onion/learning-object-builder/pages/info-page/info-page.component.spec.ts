@@ -18,10 +18,12 @@ describe("InfoPageComponent length", () => {
     let fixture: ComponentFixture<InfoPageComponent>;
     let object$: BehaviorSubject<typeof parent>;
     let getChildren: jest.Mock;
+    let getParents: jest.Mock;
     let execute: jest.Mock;
 
     beforeEach(async () => {
         object$ = new BehaviorSubject(parent);
+        getParents = jest.fn().mockResolvedValue([]);
         getChildren = jest.fn().mockResolvedValue([]);
         execute = jest.fn();
         await TestBed.configureTestingModule({
@@ -43,7 +45,10 @@ describe("InfoPageComponent length", () => {
                     provide: LearningObjectValidator,
                     useValue: { get: () => undefined },
                 },
-                { provide: LearningObjectService, useValue: {} },
+                {
+                    provide: LearningObjectService,
+                    useValue: { getLearningObjectParents: getParents },
+                },
             ],
         })
             .overrideComponent(InfoPageComponent, {
@@ -85,6 +90,93 @@ describe("InfoPageComponent length", () => {
             selectedItems: [],
         });
     }
+
+    it("blocks equal and longer lengths in a separate child Builder while allowing valid autosaves", async () => {
+        object$.next({ ...parent, id: "child", length: Length.MICROMODULE });
+        getParents.mockResolvedValue([
+            { name: "Security", length: Length.COURSE },
+            { name: "Networking", length: Length.UNIT },
+            { name: "Protocols", length: Length.UNIT },
+        ]);
+        getChildren.mockResolvedValue([nano]);
+        await render();
+        expect(getParents).toHaveBeenCalledWith("child");
+        expect(fixture.nativeElement.textContent).toContain(
+            "shorter than Networking (Unit), Protocols (Unit)",
+        );
+        expect(fixture.nativeElement.textContent).toContain(
+            "longer than Ports (Nanomodule)",
+        );
+        const buttons = options();
+        expect(buttons.map((button) => button.disabled)).toEqual([
+            true,
+            false,
+            false,
+            true,
+            true,
+        ]);
+        expect(
+            buttons[4].parentElement.getAttribute("aria-description"),
+        ).toContain("Security (Course)");
+        buttons[3].click();
+        select(Length.UNIT);
+        select(Length.COURSE);
+        expect(execute).not.toHaveBeenCalled();
+        expect(fixture.componentInstance.selectedLength).toBe(
+            Length.MICROMODULE,
+        );
+        buttons[2].click();
+        expect(execute.mock.calls).toEqual([
+            [BUILDER_ACTIONS.MUTATE_OBJECT, { length: Length.MODULE }],
+        ]);
+    });
+
+    it("rechecks parent constraints on tab focus without refetching on metadata edits", async () => {
+        object$.next({ ...parent, length: Length.NANOMODULE });
+        await render();
+        object$.next({ ...object$.value });
+        expect(getParents).toHaveBeenCalledTimes(1);
+        getParents.mockResolvedValue([
+            { name: "Basics", length: Length.MICROMODULE },
+        ]);
+        window.dispatchEvent(new Event("focus"));
+        select(Length.UNIT);
+        await render();
+        expect(getParents).toHaveBeenCalledTimes(2);
+        expect(options().map((button) => button.disabled)).toEqual([
+            false,
+            true,
+            true,
+            true,
+            true,
+        ]);
+        select(Length.MICROMODULE);
+        expect(execute).not.toHaveBeenCalled();
+    });
+
+    it("blocks length changes if parents fail to load and accepts a correction after retry", async () => {
+        getParents
+            .mockRejectedValueOnce(new Error("offline"))
+            .mockResolvedValue([moduleChild]);
+        await render();
+        expect(trigger().disabled).toBe(true);
+        select(Length.COURSE);
+        expect(execute).not.toHaveBeenCalled();
+        fixture.nativeElement.querySelector("[role=status] button").click();
+        await render();
+        expect(trigger().textContent).toContain("Unit");
+        expect(options().map((button) => button.disabled)).toEqual([
+            false,
+            false,
+            true,
+            true,
+            true,
+        ]);
+        select(Length.MICROMODULE);
+        expect(execute).toHaveBeenCalledWith(BUILDER_ACTIONS.MUTATE_OBJECT, {
+            length: Length.MICROMODULE,
+        });
+    });
 
     it("shows only children blocking each length on hover and focus", async () => {
         getChildren.mockResolvedValue([nano, moduleChild]);
@@ -199,6 +291,7 @@ describe("InfoPageComponent length", () => {
             object$.next({ ...parent, id });
             await render();
             expect(getChildren).toHaveBeenCalledTimes(id ? 1 : 0);
+            expect(getParents).toHaveBeenCalledTimes(id ? 1 : 0);
             expect(options().map((b) => b.disabled)).toEqual([
                 false,
                 false,
@@ -221,7 +314,7 @@ describe("InfoPageComponent length", () => {
             fixture.nativeElement.querySelector(".name-field").disabled,
         ).toBe(false);
         expect(fixture.nativeElement.textContent).toContain(
-            "couldn’t check child lengths",
+            "couldn’t check parent and child lengths",
         );
         select(Length.MODULE);
         expect(execute).not.toHaveBeenCalled();
