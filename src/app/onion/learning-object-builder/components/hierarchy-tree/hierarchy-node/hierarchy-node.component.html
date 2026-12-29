@@ -91,9 +91,15 @@
                 <span class="cdk-visually-hidden">. {{ linkedTooltip }}</span>
             </span>
 
-            <!-- Single kebab-style Action Menu trigger, rendered on EVERY row
-                 (root, editable, and linked nodes alike). Replaces the old `+`
-                 affordance. Its accessible name and the aria-haspopup/
+            <span
+                *ngIf="node.childrenUnavailable"
+                role="status"
+                class="linked-label">
+                Couldn’t load children
+            </span>
+
+            <!-- Review drafts and unavailable branches have no actions.
+                 The trigger's accessible name and the aria-haspopup/
                  aria-expanded state are provided by MatMenuTrigger.
 
                  The trigger lives inside a cdkDrag card, so we stop the
@@ -102,6 +108,7 @@
                  menu. The click itself still reaches MatMenuTrigger. -->
             <button
                 type="button"
+                *ngIf="!node.reviewDraft && !node.childrenUnavailable"
                 mat-icon-button
                 class="action-menu-button"
                 [matMenuTriggerFor]="actionMenu"
@@ -166,7 +173,7 @@
             <clark-hierarchy-node
                 [node]="child"
                 [depth]="depth + 1"
-                [insideLinkedSubtree]="insideLinkedSubtree || !!node.linkedRoot"
+                [insideLinkedSubtree]="insideLinkedSubtree || !node.editable"
                 [canDropPredicate]="canDropPredicate"
                 [canMovePredicate]="canMovePredicate"
                 [canAddChildPredicate]="canAddChildPredicate"

@@ -15,7 +15,11 @@ export function canViewerEdit(
     payload: LearningObject,
     viewer: HierarchyViewer,
 ): boolean {
-    if (payload.status === LearningObject.Status.RELEASED) {
+    if (
+        payload.status === LearningObject.Status.RELEASED ||
+        (viewer.reviewRootId &&
+            payload.status === LearningObject.Status.UNRELEASED)
+    ) {
         return false;
     }
     if (viewer.isAdminOrEditor) {
@@ -75,19 +79,22 @@ export function toHierarchyNode(
     insideReadOnly = false,
     key: string = payload.id,
 ): HierarchyNode {
-    if (insideReadOnly) {
+    // A review draft is never a movable linked root, even at the first level.
+    if (
+        viewer.reviewRootId &&
+        payload.status === LearningObject.Status.UNRELEASED
+    ) {
         return {
             id: key,
             learningObjectId: payload.id,
-            ...builderIdentity(payload),
-            ...authorIdentity(payload),
+            reviewDraft: true,
             name: payload.name,
             length: payload.length,
             editable: false,
             children: [],
         };
     }
-    const editable = canViewerEdit(payload, viewer);
+    const editable = !insideReadOnly && canViewerEdit(payload, viewer);
 
     return {
         id: key,
@@ -97,7 +104,7 @@ export function toHierarchyNode(
         name: payload.name,
         length: payload.length,
         editable,
-        ...(editable ? {} : { linkedRoot: true }),
+        ...(!editable && !insideReadOnly ? { linkedRoot: true } : {}),
         children: [],
     };
 }

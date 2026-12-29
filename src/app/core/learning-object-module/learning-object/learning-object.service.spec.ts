@@ -26,6 +26,29 @@ describe("LearningObjectService", () => {
 
     afterEach(() => httpMock.verify());
 
+    it("sends the review root only for scoped hierarchy requests and maps draft metadata", async () => {
+        const url = `${environment.apiURL}/learning-objects/parent/children`;
+        const result = service.getLearningObjectChildren("parent", "root");
+        const scoped = httpMock.expectOne(url + "?hierarchyRootId=root");
+        expect(scoped.request.withCredentials).toBe(true);
+        scoped.flush([
+            {
+                id: "draft",
+                length: "module",
+                name: "Draft module",
+                status: "unreleased",
+            },
+        ]);
+        const [draft] = await result;
+        expect(draft.id).toBe("draft");
+        expect(draft.name).toBe("Draft module");
+        expect(draft.status).toBe(LearningObject.Status.UNRELEASED);
+
+        const ordinary = service.getLearningObjectChildren("parent");
+        httpMock.expectOne(url).flush([]);
+        expect(await ordinary).toEqual([]);
+    });
+
     it("selects the highest released version when requested", () => {
         service
             .getLearningObjectObservable({

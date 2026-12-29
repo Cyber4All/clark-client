@@ -1,4 +1,5 @@
 import { LearningObject } from "@entity";
+import { AUTH_GROUP } from "../../../../core/auth-module/auth.service";
 import { HierarchyLoaderService } from "./hierarchy-loader.service";
 import { HierarchyViewService } from "./hierarchy-view.service";
 
@@ -37,6 +38,7 @@ describe("HierarchyLoaderService", () => {
     let view: HierarchyViewService;
     let loader: HierarchyLoaderService;
     let username: string;
+    let group: { value: AUTH_GROUP };
 
     /** Current status (status$ is a BehaviorSubject, so it emits synchronously). */
     const status = (): string => {
@@ -52,6 +54,7 @@ describe("HierarchyLoaderService", () => {
             children[id] ? children[id]() : Promise.resolve([]),
         );
         username = "alice";
+        group = { value: AUTH_GROUP.USER };
         view = new HierarchyViewService();
         loader = new HierarchyLoaderService(
             { getLearningObjectChildren } as any,
@@ -60,9 +63,75 @@ describe("HierarchyLoaderService", () => {
                 get username() {
                     return username;
                 },
-                isAdminOrEditor: () => false,
+                group,
+                isAdminOrEditor: () =>
+                    [AUTH_GROUP.ADMIN, AUTH_GROUP.EDITOR].includes(group.value),
             } as any,
         );
+    });
+
+    it.each([LearningObject.Status.WAITING, LearningObject.Status.REVIEW])(
+        "keeps the admin review root editable and its nested drafts immutable for %s",
+        async (status) => {
+            group.value = AUTH_GROUP.ADMIN;
+            const parent = root();
+            parent.status = status;
+            children.root = async () => [child("draft", UNIT, "bob")];
+            children.draft = async () => [child("nested", MODULE, "bob")];
+            loader.load(parent);
+            await settle();
+            expect(getLearningObjectChildren.mock.calls).toEqual([
+                ["root", "root"],
+                ["draft", "root"],
+                ["nested", "root"],
+            ]);
+            const [rootNode] = view.tree;
+            expect(rootNode.editable).toBe(true);
+            const [draft] = rootNode.children;
+            for (const node of [draft, draft.children[0]]) {
+                expect(node.reviewDraft).toBe(true);
+                expect(view.canMove(node.id)).toBe(false);
+                expect(view.canAddChild(node.id)).toBe(false);
+            }
+        },
+    );
+
+    it("keeps the normal request for editors and admins outside review", async () => {
+        const parent = root();
+        parent.status = LearningObject.Status.REVIEW;
+        group.value = AUTH_GROUP.EDITOR;
+        loader.load(parent);
+        await settle();
+        parent.status = LearningObject.Status.UNRELEASED;
+        group.value = AUTH_GROUP.ADMIN;
+        loader.load(parent);
+        await settle();
+        expect(getLearningObjectChildren.mock.calls).toEqual([
+            ["root"],
+            ["root"],
+        ]);
+    });
+
+    it("marks a forbidden branch and keeps the review parent and accessible sibling", async () => {
+        const parent = root();
+        parent.status = LearningObject.Status.REVIEW;
+        group.value = AUTH_GROUP.ADMIN;
+        const released = child("sibling", UNIT);
+        released.status = LearningObject.Status.RELEASED;
+        children.root = async () => [child("blocked", UNIT), released];
+        children.blocked = () => Promise.reject({ status: 403 });
+        children.sibling = async () => [child("visible", NANOMODULE)];
+        loader.load(parent);
+        await settle();
+        expect(status()).toBe("ready");
+        const [rootNode] = view.tree;
+        expect(rootNode.editable).toBe(true);
+        const [blocked, sibling] = rootNode.children;
+        expect(blocked.childrenUnavailable).toBe(true);
+        expect(view.canMove(blocked.id)).toBe(false);
+        expect(view.canAddChild(blocked.id)).toBe(false);
+        expect(sibling.children[0].learningObjectId).toBe("visible");
+        expect(sibling.linkedRoot).toBe(true);
     });
 
     it("builds a nested tree from per-level children requests", async () => {

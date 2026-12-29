@@ -7,9 +7,12 @@ import {
     of,
     Subscription,
 } from "rxjs";
-import { map, switchMap } from "rxjs/operators";
+import { catchError, map, switchMap } from "rxjs/operators";
 import { LearningObject } from "@entity";
-import { AuthService } from "../../../../core/auth-module/auth.service";
+import {
+    AUTH_GROUP,
+    AuthService,
+} from "../../../../core/auth-module/auth.service";
 import { LearningObjectService } from "../../../../core/learning-object-module/learning-object/learning-object.service";
 import { builderIdentity, toHierarchyNode } from "./hierarchy-node.mapper";
 import { LENGTH_ORDER, canHaveChildren } from "./hierarchy-length.util";
@@ -43,8 +46,8 @@ import {
  * so a child shared by N parents costs one request. A new load starts a fresh
  * cache, so {@link retry} always refetches.
  *
- * A failed request anywhere fails the whole load (status `error`) so the tab
- * never shows a silently partial hierarchy.
+ * Root failures offer Retry. Nested failures mark the affected row and leave
+ * the rest of the tree visible.
  *
  * Page-scoped, like {@link HierarchyViewService}.
  */
@@ -74,7 +77,7 @@ export class HierarchyLoaderService implements OnDestroy {
         this.statusSubject.next("loading");
 
         const viewer = this.currentViewer();
-        const fetchChildren = this.cachedChildrenFetcher();
+        const fetchChildren = this.cachedChildrenFetcher(viewer.reviewRootId);
 
         this.loadSubscription = this.fetchChildren$({
             parentId: root.id,
@@ -120,6 +123,7 @@ export class HierarchyLoaderService implements OnDestroy {
         linked: { id: string; length: LearningObject.Length },
         parentKey: string,
     ): Observable<HierarchyNode[]> {
+        const viewer = this.currentViewer();
         return this.fetchChildren$({
             parentId: linked.id,
             parentKey,
@@ -127,8 +131,8 @@ export class HierarchyLoaderService implements OnDestroy {
             parentReadOnly: true,
             ancestors: new Set<string>([linked.id]),
             depth: 0,
-            viewer: this.currentViewer(),
-            fetchChildren: this.cachedChildrenFetcher(),
+            viewer,
+            fetchChildren: this.cachedChildrenFetcher(viewer.reviewRootId),
         });
     }
 
@@ -145,21 +149,34 @@ export class HierarchyLoaderService implements OnDestroy {
     }
 
     private currentViewer(): HierarchyViewer {
+        const root = this.lastRoot;
+        const reviewing =
+            root &&
+            (root.status === LearningObject.Status.WAITING ||
+                root.status === LearningObject.Status.REVIEW) &&
+            this.authService.group.value === AUTH_GROUP.ADMIN;
         return {
+            reviewRootId: reviewing ? root.id : undefined,
             username: this.authService.username,
             isAdminOrEditor: this.authService.isAdminOrEditor(),
         };
     }
 
     /** One request per learning object for one load (shared children). */
-    private cachedChildrenFetcher(): (id: string) => Promise<LearningObject[]> {
+    private cachedChildrenFetcher(
+        reviewRootId?: string,
+    ): (id: string) => Promise<LearningObject[]> {
         const requests = new Map<string, Promise<LearningObject[]>>();
 
         return (id: string): Promise<LearningObject[]> => {
             let request = requests.get(id);
             if (!request) {
-                request =
-                    this.learningObjectService.getLearningObjectChildren(id);
+                request = reviewRootId
+                    ? this.learningObjectService.getLearningObjectChildren(
+                          id,
+                          reviewRootId,
+                      )
+                    : this.learningObjectService.getLearningObjectChildren(id);
                 requests.set(id, request);
             }
 
@@ -223,7 +240,18 @@ export class HierarchyLoaderService implements OnDestroy {
                             parentReadOnly: !node.editable,
                             ancestors: new Set([...ctx.ancestors, payload.id]),
                             depth: ctx.depth + 1,
-                        }).pipe(map((kids) => ({ ...node, children: kids })));
+                        }).pipe(
+                            map((kids) => ({ ...node, children: kids })),
+                            // An unavailable branch is not an empty, editable destination.
+                            catchError(() =>
+                                of({
+                                    ...node,
+                                    editable: false,
+                                    linkedRoot: false,
+                                    childrenUnavailable: true,
+                                }),
+                            ),
+                        );
                     }),
                 );
             }),

@@ -94,6 +94,27 @@ describe("hierarchy-node.mapper", () => {
     });
 
     describe("toHierarchyNode", () => {
+        it("omits navigation and move permissions for a draft under admin review", () => {
+            const admin = viewer({
+                isAdminOrEditor: true,
+                reviewRootId: "root",
+            });
+            const draft = payload({ cuid: "secret", version: 1 });
+            expect(canViewerEdit(draft, admin)).toBe(false);
+            const node = toHierarchyNode(draft, admin);
+            expect(node.editable).toBe(false);
+            expect(node.linkedRoot).toBeUndefined();
+            expect(node.cuid).toBeUndefined();
+            expect(node.authorUsername).toBeUndefined();
+            expect(node.reviewDraft).toBe(true);
+            expect(
+                toHierarchyNode(
+                    payload({ status: LearningObject.Status.REVIEW }),
+                    admin,
+                ).editable,
+            ).toBe(true);
+        });
+
         it("maps an editable child", () => {
             expect(
                 toHierarchyNode(payload(), viewer({ username: "alice" })),
