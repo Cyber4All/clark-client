@@ -286,21 +286,24 @@ export class LearningObjectService {
 
     async getLearningObjectChildren(
         learningObjectId: string,
+        hierarchyRootId?: string,
     ): Promise<LearningObject[]> {
         return this.http
-            .get(
+            .get<Partial<LearningObject>[]>(
                 LEARNING_OBJECT_ROUTES.GET_LEARNING_OBJECT_CHILDREN(
                     learningObjectId,
                 ),
-                { headers: this.headers, withCredentials: true },
+                {
+                    headers: this.headers,
+                    withCredentials: true,
+                    params: hierarchyRootId ? { hierarchyRootId } : {},
+                },
             )
             .pipe(catchError(this.handleError))
             .toPromise()
-            .then((learningObjects: any[]) => {
-                return learningObjects.map(
-                    (learningObject) => new LearningObject(learningObject),
-                );
-            });
+            .then((children) =>
+                children.map((child) => new LearningObject(child)),
+            );
     }
 
     async getLearningObjectParents(

@@ -69,6 +69,11 @@ export interface HierarchyNode {
      */
     editable: boolean;
 
+    /** A draft visible only as metadata during an administrator's review. */
+    reviewDraft?: boolean;
+    /** This node's children could not be loaded. */
+    childrenUnavailable?: boolean;
+
     /**
      * Marks the ROOT of a linked subtree — the object the author searched for
      * and linked into their hierarchy.
@@ -172,7 +177,7 @@ export interface MoveDestination {
  *  - `loading`: the hierarchy request is in flight
  *  - `ready`:   the hierarchy loaded and the root has at least one child
  *  - `empty`:   the hierarchy loaded and the root has no children
- *  - `error`:   a request failed; the author can retry
+ *  - `error`:   the root request failed; the author can retry
  */
 export type HierarchyLoadStatus = "loading" | "ready" | "empty" | "error";
 
@@ -180,4 +185,6 @@ export type HierarchyLoadStatus = "loading" | "ready" | "empty" | "error";
 export interface HierarchyViewer {
     username?: string;
     isAdminOrEditor: boolean;
+    /** Only set for an admin viewing a waiting or in-review root. */
+    reviewRootId?: string;
 }

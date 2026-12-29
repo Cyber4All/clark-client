@@ -18,6 +18,7 @@ import { MatIconButton } from "@angular/material/button";
 import { MatMenu, MatMenuItem, MatMenuTrigger } from "@angular/material/menu";
 import { LearningObject } from "@entity";
 import { TipDirective } from "../../../../../shared/directives/tip.directive";
+import { getLearningObjectStatusLabel } from "../../../../../shared/functions/learning-object-status";
 import {
     HierarchyNode,
     NodeAction,
@@ -176,10 +177,24 @@ export class HierarchyNodeComponent {
     }
     /** Label for read-only nodes: "Inherited" beneath a linked root, else "Linked". */
     get linkedLabel(): string {
+        if (this.node.reviewDraft) {
+            return getLearningObjectStatusLabel(
+                LearningObject.Status.UNRELEASED,
+            );
+        }
+        if (this.node.childrenUnavailable) {
+            return "Unavailable";
+        }
         return this.isInherited ? "Inherited" : "Linked";
     }
     /** Tooltip explaining the read-only label. */
     get linkedTooltip(): string {
+        if (this.node.reviewDraft) {
+            return "You can review the parent while this object is currently a draft.";
+        }
+        if (this.node.childrenUnavailable) {
+            return "Reload the hierarchy to try again.";
+        }
         return this.isInherited
             ? "This object comes with the linked object above it and cannot be edited here."
             : "This released object is linked, so it is read-only here. It can only be changed by creating a revision of it.";

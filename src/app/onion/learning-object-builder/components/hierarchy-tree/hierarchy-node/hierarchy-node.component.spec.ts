@@ -152,6 +152,30 @@ describe("HierarchyNodeComponent", () => {
         fixture.detectChanges();
     }
 
+    it("labels an unreleased review draft without offering actions or drag", () => {
+        host.canMovePredicate = () => false;
+        host.node = makeNode({ editable: false, reviewDraft: true });
+        render();
+        expect(fixture.nativeElement.textContent).toContain(
+            "Draft · Read only",
+        );
+        expect(
+            fixture.nativeElement.querySelector(".action-menu-button"),
+        ).toBeNull();
+        expect(fixture.nativeElement.querySelector(".drag-handle")).toBeNull();
+    });
+
+    it("announces a failed branch in its row", () => {
+        host.node = makeNode({ editable: false, childrenUnavailable: true });
+        render();
+        expect(
+            fixture.nativeElement.querySelector('[role="status"]').textContent,
+        ).toContain("Couldn’t load children");
+        expect(
+            fixture.nativeElement.querySelector(".action-menu-button"),
+        ).toBeNull();
+    });
+
     describe("single Action Menu, no legacy affordance", () => {
         it("renders exactly one Action Menu button on the row", () => {
             render();
