@@ -26,7 +26,7 @@ The store emits metadata edits through the same BehaviorSubject as object change
   Date/Author: 2026-12-28 / Codex
 
 ## Outcomes & Retrospective
-433 tests passed across 15 suites. Angular compilation, Prettier and git diff --check passed. Reload was simulated with a mock store. Live persistence remains unverified.
+436 tests passed across 15 suites. Angular compilation, Prettier and git diff --check passed. Reload was simulated with a mock store. Live persistence remains unverified.
 
 ## Context and Orientation
 Work in src/app/onion/learning-object-builder/pages/info-page. Preserve the existing pending selection and autosave protocol. No changes to routing, guards, interceptors, entities, store ownership, API, environment or build.
@@ -119,3 +119,15 @@ Date/Author: 2026-12-28 / Codex
 Decision: Retain the standalone component, selector, inputs and outputs. Update the parent import and relative service imports.
 Rationale: Match neighboring component layouts without changing menu behavior. Verify the new tests and existing integration suites with the commands above.
 Date/Author: 2026-12-28 / Codex
+
+## Follow-up — enforce parent limits in a separate Builder tab
+- [x] 2026-12-29 04:02 UTC — Checked both directions in Info and verified blocked autosaves, focus refresh and parent lookup retry.
+
+Decision: Use LearningObjectService.getLearningObjectParents alongside BuilderStore.getChildren on object entry, retry and window focus. Keep pending selections across same-object refreshes.
+Rationale: A separate Builder cannot rely on the original hierarchy tree. The shortest direct parent and longest direct child bound all valid choices. The server remains responsible for concurrent writes and API enforcement.
+
+Date/Author: 2026-12-29 / Codex
+
+Update info-page.component.ts, its template, copy and spec. Run the existing suites and Angular checks. Exercise multiple parents, combined limits, a failed parent lookup, switching objects, and a parent changing in another tab.
+
+- [x] 2026-12-29 13:40 UTC — Switched the Info lookup to the array overload of forkJoin and mapped results back to named fields. All 11 Info tests, ng build clark, Prettier and git diff --check passed.
