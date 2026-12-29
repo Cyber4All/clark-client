@@ -55,7 +55,11 @@ describe("HierarchyTreeComponent (integration)", () => {
     let viewService: HierarchyViewService;
     let originalGetComputedStyle: typeof window.getComputedStyle;
     let rectsSpy: jest.SpyInstance;
-    let notifications: { success: jest.Mock; error: jest.Mock };
+    let notifications: {
+        success: jest.Mock;
+        error: jest.Mock;
+        warning: jest.Mock;
+    };
     let liveAnnouncer: { announce: jest.Mock };
     let setChildren: jest.Mock;
     let loadLinkedSubtree: jest.Mock;
@@ -63,6 +67,8 @@ describe("HierarchyTreeComponent (integration)", () => {
     let checkNameAvailability: jest.Mock;
     let createObject: jest.Mock;
     let saveObject: jest.Mock;
+    let getParents: jest.Mock;
+    let getChildren: jest.Mock;
     let deleteObject: jest.Mock;
     let loaderRetry: jest.Mock;
 
@@ -220,7 +226,11 @@ describe("HierarchyTreeComponent (integration)", () => {
     }
 
     beforeEach(waitForAsync(() => {
-        notifications = { success: jest.fn(), error: jest.fn() };
+        notifications = {
+            success: jest.fn(),
+            error: jest.fn(),
+            warning: jest.fn(),
+        };
         liveAnnouncer = { announce: jest.fn() };
         setChildren = jest.fn().mockResolvedValue(undefined);
         checkNameAvailability = jest.fn().mockResolvedValue(true);
@@ -230,6 +240,10 @@ describe("HierarchyTreeComponent (integration)", () => {
             version: 0,
         });
         saveObject = jest.fn().mockResolvedValue({});
+        getParents = jest
+            .fn()
+            .mockResolvedValue([{ length: LearningObject.Length.COURSE }]);
+        getChildren = jest.fn().mockResolvedValue([]);
         deleteObject = jest.fn().mockResolvedValue({});
         loaderRetry = jest.fn();
         loadLinkedSubtree = jest.fn(() => of([]));
@@ -256,6 +270,8 @@ describe("HierarchyTreeComponent (integration)", () => {
                         checkNameAvailability,
                         create: createObject,
                         save: saveObject,
+                        getLearningObjectParents: getParents,
+                        getLearningObjectChildren: getChildren,
                         delete: deleteObject,
                     },
                 },
@@ -303,6 +319,243 @@ describe("HierarchyTreeComponent (integration)", () => {
         fixture.destroy();
         flush();
     }));
+
+    describe("child length badges", () => {
+        const { COURSE, UNIT, MODULE, MICROMODULE, NANOMODULE } =
+            LearningObject.Length;
+
+        function badge(): HTMLButtonElement {
+            return fixture.nativeElement.querySelector(".length-trigger");
+        }
+
+        function openLengths(): HTMLButtonElement[] {
+            badge().click();
+            fixture.detectChanges();
+            flush();
+            fixture.detectChanges();
+            return overlayMenuItems();
+        }
+
+        beforeEach(() => {
+            const child: HierarchyNode = {
+                id: "root/child",
+                learningObjectId: "child",
+                name: "Networks",
+                authorUsername: "alice",
+                length: MICROMODULE,
+                editable: true,
+                children: [],
+            };
+            viewService.setTree([
+                {
+                    id: "root",
+                    learningObjectId: "root",
+                    name: "Root",
+                    authorUsername: "alice",
+                    length: COURSE,
+                    expanded: true,
+                    editable: true,
+                    children: [
+                        child,
+                        {
+                            ...child,
+                            id: "root/other",
+                            learningObjectId: "other",
+                            authorUsername: "bob",
+                        },
+                        {
+                            ...child,
+                            id: "root/linked",
+                            learningObjectId: "linked",
+                            editable: false,
+                            linkedRoot: true,
+                            length: UNIT,
+                            expanded: true,
+                            children: [
+                                {
+                                    ...child,
+                                    id: "root/linked/child",
+                                    editable: false,
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ]);
+            fixture.detectChanges();
+        });
+
+        it("renders a plain Nanomodule badge under a Micromodule root", () => {
+            const [root] = viewService.tree;
+            viewService.setTree([
+                {
+                    ...root,
+                    length: MICROMODULE,
+                    children: [{ ...root.children[0], length: NANOMODULE }],
+                },
+            ]);
+            fixture.detectChanges();
+            expect(badge()).toBeNull();
+            expect(
+                triggerFor("root/child")
+                    .closest(".node-row")
+                    .querySelector(".badge").textContent,
+            ).toContain("Nanomodule");
+            expect(getParents).not.toHaveBeenCalled();
+        });
+
+        it("keeps all badges static for a child shared with a Micromodule", fakeAsync(() => {
+            viewService.setLength("child", NANOMODULE);
+            viewService.setLength("linked", MICROMODULE);
+            fixture.detectChanges();
+            expect(badge()).toBeNull();
+            const row = triggerFor("root/child").closest(".node-row");
+            expect(row.querySelector(".badge").textContent).toContain(
+                "Nanomodule",
+            );
+            expect(row.querySelector(".fa-chevron-down")).toBeNull();
+            component.onChangeLength(viewService.getNode("root/child"), MODULE);
+            flush();
+            expect(getParents).not.toHaveBeenCalled();
+            expect(saveObject).not.toHaveBeenCalled();
+
+            viewService.setLength("linked", UNIT);
+            fixture.detectChanges();
+            expect(badge()).toBeTruthy();
+        }));
+
+        it("prevents changes when an outside Micromodule parent is discovered before save", fakeAsync(() => {
+            const [nano] = openLengths();
+            getParents.mockResolvedValue([
+                { length: COURSE },
+                { length: MICROMODULE },
+            ]);
+            nano.click();
+            flush();
+            fixture.detectChanges();
+            expect(saveObject).not.toHaveBeenCalled();
+            expect(openLengths()).toEqual([]);
+        }));
+
+        it("offers only valid alternatives on the author's own editable child and updates every occurrence", fakeAsync(() => {
+            expect(
+                fixture.nativeElement.querySelectorAll(".length-trigger"),
+            ).toHaveLength(1);
+            expect(getParents).not.toHaveBeenCalled();
+            getParents.mockResolvedValue([
+                { length: COURSE },
+                { length: UNIT },
+            ]);
+            getChildren.mockResolvedValue([{ length: NANOMODULE }]);
+            const items = openLengths();
+            expect(items.map((item) => item.textContent.trim())).toEqual([
+                "Module",
+            ]);
+            expect(getParents).toHaveBeenCalledWith("child");
+            expect(getChildren).toHaveBeenCalledWith("child");
+            items[0].click();
+            flush();
+            fixture.detectChanges();
+            expect(saveObject.mock.calls).toEqual([
+                ["child", { length: MODULE }],
+            ]);
+            expect(setChildren).not.toHaveBeenCalled();
+            expect(badge().textContent).toContain("Module");
+            expect(viewService.getNode("root/linked/child").length).toBe(
+                MODULE,
+            );
+        }));
+
+        it("rechecks relationships before saving a now invalid choice", fakeAsync(() => {
+            const [nano] = openLengths();
+            expect(nano.textContent.trim()).toBe("Nanomodule");
+            getChildren.mockResolvedValue([{ length: NANOMODULE }]);
+            nano.click();
+            flush();
+            expect(saveObject).not.toHaveBeenCalled();
+            expect(notifications.error).toHaveBeenCalled();
+            expect(viewService.getNode("root/child").length).toBe(MICROMODULE);
+        }));
+
+        it("keeps the current length when the save fails", fakeAsync(() => {
+            saveObject.mockRejectedValueOnce(new Error("offline"));
+            openLengths()[0].click();
+            flush();
+            expect(notifications.error).toHaveBeenCalled();
+            expect(viewService.getNode("root/child").length).toBe(MICROMODULE);
+            expect(TestBed.inject(HierarchyEditService).saving).toBe(false);
+        }));
+
+        it("keeps length icons without chevrons on the badge and menu options", fakeAsync(() => {
+            const items = openLengths();
+            expect(badge().querySelector(".fa-chevron-down")).toBeNull();
+            expect(
+                badge().querySelector(".badge--micromodule .fa-cube"),
+            ).toBeTruthy();
+            expect(
+                fixture.nativeElement.querySelector(
+                    ".badge--course .fa-book-open",
+                ),
+            ).toBeTruthy();
+            const expected = [
+                [NANOMODULE, "fa-file-alt"],
+                [MODULE, "fa-cubes"],
+                [UNIT, "fa-layer-group"],
+            ];
+            expect(items).toHaveLength(expected.length);
+            for (const [index, [length, icon]] of expected.entries()) {
+                expect(
+                    items[index].querySelector(
+                        `.badge--${length} .badge__icon .${icon}`,
+                    ),
+                ).toBeTruthy();
+                expect(
+                    items[index].querySelector(".fa-chevron-down"),
+                ).toBeNull();
+            }
+        }));
+
+        it("opens only after the choices arrive and ignores repeat clicks", fakeAsync(() => {
+            badge().click();
+            badge().click();
+            fixture.detectChanges();
+            expect(
+                document.querySelector(".cdk-overlay-container [role=menu]"),
+            ).toBeNull();
+            expect(getParents).toHaveBeenCalledTimes(1);
+            flush();
+            fixture.detectChanges();
+            expect(
+                overlayMenuItems().map((item) => item.textContent.trim()),
+            ).toEqual(["Nanomodule", "Module", "Unit"]);
+        }));
+
+        it("does not open a late menu after focus leaves the badge", fakeAsync(() => {
+            badge().click();
+            badge().blur();
+            flush();
+            fixture.detectChanges();
+            expect(overlayMenuItems()).toEqual([]);
+        }));
+
+        it("explains when no alternative fits", fakeAsync(() => {
+            getParents.mockResolvedValue([{ length: MODULE }]);
+            getChildren.mockResolvedValue([{ length: NANOMODULE }]);
+            expect(openLengths()).toEqual([]);
+            expect(notifications.warning).toHaveBeenCalledWith(
+                "Length unchanged",
+                "No other length fits this hierarchy.",
+            );
+        }));
+
+        it("does not offer unchecked choices when relationships fail to load", fakeAsync(() => {
+            getParents.mockRejectedValueOnce(new Error("offline"));
+            expect(openLengths()).toEqual([]);
+            expect(notifications.error).toHaveBeenCalled();
+            expect(openLengths().length).toBeGreaterThan(0);
+            expect(saveObject).not.toHaveBeenCalled();
+        }));
+    });
 
     it("loads the tree and renders node rows", () => {
         expect(viewService.tree.length).toBeGreaterThan(0);
@@ -1164,7 +1417,7 @@ describe("HierarchyTreeComponent (integration)", () => {
             expect(searchLinkCandidates).toHaveBeenCalledTimes(2);
         }));
 
-        it("shows the linked object's inherited objects under it", fakeAsync(() => {
+        it("shows inherited objects immediately after linking", fakeAsync(() => {
             loadLinkedSubtree.mockReturnValue(
                 of([
                     {
@@ -1178,9 +1431,6 @@ describe("HierarchyTreeComponent (integration)", () => {
                 ]),
             );
             linkViaMenu("unit-foundations");
-            // Like a loaded hierarchy, a linked branch starts collapsed.
-            viewService.toggleExpanded("unit-foundations/rel-1");
-            fixture.detectChanges();
 
             const row = fixture.nativeElement.querySelector(
                 '.node-row[data-node-id="unit-foundations/rel-1/inh"]',
@@ -1286,7 +1536,6 @@ describe("HierarchyTreeComponent (integration)", () => {
                 linkViaMenu("unit-foundations");
                 escapeKey();
                 flush();
-                viewService.toggleExpanded("unit-foundations/rel-1");
                 fixture.detectChanges();
 
                 chooseViewDetails("unit-foundations/rel-1/inh");

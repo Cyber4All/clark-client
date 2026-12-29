@@ -1,3 +1,4 @@
+import { AuthService } from "../../../../core/auth-module/auth.service";
 import { LearningObject } from "@entity";
 import { of, throwError } from "rxjs";
 import {
@@ -103,9 +104,14 @@ describe("HierarchyEditService", () => {
         loadLinkedSubtree = jest.fn(() => of([]));
         view = new HierarchyViewService();
         view.setTree(buildTree());
-        service = new HierarchyEditService({ setChildren } as any, view, {
-            loadLinkedSubtree,
-        } as any);
+        service = new HierarchyEditService(
+            { setChildren } as any,
+            view,
+            {
+                loadLinkedSubtree,
+            } as any,
+            { username: "alice" } as AuthService,
+        );
     });
 
     describe("remove", () => {
@@ -590,6 +596,7 @@ describe("HierarchyEditService", () => {
                 } as any,
                 view,
                 { loadLinkedSubtree } as any,
+                { username: "alice" } as AuthService,
             );
         });
 

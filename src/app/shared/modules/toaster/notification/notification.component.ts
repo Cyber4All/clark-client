@@ -9,6 +9,7 @@ import { NgFor, NgStyle, NgIf } from "@angular/common";
             *ngFor="let el of toRender; let i = index"
             [attr.data-notification]="i"
             [ngStyle]="el.style"
+            [attr.inert]="el.show ? null : ''"
             [attr.class]="'toastr-oven-notification ' + el.classes">
             <div class="icon">
                 <div *ngIf="el.classes.includes('success')">
@@ -35,15 +36,14 @@ import { NgFor, NgStyle, NgIf } from "@angular/common";
                 <div *ngIf="el.title" class="title">{{ el.title }}</div>
                 <div class="text">{{ el.text }}</div>
             </div>
-            <div *ngIf="el.classes.includes('persistentError')">
-                <div
-                    class="popup-close"
-                    (click)="dismiss(el)"
-                    type="button"
-                    aria-label="Close Error Notification">
-                    <i class="far fa-times"></i>
-                </div>
-            </div>
+            <button
+                class="popup-close"
+                type="button"
+                [disabled]="!el.show"
+                aria-label="Dismiss notification"
+                (click)="dismiss(el)">
+                <i class="far fa-times" aria-hidden="true"></i>
+            </button>
         </div>
     `,
     styleUrls: ["notification.component.scss"],
@@ -120,7 +120,10 @@ export class ToastrOvenComponent implements AfterViewChecked {
 
             setTimeout(async () => {
                 for (let i = 0; i < notVisible.length; i++) {
-                    const el = this.toRender[notVisible[i].index];
+                    const el = notVisible[i];
+                    if (el.dead || el.show) {
+                        continue;
+                    }
                     await this.show(
                         el,
                         el.style[this.service.position.y]
@@ -147,7 +150,10 @@ export class ToastrOvenComponent implements AfterViewChecked {
 
             // if close param true, start close timer
             if (close && !el.classes.includes("persistentError")) {
-                this.close(el, el.duration);
+                el.closeTimer = setTimeout(
+                    () => this.dismiss(el),
+                    el.duration ?? 4200,
+                );
             }
 
             return setTimeout(() => {
@@ -156,44 +162,43 @@ export class ToastrOvenComponent implements AfterViewChecked {
         });
     }
 
-    private close(el: ToastrOvenElement, duration = 4200) {
-        setTimeout(() => {
-            el.show = false;
-            el.style[this.service.position.x] = "-80px";
-            el.style.opacity = "0";
-            el.dead = true;
-            this.closed++;
-
-            const gap =
-                this.el.nativeElement.children[el.index].offsetHeight +
-                this.spaceBetween;
-            const position = this.service.position.y;
-            for (let i = 0; i < el.index; i++) {
-                const notification = this.toRender[i];
-                if (!notification.dead) {
-                    notification.style[position] =
-                        parseInt(notification.style[position], 10) - gap + "px";
-                }
-            }
-
-            clearTimeout(this.cleanupTimer);
-
-            this.cleanupTimer = setTimeout(() => {
-                // clean up
-                if (this.open - this.closed === 0) {
-                    this.closed = this.open = 0;
-                    this.toRender = [];
-                }
-            }, 200); // hide animation time defined in css
-        }, duration);
-    }
-
     dismiss(el: ToastrOvenElement): void {
-        this.close(el, 0);
+        if (el.dead) {
+            return;
+        }
+        clearTimeout(el.closeTimer);
+        el.show = false;
+        el.style[this.service.position.x] = "-80px";
+        el.style.opacity = "0";
+        el.dead = true;
+        this.closed++;
+
+        const gap =
+            this.el.nativeElement.children[el.index].offsetHeight +
+            this.spaceBetween;
+        const position = this.service.position.y;
+        for (let i = 0; i < el.index; i++) {
+            const notification = this.toRender[i];
+            if (!notification.dead) {
+                notification.style[position] =
+                    parseInt(notification.style[position], 10) - gap + "px";
+            }
+        }
+
+        clearTimeout(this.cleanupTimer);
+
+        this.cleanupTimer = setTimeout(() => {
+            // clean up
+            if (this.open - this.closed === 0) {
+                this.closed = this.open = 0;
+                this.toRender = [];
+            }
+        }, 200); // hide animation time defined in css
     }
 }
 
 interface ToastrOvenElement extends ToastrOven {
+    closeTimer?: ReturnType<typeof setTimeout>;
     show: boolean;
     dead: boolean;
     index: number;

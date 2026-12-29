@@ -82,6 +82,14 @@
     background: var(--theme-foreground-selected);
 }
 
+.dropdown-filter__disabled-option {
+    cursor: not-allowed;
+
+    .dropdown-filter__option {
+        pointer-events: none;
+    }
+}
+
 .dropdown-filter__option:disabled {
     opacity: 0.45;
     cursor: not-allowed;

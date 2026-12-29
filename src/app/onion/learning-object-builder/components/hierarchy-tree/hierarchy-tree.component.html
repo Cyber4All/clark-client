@@ -57,10 +57,12 @@
                     [canDropPredicate]="canDrop"
                     [canMovePredicate]="canMove"
                     [canAddChildPredicate]="canAddChild"
+                    [canEditLength]="canEditLength"
                     [draggingNode]="draggingNode"
                     [hoveredTargetId]="hoveredTargetId"
                     (toggleExpanded)="onToggleExpanded($event)"
                     (menuAction)="onMenuAction($event)"
+                    (changeLength)="onChangeLength($event.node, $event.length)"
                     (dragActive)="onDragActive($event)"
                     (dragMoved)="onDragMoved($event)"></clark-hierarchy-node>
             </ng-container>

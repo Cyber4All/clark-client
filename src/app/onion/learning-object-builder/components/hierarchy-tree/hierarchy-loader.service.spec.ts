@@ -91,6 +91,30 @@ describe("HierarchyLoaderService", () => {
         ).toEqual(["m1"]);
     });
 
+    it("opens nested branches by default and lets authors collapse them independently", async () => {
+        children["root"] = async () => [child("u1", UNIT)];
+        children["u1"] = async () => [child("m1", MODULE, "someone-else")];
+        children["m1"] = async () => [child("micro", MICROMODULE)];
+        children["micro"] = async () => [child("nano", NANOMODULE)];
+
+        loader.load(root());
+        await settle();
+
+        const [unit] = view.tree[0].children;
+        const [linked] = unit.children;
+        const [inherited] = linked.children;
+        expect(unit.expanded).toBe(true);
+        expect(linked.expanded).toBe(true);
+        expect(inherited.expanded).toBe(true);
+        expect(inherited.children[0].expanded).toBeFalsy();
+
+        view.toggleExpanded(linked.id);
+        const [updatedUnit] = view.tree[0].children;
+        expect(updatedUnit.expanded).toBe(true);
+        expect(updatedUnit.children[0].expanded).toBe(false);
+        expect(updatedUnit.children[0].children[0].expanded).toBe(true);
+    });
+
     it("gives the root and its children their Builder address", async () => {
         children["root"] = async () => [
             Object.assign(child("u1", UNIT), { cuid: "cu-u1", version: 1 }),

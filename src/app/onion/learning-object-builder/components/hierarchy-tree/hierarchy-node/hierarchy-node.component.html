@@ -59,12 +59,27 @@
             </span>
 
             <!-- Length badge (icon + name), matching the home-page hierarchy -->
-            <span class="badge" [ngClass]="'badge--' + node.length">
-                <span class="badge__icon" aria-hidden="true">
-                    <i [ngClass]="badgeIcon"></i>
+            <ng-template #badge let-length>
+                <span class="badge" [ngClass]="'badge--' + length">
+                    <span class="badge__icon" aria-hidden="true">
+                        <i [ngClass]="badgeIcon(length)"></i>
+                    </span>
+                    {{ length | titlecase }}
                 </span>
-                {{ node.length | titlecase }}
-            </span>
+            </ng-template>
+            @if (!isRoot && canEditLength(node)) {
+                <clark-child-length
+                    [node]="node"
+                    [badge]="badge"
+                    (selected)="changeLength.emit({ node, length: $event })">
+                </clark-child-length>
+            } @else {
+                <ng-container
+                    *ngTemplateOutlet="
+                        badge;
+                        context: { $implicit: node.length }
+                    "></ng-container>
+            }
 
             <!-- Name -->
             <span class="node-name">{{ node.name }}</span>
@@ -170,10 +185,12 @@
                 [canDropPredicate]="canDropPredicate"
                 [canMovePredicate]="canMovePredicate"
                 [canAddChildPredicate]="canAddChildPredicate"
+                [canEditLength]="canEditLength"
                 [draggingNode]="draggingNode"
                 [hoveredTargetId]="hoveredTargetId"
                 (toggleExpanded)="bubbleToggle($event)"
                 (menuAction)="bubbleMenuAction($event)"
+                (changeLength)="changeLength.emit($event)"
                 (dragActive)="bubbleDragActive($event)"
                 (dragMoved)="bubbleDragMoved($event)"></clark-hierarchy-node>
         </div>
