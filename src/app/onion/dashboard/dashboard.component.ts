@@ -78,8 +78,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     action$: BehaviorSubject<number> = new BehaviorSubject(this.activeIndex);
 
-    // structure of filters is {status: string[]}
-    filters: object;
+    private searchText = "";
+    private draftStatuses: string[] = [];
+    private draftRequest = 0;
+    private releasedRequest = 0;
 
     // Changelogs
     openChangelogModal: boolean;
@@ -124,18 +126,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     async ngOnInit() {
         this.loading = true;
 
-        // retrieve draft status learning objects
-        setTimeout(async () => {
-            await this.getDraftLearningObjects();
-        }, 1100);
-        // retrieve released learning objects
-        setTimeout(async () => {
-            await this.getReleasedLearningObjects({
-                status: LearningObject.Status.RELEASED,
-                limit: 1000,
-            });
-            this.loading = false;
-        }, 1100);
+        void this.getDraftLearningObjects();
+        void this.getReleasedLearningObjects();
 
         this.route.queryParams
             .pipe(takeUntil(this.destroyed$))
@@ -180,57 +172,66 @@ export class DashboardComponent implements OnInit, OnDestroy {
             });
     }
 
-    /**
-     * Retrieves an array of learningObjects to populate the draft list of learning objects
-     * This will only retrieve the drafts and will not retrieve any revisions of a learning object
-     *
-     * @param filters
-     * @param text
-     */
-    async getDraftLearningObjects(filters?: any, text?: string): Promise<void> {
-        if (Object.prototype.toString.call(filters) === "[object String]") {
-            text = filters;
+    private async getDraftLearningObjects(): Promise<void> {
+        const request = ++this.draftRequest;
+        try {
+            const { learningObjects } =
+                await this.searchService.getUsersLearningObjects(
+                    this.auth.username,
+                    {
+                        draftsOnly: true,
+                        limit: 1000,
+                        text: this.searchText,
+                        ...(this.draftStatuses.length && {
+                            status: this.draftStatuses,
+                        }),
+                    },
+                );
+            if (request === this.draftRequest) {
+                this.workingLearningObjects =
+                    this.sortLearningObjectsByDate(learningObjects);
+            }
+        } catch {
+            if (request === this.draftRequest) {
+                this.notificationService.error(
+                    "Search failed",
+                    "Could not load your drafts. Please try again.",
+                );
+            }
         }
-
-        const response = await this.searchService.getUsersLearningObjects(
-            this.auth.username,
-            {
-                draftsOnly: true,
-                limit: 1000,
-                text,
-                ...filters,
-            },
-        );
-        this.workingLearningObjects = this.sortLearningObjectsByDate(
-            (response as { learningObjects: LearningObject[]; total: number })
-                .learningObjects,
-        );
     }
 
-    /**
-     * Retrieves an array of learningObjects to populate the released list of learning objects
-     *
-     * @param filters
-     * @param query
-     */
-    async getReleasedLearningObjects(
-        filters?: any,
-        text?: string,
-    ): Promise<void> {
-        const response = await this.searchService.getUsersLearningObjects(
-            this.auth.username,
-            {
-                ...filters,
-                text,
-            },
-        );
-        this.releasedLearningObjects = this.sortLearningObjectsByDate(
-            (response as { learningObjects: LearningObject[]; total: number })
-                .learningObjects,
-        );
-
-        this.checkQueryParams$.next();
+    private async getReleasedLearningObjects(): Promise<void> {
+        const request = ++this.releasedRequest;
+        try {
+            const { learningObjects } =
+                await this.searchService.getUsersLearningObjects(
+                    this.auth.username,
+                    {
+                        status: LearningObject.Status.RELEASED,
+                        limit: 1000,
+                        text: this.searchText,
+                    },
+                );
+            if (request === this.releasedRequest) {
+                this.releasedLearningObjects =
+                    this.sortLearningObjectsByDate(learningObjects);
+                this.checkQueryParams$.next();
+            }
+        } catch {
+            if (request === this.releasedRequest) {
+                this.notificationService.error(
+                    "Search failed",
+                    "Could not load your released objects. Please try again.",
+                );
+            }
+        } finally {
+            if (request === this.releasedRequest) {
+                this.loading = false;
+            }
+        }
     }
+
     /**
      * Toggles between the draft tab and the released tab
      */
@@ -243,32 +244,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.activeIndex++;
     }
 
-    /**
-     * Applys status filters to the draft learning objects list
-     *
-     * @param filters
-     */
-    async applyFilters(filters: any) {
-        this.filters = filters;
-        const filter = Array.from(filters.keys());
-        if (filter.length !== 0) {
-            this.getDraftLearningObjects({ status: filter });
-        } else {
-            this.getDraftLearningObjects();
-        }
+    applyFilters(filters: ReadonlyMap<string, boolean>): void {
+        this.draftStatuses = Array.from(filters.keys());
+        void this.getDraftLearningObjects();
     }
 
-    /**
-     * Performs a search on the users released and working Learning Objects
-     *
-     * @param text
-     */
-    performSearch(text: string) {
-        this.getReleasedLearningObjects(
-            { status: LearningObject.Status.RELEASED },
-            text,
-        );
-        this.getDraftLearningObjects(this.filters, text);
+    async performSearch(text: string): Promise<void> {
+        this.searchText = text.trim();
+        await Promise.all([
+            this.getReleasedLearningObjects(),
+            this.getDraftLearningObjects(),
+        ]);
     }
 
     // SUBMISSION AND CANCEL SUBMISSION LOGIC
@@ -451,9 +437,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.sidePanelPromiseResolver = this.editorialService
             .createRevision(object.cuid)
             .then(() => {
-                this.getReleasedLearningObjects({
-                    status: LearningObject.Status.RELEASED,
-                });
+                void this.getReleasedLearningObjects();
             });
     }
 
@@ -479,9 +463,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         if (true) {
             this.sidePanelPromiseResolver = this.deleteObjects([object]).then(
                 () => {
-                    this.getReleasedLearningObjects({
-                        status: LearningObject.Status.RELEASED,
-                    });
+                    void this.getReleasedLearningObjects();
                 },
             );
         }

@@ -5,8 +5,8 @@ import {
     Input,
     OnDestroy,
 } from "@angular/core";
-import { BehaviorSubject, Subject } from "rxjs";
-import { takeUntil, debounceTime } from "rxjs/operators";
+import { Subject } from "rxjs";
+import { takeUntil, debounceTime, distinctUntilChanged } from "rxjs/operators";
 import { FormsModule } from "@angular/forms";
 @Component({
     selector: "clark-dashboard-search",
@@ -18,22 +18,17 @@ import { FormsModule } from "@angular/forms";
 export class SearchComponent implements OnDestroy {
     @Input() value: string;
     @Output() text: EventEmitter<string> = new EventEmitter();
-    searchString$: BehaviorSubject<string> = new BehaviorSubject("");
+    readonly searchString$ = new Subject<string>();
     componentDestroyed$: Subject<void> = new Subject();
 
     constructor() {
         this.searchString$
-            .pipe(takeUntil(this.componentDestroyed$), debounceTime(650))
-            .subscribe(() => {
-                this.submitSearch();
-            });
-    }
-
-    submitSearch(event?: KeyboardEvent) {
-        if (!event || event.code === "Enter") {
-            // no event was passed or event was passed and key pressed is enter key
-            this.text.emit(this.value);
-        }
+            .pipe(
+                debounceTime(650),
+                distinctUntilChanged(),
+                takeUntil(this.componentDestroyed$),
+            )
+            .subscribe((value) => this.text.emit(value));
     }
 
     ngOnDestroy() {
