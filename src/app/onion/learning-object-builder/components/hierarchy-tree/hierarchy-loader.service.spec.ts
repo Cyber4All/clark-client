@@ -352,19 +352,35 @@ describe("HierarchyLoaderService", () => {
         expect(getLearningObjectChildren).not.toHaveBeenCalled();
     });
 
-    describe("loadLinkedSubtree (sc-40641)", () => {
+    describe("loadAttachedSubtree (sc-40641)", () => {
         /** Run the stream to its single emission, or its error. */
         function loadSubtree(
             linked = { id: "lk", length: UNIT },
             key = "root/lk",
+            parentReadOnly = true,
         ): Promise<HierarchyNodeResult> {
             return new Promise((resolve) => {
-                loader.loadLinkedSubtree(linked, key).subscribe({
-                    next: (nodes) => resolve({ nodes }),
-                    error: (error) => resolve({ error }),
-                });
+                loader
+                    .loadAttachedSubtree(linked, key, parentReadOnly)
+                    .subscribe({
+                        next: (nodes) => resolve({ nodes }),
+                        error: (error) => resolve({ error }),
+                    });
             });
         }
+
+        it("applies viewer permissions below an editable library addition", async () => {
+            children["lk"] = async () => [
+                child("mine", MODULE),
+                child("other", MODULE, "bob"),
+            ];
+            const { nodes } = await loadSubtree(undefined, undefined, false);
+            expect(nodes[0].editable).toBe(true);
+            expect(nodes[1]).toMatchObject({
+                editable: false,
+                linkedRoot: true,
+            });
+        });
 
         it("returns the whole inherited subtree as read-only nodes, even the viewer's own objects", async () => {
             // "alice" is the viewer and the author of both, but they come

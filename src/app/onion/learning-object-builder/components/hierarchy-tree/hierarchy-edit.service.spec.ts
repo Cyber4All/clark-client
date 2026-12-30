@@ -73,7 +73,7 @@ describe("HierarchyEditService", () => {
     let view: HierarchyViewService;
     let service: HierarchyEditService;
     let setChildren: jest.Mock;
-    let loadLinkedSubtree: jest.Mock;
+    let loadAttachedSubtree: jest.Mock;
 
     const idsUnder = (id: string): string[] =>
         (find(view.tree, id)?.children ?? []).map((c) => c.id);
@@ -100,11 +100,11 @@ describe("HierarchyEditService", () => {
 
     beforeEach(() => {
         setChildren = jest.fn().mockResolvedValue(undefined);
-        loadLinkedSubtree = jest.fn(() => of([]));
+        loadAttachedSubtree = jest.fn(() => of([]));
         view = new HierarchyViewService();
         view.setTree(buildTree());
         service = new HierarchyEditService({ setChildren } as any, view, {
-            loadLinkedSubtree,
+            loadAttachedSubtree,
         } as any);
     });
 
@@ -589,7 +589,7 @@ describe("HierarchyEditService", () => {
                     delete: deleteObject,
                 } as any,
                 view,
-                { loadLinkedSubtree } as any,
+                { loadAttachedSubtree } as any,
             );
         });
 
@@ -969,6 +969,7 @@ describe("HierarchyEditService", () => {
         async function runLink(
             parentNodeId: string,
             lo: LearningObject = released,
+            library?: { username: string },
         ): Promise<{
             outcome?: HierarchyLinkOutcome;
             error?: HierarchyEditError;
@@ -977,7 +978,7 @@ describe("HierarchyEditService", () => {
                 outcome?: HierarchyLinkOutcome;
                 error?: HierarchyEditError;
             } = {};
-            service.link(parentNodeId, lo).subscribe({
+            service.link(parentNodeId, lo, library).subscribe({
                 next: (outcome) => (result.outcome = outcome),
                 error: (error) => (result.error = error),
             });
@@ -1036,13 +1037,14 @@ describe("HierarchyEditService", () => {
                 learningObjectId: "im",
                 editable: false,
             });
-            loadLinkedSubtree.mockReturnValueOnce(of([inherited]));
+            loadAttachedSubtree.mockReturnValueOnce(of([inherited]));
 
             const { outcome } = await runLink("root/u1");
 
-            expect(loadLinkedSubtree).toHaveBeenCalledWith(
+            expect(loadAttachedSubtree).toHaveBeenCalledWith(
                 { id: "rel", length: MODULE },
                 "root/u1/rel",
+                true,
             );
             expect(idsUnder("root/u1/rel")).toEqual(["root/u1/rel/im"]);
             expect(outcome?.node.children).toEqual([inherited]);
@@ -1059,12 +1061,12 @@ describe("HierarchyEditService", () => {
             expect(error?.reason).toBe("failed");
             expect(error?.cause).toEqual({ status: 500 });
             expect(view.tree).toBe(before);
-            expect(loadLinkedSubtree).not.toHaveBeenCalled();
+            expect(loadAttachedSubtree).not.toHaveBeenCalled();
             expect(service.saving).toBe(false);
         });
 
         it("keeps the saved link and recommends a reload when the inherited objects do not load", async () => {
-            loadLinkedSubtree.mockReturnValueOnce(
+            loadAttachedSubtree.mockReturnValueOnce(
                 throwError(() => new Error("boom")),
             );
 
@@ -1103,8 +1105,28 @@ describe("HierarchyEditService", () => {
             ) => {
                 expect(error?.reason).toBe(reason);
                 expect(setChildren).not.toHaveBeenCalled();
-                expect(loadLinkedSubtree).not.toHaveBeenCalled();
+                expect(loadAttachedSubtree).not.toHaveBeenCalled();
             };
+
+            it("rejects released, foreign, duplicate, cyclic and wrong-length library selections", async () => {
+                const library = { username: "bob" };
+                const draft = { status: LearningObject.Status.UNRELEASED };
+                for (const selection of [
+                    released,
+                    candidate("other", MODULE, {
+                        ...draft,
+                        author: { username: "alice" },
+                    }),
+                    candidate("u1", MODULE, draft),
+                    candidate("root", MODULE, draft),
+                    candidate("m1", MODULE, draft),
+                    candidate("large", UNIT, draft),
+                ]) {
+                    expectRefused(
+                        (await runLink("root/u1", selection, library)).error,
+                    );
+                }
+            });
 
             it("for an unknown or read-only parent, or one inside a linked subtree", async () => {
                 expectRefused((await runLink("nope")).error);

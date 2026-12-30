@@ -31,6 +31,7 @@ import { ESCAPE } from "@angular/cdk/keycodes";
 import { Observable, Subject, Subscription } from "rxjs";
 import { map, take, takeUntil } from "rxjs/operators";
 import { LearningObject } from "@entity";
+import { hierarchyDisplayName } from "./hierarchy-node.mapper";
 import { HierarchyNodeComponent } from "./hierarchy-node/hierarchy-node.component";
 import { HierarchyMovePickerComponent } from "./hierarchy-move-picker/hierarchy-move-picker.component";
 import {
@@ -68,8 +69,7 @@ import {
  * Creating a new child (sc-40236) opens a dialog and adds the child once the
  * API has saved it; "Edit in Builder" opens a node in a new tab. Linking a
  * released object (sc-40641) opens a search drawer and adds the chosen object
- * as a read-only child; adding the author's own unreleased objects is wired in
- * sc-40237.
+ * as a read-only child. My Drafts adds editable children (sc-40237).
  *
  * Drag-and-drop model (rebuilt in sc-40233): the WHOLE tree is a single
  * `cdkDropList` (`cdkDropListSortingDisabled`) rather than a group of per-node
@@ -419,6 +419,7 @@ export class HierarchyTreeComponent implements OnInit, OnChanges, OnDestroy {
             payload.actionId !== "move" &&
             payload.actionId !== "remove" &&
             payload.actionId !== "add-child" &&
+            payload.actionId !== "add-from-library" &&
             payload.actionId !== "link-existing"
         ) {
             return;
@@ -436,8 +437,14 @@ export class HierarchyTreeComponent implements OnInit, OnChanges, OnDestroy {
                     this.openMovePicker(payload.nodeId);
                 } else if (payload.actionId === "add-child") {
                     this.openAddChild(payload.nodeId);
-                } else if (payload.actionId === "link-existing") {
-                    this.openLinkDrawer(payload.nodeId);
+                } else if (
+                    payload.actionId === "link-existing" ||
+                    payload.actionId === "add-from-library"
+                ) {
+                    this.openLinkDrawer(
+                        payload.nodeId,
+                        payload.actionId === "add-from-library",
+                    );
                 } else {
                     this.removeChild(payload.nodeId);
                 }
@@ -699,12 +706,12 @@ export class HierarchyTreeComponent implements OnInit, OnChanges, OnDestroy {
     private linkOriginNodeId: string | null = null;
 
     /**
-     * Open the drawer that searches released objects to link under `nodeId`.
+     * Open the drawer that searches eligible objects to attach under `nodeId`.
      * Nothing is saved until the author picks a result. Escape, the close
      * button, and a backdrop click close it and return focus to the row's menu
      * button, except while a link is saving.
      */
-    private openLinkDrawer(nodeId: string): void {
+    private openLinkDrawer(nodeId: string, fromLibrary: boolean): void {
         if (!this.canAddChild(nodeId)) {
             return;
         }
@@ -734,6 +741,7 @@ export class HierarchyTreeComponent implements OnInit, OnChanges, OnDestroy {
             new ComponentPortal(HierarchyLinkDrawerComponent, this.vcr),
         );
         this.linkRef = drawerRef;
+        drawerRef.setInput("fromLibrary", fromLibrary);
         drawerRef.setInput("parentId", parent.learningObjectId ?? parent.id);
         drawerRef.setInput("parentName", parent.name ?? "");
         drawerRef.setInput("parentLength", parent.length);
@@ -743,7 +751,7 @@ export class HierarchyTreeComponent implements OnInit, OnChanges, OnDestroy {
 
         this.linkSubscriptions.push(
             drawerRef.instance.link.subscribe((candidate) =>
-                this.saveLink(nodeId, candidate),
+                this.saveLink(nodeId, candidate, fromLibrary),
             ),
             drawerRef.instance.close.subscribe(() => this.dismissLinkDrawer()),
             overlayRef
@@ -793,18 +801,34 @@ export class HierarchyTreeComponent implements OnInit, OnChanges, OnDestroy {
      * drawer's list and a toast confirms; on failure the row is gone again,
      * the drawer shows why, and the author can try again or pick another.
      */
-    private saveLink(nodeId: string, candidate: LearningObject): void {
+    private saveLink(
+        nodeId: string,
+        candidate: LearningObject,
+        fromLibrary: boolean,
+    ): void {
         this.persist<HierarchyLinkOutcome>(
-            this.editService.link(nodeId, candidate),
+            this.editService.link(
+                nodeId,
+                candidate,
+                fromLibrary
+                    ? { username: this.authService.username ?? "" }
+                    : undefined,
+            ),
             {
                 onSuccess: (outcome) => {
                     this.linkRef?.instance.markLinked(candidate.id);
                     this.refreshLinkDrawer();
-                    const message = `“${outcome.name}” was linked under “${outcome.parentName}”. It is read-only here.`;
-                    this.notifications.success("Object linked", message);
+                    const message = fromLibrary
+                        ? `“${outcome.name}” was added under “${outcome.parentName}”.`
+                        : `“${outcome.name}” was linked under “${outcome.parentName}”. It is read-only here.`;
+                    this.notifications.success(
+                        fromLibrary ? "Object added" : "Object linked",
+                        message,
+                    );
                     void this.liveAnnouncer.announce(message, "polite");
                 },
-                onFailure: (error) => this.showLinkFailure(candidate, error),
+                onFailure: (error) =>
+                    this.showLinkFailure(candidate, error, fromLibrary),
             },
         );
     }
@@ -812,9 +836,11 @@ export class HierarchyTreeComponent implements OnInit, OnChanges, OnDestroy {
     private showLinkFailure(
         candidate: LearningObject,
         error: HierarchyEditError,
+        fromLibrary: boolean,
     ): void {
+        const verb = fromLibrary ? "added" : "linked";
         const status = (error.cause as { status?: number } | undefined)?.status;
-        const name = candidate.name?.trim() || "This object";
+        const name = hierarchyDisplayName(candidate.name);
         let message: string;
         switch (error.reason) {
             case "busy":
@@ -822,20 +848,23 @@ export class HierarchyTreeComponent implements OnInit, OnChanges, OnDestroy {
                     "Another change is still saving. Try again in a moment.";
                 break;
             case "invalid":
-                message = `“${name}” can't be linked here. It may already be in this hierarchy.`;
+                message = `“${name}” can't be ${verb} here. It may already be in this hierarchy.`;
                 break;
             default:
                 message =
                     status === 400
-                        ? `“${name}” can't be linked here. It may already be in this hierarchy or be the wrong length.`
+                        ? `“${name}” can't be ${verb} here. It may already be in this hierarchy or be the wrong length.`
                         : status === 403
-                          ? "You don't have permission to link objects here."
-                          : `“${name}” could not be linked, so your hierarchy was left as it was. Try again.`;
+                          ? `You don't have permission to ${fromLibrary ? "add" : "link"} objects here.`
+                          : `“${name}” could not be ${verb}, so your hierarchy was left as it was. Try again.`;
         }
         this.linkRef?.instance.showLinkError(message);
         this.refreshLinkDrawer();
         if (error.reason === "failed") {
-            this.notifications.error("Link failed", message);
+            this.notifications.error(
+                fromLibrary ? "Add failed" : "Link failed",
+                message,
+            );
         }
         void this.liveAnnouncer.announce(message, "assertive");
     }

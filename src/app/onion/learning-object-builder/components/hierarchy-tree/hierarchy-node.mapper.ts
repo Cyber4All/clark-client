@@ -1,6 +1,11 @@
 import { LearningObject } from "@entity";
 import { HierarchyNode, HierarchyViewer } from "./hierarchy-tree.types";
 
+/** Match the contribution dashboard for both API records and Builder entities. */
+export function hierarchyDisplayName(name?: string): string {
+    return name?.trim() || "Untitled Learning Object";
+}
+
 /**
  * Whether the viewer may edit a child: they are its author or a contributor,
  * or they are an admin/editor. This mirrors the existing Builder access rule;
@@ -81,7 +86,7 @@ export function toHierarchyNode(
             learningObjectId: payload.id,
             ...builderIdentity(payload),
             ...authorIdentity(payload),
-            name: payload.name,
+            name: hierarchyDisplayName(payload.name),
             length: payload.length,
             editable: false,
             children: [],
@@ -94,7 +99,7 @@ export function toHierarchyNode(
         learningObjectId: payload.id,
         ...builderIdentity(payload),
         ...authorIdentity(payload),
-        name: payload.name,
+        name: hierarchyDisplayName(payload.name),
         length: payload.length,
         editable,
         ...(editable ? {} : { linkedRoot: true }),

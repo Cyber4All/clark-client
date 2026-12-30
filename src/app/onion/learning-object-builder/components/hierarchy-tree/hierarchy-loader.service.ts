@@ -11,7 +11,11 @@ import { map, switchMap } from "rxjs/operators";
 import { LearningObject } from "@entity";
 import { AuthService } from "../../../../core/auth-module/auth.service";
 import { LearningObjectService } from "../../../../core/learning-object-module/learning-object/learning-object.service";
-import { builderIdentity, toHierarchyNode } from "./hierarchy-node.mapper";
+import {
+    builderIdentity,
+    hierarchyDisplayName,
+    toHierarchyNode,
+} from "./hierarchy-node.mapper";
 import { LENGTH_ORDER, canHaveChildren } from "./hierarchy-length.util";
 import { HierarchyViewService } from "./hierarchy-view.service";
 import {
@@ -91,7 +95,7 @@ export class HierarchyLoaderService implements OnDestroy {
                     id: root.id,
                     learningObjectId: root.id,
                     ...builderIdentity(root),
-                    name: root.name,
+                    name: hierarchyDisplayName(root.name),
                     length: root.length,
                     editable: true,
                     expanded: true,
@@ -108,23 +112,19 @@ export class HierarchyLoaderService implements OnDestroy {
     }
 
     /**
-     * Fetch the inherited subtree of a learning object that was just linked
-     * (sc-40641). `parentKey` is the occurrence id of the linked node, so each
-     * child gets the same id a full reload would give it.
-     *
-     * Everything returned is read-only: a linked object's relationships belong
-     * to that object, so none of its descendants is editable or a linked root.
-     * A failed request errors the returned stream.
+     * Load descendants using the same occurrence keys and permissions as a
+     * full reload. Released links make the entire subtree read-only.
      */
-    loadLinkedSubtree(
+    loadAttachedSubtree(
         linked: { id: string; length: LearningObject.Length },
         parentKey: string,
+        parentReadOnly = true,
     ): Observable<HierarchyNode[]> {
         return this.fetchChildren$({
             parentId: linked.id,
             parentKey,
             parentLength: linked.length,
-            parentReadOnly: true,
+            parentReadOnly,
             ancestors: new Set<string>([linked.id]),
             depth: 0,
             viewer: this.currentViewer(),

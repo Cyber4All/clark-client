@@ -9,13 +9,24 @@
     <header class="link-drawer__header">
         <div class="link-drawer__heading">
             <h2 class="link-drawer__title" id="link-drawer-title">
-                Link a released object
+                {{
+                    fromLibrary
+                        ? "Add from My Drafts"
+                        : "Link a released object"
+                }}
             </h2>
             <p class="link-drawer__intro">
-                Choose a released learning object to add under
-                <strong>{{ displayParentName }}</strong
-                >. It stays read-only here, as a released object can only be
-                changed by creating a revision of it.
+                <ng-container *ngIf="fromLibrary; else releasedIntro">
+                    Choose one of your drafts to add as an editable child of
+                    <strong>{{ displayParentName }}</strong
+                    >.
+                </ng-container>
+                <ng-template #releasedIntro>
+                    Choose a released learning object to add under
+                    <strong>{{ displayParentName }}</strong
+                    >. It stays read-only here, as a released object can only be
+                    changed by creating a revision of it.
+                </ng-template>
             </p>
         </div>
         <button
@@ -30,7 +41,9 @@
     <form
         class="link-drawer__filters"
         role="search"
-        aria-label="Find a released object"
+        [attr.aria-label]="
+            fromLibrary ? 'Search my drafts' : 'Find a released object'
+        "
         [formGroup]="form"
         (submit)="$event.preventDefault()"
         novalidate>
@@ -44,7 +57,7 @@
                 placeholder="Name or description"
                 cdkFocusInitial
                 [attr.aria-describedby]="
-                    textTooShort ? 'link-drawer-summary' : null
+                    textTooShort ? 'link-drawer-search-hint' : null
                 " />
         </div>
 
@@ -95,14 +108,15 @@
 
     <div class="link-drawer__results">
         <p
-            class="link-drawer__summary"
-            id="link-drawer-summary"
-            role="status"
-            aria-live="polite">
-            {{ summary }}
-            <ng-container *ngIf="linkedCount">
-                · {{ linkedCount }} linked so far
-            </ng-container>
+            *ngIf="textTooShort"
+            id="link-drawer-search-hint"
+            class="link-drawer__note"
+            role="status">
+            Type at least {{ minSearchCharacters }} characters to search by
+            name.
+        </p>
+        <p *ngIf="linkedCount" class="link-drawer__note" role="status">
+            {{ linkedCount }} {{ fromLibrary ? "added" : "linked" }} so far
         </p>
 
         <p
@@ -122,7 +136,10 @@
         </div>
 
         <div *ngIf="state === 'error'" class="link-drawer__state" role="alert">
-            <p>Released objects could not be loaded.</p>
+            <p>
+                {{ fromLibrary ? "Your drafts" : "Released objects" }} could not
+                be loaded.
+            </p>
             <button
                 type="button"
                 class="link-drawer__button link-drawer__button--ghost"
@@ -135,11 +152,15 @@
             *ngIf="state === 'ready' && !candidates.length && !textTooShort"
             class="link-drawer__state">
             <p *ngIf="filtersActive">
-                No released objects match. Change or clear the filters to see
-                more.
+                No {{ fromLibrary ? "drafts" : "released objects" }} match.
+                Change or clear the filters to see more.
             </p>
             <p *ngIf="!filtersActive">
-                There are no released objects that can be linked here.
+                {{
+                    fromLibrary
+                        ? "You have no drafts that can be added here."
+                        : "There are no released objects that can be linked here."
+                }}
             </p>
         </div>
 
@@ -150,7 +171,9 @@
                 *ngFor="let candidate of candidates; trackBy: trackById"
                 class="link-drawer__item">
                 <div class="link-drawer__info">
-                    <p class="link-drawer__name">{{ candidate.name }}</p>
+                    <p class="link-drawer__name">
+                        {{ displayName(candidate.name) }}
+                    </p>
                     <p class="link-drawer__meta">
                         <span
                             class="link-drawer__badge"
@@ -159,7 +182,9 @@
                             "
                             >{{ candidate.length | titlecase }}</span
                         >
-                        <span *ngIf="isOwn(candidate)" class="link-drawer__own"
+                        <span
+                            *ngIf="!fromLibrary && isOwn(candidate)"
+                            class="link-drawer__own"
                             >Your object</span
                         >
                         <span
@@ -167,10 +192,8 @@
                             by {{ authorLabel(candidate) }}
                         </span>
                     </p>
-                    <p
-                        class="link-drawer__description"
-                        *ngIf="plainDescription(candidate) as description">
-                        {{ description }}
+                    <p class="link-drawer__description">
+                        {{ plainDescription(candidate) || "No description" }}
                     </p>
                 </div>
                 <button
@@ -178,10 +201,21 @@
                     class="link-drawer__button link-drawer__button--primary"
                     [disabled]="!!linkingId"
                     [attr.aria-label]="
-                        'Link ' + candidate.name + ' under ' + displayParentName
+                        (fromLibrary ? 'Add ' : 'Link ') +
+                        displayName(candidate.name) +
+                        ' under ' +
+                        displayParentName
                     "
                     (click)="onLink(candidate)">
-                    {{ linkingId === candidate.id ? "Linking…" : "Link" }}
+                    {{
+                        linkingId === candidate.id
+                            ? fromLibrary
+                                ? "Adding…"
+                                : "Linking…"
+                            : fromLibrary
+                              ? "Add"
+                              : "Link"
+                    }}
                 </button>
             </li>
         </ul>
