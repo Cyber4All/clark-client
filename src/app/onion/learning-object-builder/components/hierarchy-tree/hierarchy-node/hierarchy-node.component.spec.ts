@@ -222,13 +222,14 @@ describe("HierarchyNodeComponent", () => {
     });
 
     describe("menuActions composition", () => {
-        it("lists Add Child, Link Released, Edit in Builder, View Details, Move, and Remove in that order", () => {
+        it("lists Add Child, Add from My Drafts, Link Released, Edit in Builder, View Details, Move, and Remove in that order", () => {
             host.isRoot = false;
             host.node = makeNode({ cuid: "c-1", version: 0 });
             render();
             openMenu();
             expect(actionIds()).toEqual([
                 "add-child",
+                "add-from-library",
                 "link-existing",
                 "edit-in-builder",
                 "view-details",
@@ -237,6 +238,9 @@ describe("HierarchyNodeComponent", () => {
             ]);
             expect(menuItem("add-child").textContent).toContain(
                 "Add Child Object",
+            );
+            expect(menuItem("add-from-library").textContent).toContain(
+                "Add from My Drafts",
             );
             expect(menuItem("link-existing").textContent).toContain(
                 "Link Released Object",

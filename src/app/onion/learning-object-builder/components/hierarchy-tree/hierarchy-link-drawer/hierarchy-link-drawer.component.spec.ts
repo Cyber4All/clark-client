@@ -105,6 +105,7 @@ describe("HierarchyLinkDrawerComponent", () => {
 
             expect(searchLinkCandidates).toHaveBeenCalledTimes(1);
             expect(lastQuery()).toEqual({
+                mode: "link",
                 parentId: "parent-1",
                 hierarchyRootId: "root-1",
                 text: undefined,
@@ -115,6 +116,23 @@ describe("HierarchyLinkDrawerComponent", () => {
             });
         }));
 
+        it("keeps library mode when combining name, topic and length filters", fakeAsync(() => {
+            searchLinkCandidates.mockReturnValue(of(page([])));
+            render({ fromLibrary: true });
+            component.onLengthToggle(MODULE, true);
+            component.form.controls.topic.setValue("t2");
+            typeSearch("network");
+            expect(lastQuery()).toMatchObject({
+                mode: "editable",
+                parentId: "parent-1",
+                hierarchyRootId: "root-1",
+                text: "network",
+                topics: ["t2"],
+                length: [MODULE],
+            });
+            expect(el().textContent).toContain("No drafts match");
+        }));
+
         it("lists the results with their length and author", fakeAsync(() => {
             render();
 
@@ -123,9 +141,6 @@ describe("HierarchyLinkDrawerComponent", () => {
             expect(first.textContent).toContain("Module");
             expect(first.textContent).toContain("by Bob Builder");
             expect(first.textContent).toContain("About a");
-            expect(
-                el().querySelector(".link-drawer__summary")!.textContent,
-            ).toContain("2 released objects can be linked here");
         }));
 
         it("shows the description as plain text, not markup", fakeAsync(() => {
@@ -151,17 +166,56 @@ describe("HierarchyLinkDrawerComponent", () => {
             expect(description.querySelector("strong, p, script")).toBeNull();
         }));
 
-        it("hides the description line when there is none", fakeAsync(() => {
+        it("shows dashboard titles and fallback descriptions for empty drafts", fakeAsync(() => {
             searchLinkCandidates.mockReturnValue(
                 of({
                     learningObjects: [
-                        candidate("bare", MODULE, { description: "<p> </p>" }),
+                        candidate("bare", MODULE, {
+                            name: "",
+                            description: "",
+                        }),
+                        candidate("blank", MODULE, {
+                            name: "  ",
+                            description: "<p>&nbsp;<br></p>",
+                        }),
+                    ],
+                    total: 2,
+                }),
+            );
+            render({ fromLibrary: true });
+            expect(names()).toEqual([
+                "Untitled Learning Object",
+                "Untitled Learning Object",
+            ]);
+            const descriptions = el().querySelectorAll(
+                ".link-drawer__description",
+            );
+            expect(
+                Array.from(descriptions, (item) => item.textContent.trim()),
+            ).toEqual(["No description", "No description"]);
+            expect(
+                el()
+                    .querySelector(".link-drawer__item button")
+                    .getAttribute("aria-label"),
+            ).toBe("Add Untitled Learning Object under Intro to Security");
+        }));
+
+        it("omits the ownership label in My Drafts", fakeAsync(() => {
+            searchLinkCandidates.mockReturnValue(
+                of({
+                    learningObjects: [
+                        candidate("mine", MODULE, {
+                            author: { username: "alice", name: "Alice" },
+                        }),
                     ],
                     total: 1,
                 }),
             );
-            render();
-            expect(el().querySelector(".link-drawer__description")).toBeNull();
+            render({ fromLibrary: true });
+
+            const item = el().querySelector(".link-drawer__item")!;
+            expect(item.textContent).not.toContain("Your object");
+            expect(item.textContent).not.toContain("by Alice");
         }));
 
         it("marks the author's own released objects instead of showing a byline", fakeAsync(() => {
@@ -252,7 +306,7 @@ describe("HierarchyLinkDrawerComponent", () => {
 
             expect(searchLinkCandidates).not.toHaveBeenCalled();
             expect(
-                el().querySelector(".link-drawer__summary")!.textContent,
+                el().querySelector("#link-drawer-search-hint")!.textContent,
             ).toContain("Type at least 3 characters");
             expect(el().querySelector(".link-drawer__state")).toBeNull();
         }));
@@ -317,6 +371,27 @@ describe("HierarchyLinkDrawerComponent", () => {
                 lengths: [],
             });
             expect(searchLinkCandidates).toHaveBeenCalledTimes(1);
+        }));
+
+        it("keeps existing rows visible but inactive until replacement results arrive", fakeAsync(() => {
+            render();
+            const slow = new Subject<ReturnType<typeof page>>();
+            const first = el().querySelector(".link-drawer__item")!;
+            const button = first.querySelector("button")!;
+            searchLinkCandidates.mockReturnValueOnce(slow);
+            typeSearch("network");
+            expect(el().querySelector(".link-drawer__loading")).toBeNull();
+            expect(el().querySelector(".link-drawer__item")).toBe(first);
+            expect(button.disabled).toBe(true);
+            expect(
+                el().querySelector(".link-drawer")!.getAttribute("aria-busy"),
+            ).toBe("true");
+
+            slow.next(page(["a", "new"]));
+            fixture.detectChanges();
+            expect(names()).toEqual(["Released a", "Released new"]);
+            expect(el().querySelector(".link-drawer__item")).toBe(first);
+            expect(button.disabled).toBe(false);
         }));
 
         it("ignores a slow answer to an old search", fakeAsync(() => {
@@ -645,9 +720,7 @@ describe("HierarchyLinkDrawerComponent", () => {
 
             expect(names()).toEqual(["Released b"]);
             expect(component.total).toBe(1);
-            expect(
-                el().querySelector(".link-drawer__summary")!.textContent,
-            ).toContain("1 linked so far");
+            expect(el().textContent).toContain("1 linked so far");
             expect(linkButtons()[0].disabled).toBe(false);
         }));
 
@@ -686,10 +759,15 @@ describe("HierarchyLinkDrawerComponent", () => {
             ).toContain("Link a released object");
         }));
 
-        it("announces the result count politely", fakeAsync(() => {
+        it("associates the short search hint with the search field", fakeAsync(() => {
             render();
-            const status = el().querySelector('[role="status"]')!;
-            expect(status.getAttribute("aria-live")).toBe("polite");
+            typeSearch("ab");
+            const input = el().querySelector("#link-drawer-text")!;
+            expect(input.getAttribute("aria-describedby")).toBe(
+                "link-drawer-search-hint",
+            );
+            typeSearch("abc");
+            expect(input.hasAttribute("aria-describedby")).toBe(false);
         }));
 
         it("emits close from the close button", fakeAsync(() => {

@@ -58,7 +58,7 @@ describe("HierarchyTreeComponent (integration)", () => {
     let notifications: { success: jest.Mock; error: jest.Mock };
     let liveAnnouncer: { announce: jest.Mock };
     let setChildren: jest.Mock;
-    let loadLinkedSubtree: jest.Mock;
+    let loadAttachedSubtree: jest.Mock;
     let searchLinkCandidates: jest.Mock;
     let checkNameAvailability: jest.Mock;
     let createObject: jest.Mock;
@@ -232,7 +232,7 @@ describe("HierarchyTreeComponent (integration)", () => {
         saveObject = jest.fn().mockResolvedValue({});
         deleteObject = jest.fn().mockResolvedValue({});
         loaderRetry = jest.fn();
-        loadLinkedSubtree = jest.fn(() => of([]));
+        loadAttachedSubtree = jest.fn(() => of([]));
         // Like the API, leave out an object once it has been linked.
         searchLinkCandidates = jest.fn(() => {
             const linked = setChildren.mock.calls.map(([, ids]) => ids[0]);
@@ -268,7 +268,7 @@ describe("HierarchyTreeComponent (integration)", () => {
                         status$: of("ready"),
                         load: () => view.setTree(buildSpecTree()),
                         retry: loaderRetry,
-                        loadLinkedSubtree,
+                        loadAttachedSubtree,
                     }),
                     deps: [HierarchyViewService],
                 },
@@ -1056,13 +1056,12 @@ describe("HierarchyTreeComponent (integration)", () => {
                     '.cdk-overlay-container .link-drawer__note[role="alert"]',
                 )
                 ?.textContent?.trim() ?? "";
-        function chooseLink(nodeId: string): void {
+        function chooseLink(nodeId: string, action = "link-existing"): void {
             triggerFor(nodeId).click();
             flush();
             fixture.detectChanges();
             const link = overlayMenuItems().find(
-                (item) =>
-                    item.getAttribute("data-action-id") === "link-existing",
+                (item) => item.getAttribute("data-action-id") === action,
             );
             if (!link) {
                 throw new Error(`Link menu item not found for ${nodeId}`);
@@ -1088,6 +1087,74 @@ describe("HierarchyTreeComponent (integration)", () => {
                         bubbles: true,
                     }),
                 );
+
+        function addFromLibrary(): void {
+            const draft = Object.assign(releasedModule("draft"), {
+                status: LearningObject.Status.UNRELEASED,
+                name: "Draft module",
+                author: { username: "alice" },
+            });
+            searchLinkCandidates
+                .mockReturnValueOnce(of({ learningObjects: [draft], total: 1 }))
+                .mockReturnValueOnce(of({ learningObjects: [], total: 0 }));
+            chooseLink("unit-foundations", "add-from-library");
+            expect(drawer()!.textContent).toContain("Add from My Drafts");
+            expect(resultButtons()[0].textContent.trim()).toBe("Add");
+            resultButtons()[0].click();
+            fixture.detectChanges();
+        }
+
+        it("adds a library object immediately and loads its descendants with normal permissions", fakeAsync(() => {
+            let finish!: () => void;
+            setChildren.mockReturnValueOnce(
+                new Promise<void>((resolve) => (finish = resolve)),
+            );
+            addFromLibrary();
+            expect(searchLinkCandidates).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    mode: "editable",
+                    parentId: "unit-foundations",
+                    hierarchyRootId: "root",
+                }),
+            );
+            expect(setChildren).toHaveBeenCalledWith(
+                "unit-foundations",
+                ["draft"],
+                false,
+                "root",
+            );
+            expect(viewService.getNode("unit-foundations/draft")).toMatchObject(
+                {
+                    editable: true,
+                    cuid: "cuid-draft",
+                    version: 1,
+                },
+            );
+            finish();
+            flush();
+            fixture.detectChanges();
+            expect(loadAttachedSubtree).toHaveBeenCalledWith(
+                expect.objectContaining({ id: "draft" }),
+                "unit-foundations/draft",
+                false,
+            );
+            expect(resultButtons()).toHaveLength(0);
+            expect(notifications.success).toHaveBeenCalledWith(
+                "Object added",
+                expect.stringContaining("Draft module"),
+            );
+        }));
+
+        it("restores the tree and lets the author retry a failed library addition", fakeAsync(() => {
+            const before = JSON.stringify(viewService.tree);
+            setChildren.mockRejectedValueOnce({ status: 500 });
+            addFromLibrary();
+            flush();
+            fixture.detectChanges();
+            expect(JSON.stringify(viewService.tree)).toBe(before);
+            expect(drawerAlert()).toContain("could not be added");
+            expect(resultButtons()[0].disabled).toBe(false);
+        }));
 
         it("opens a drawer for the parent and searches released objects in this hierarchy", fakeAsync(() => {
             chooseLink("unit-foundations");
@@ -1165,7 +1232,7 @@ describe("HierarchyTreeComponent (integration)", () => {
         }));
 
         it("shows the linked object's inherited objects under it", fakeAsync(() => {
-            loadLinkedSubtree.mockReturnValue(
+            loadAttachedSubtree.mockReturnValue(
                 of([
                     {
                         id: "unit-foundations/rel-1/inh",
@@ -1219,7 +1286,7 @@ describe("HierarchyTreeComponent (integration)", () => {
         }));
 
         it("reloads the hierarchy when the inherited objects could not be loaded", fakeAsync(() => {
-            loadLinkedSubtree.mockReturnValue(
+            loadAttachedSubtree.mockReturnValue(
                 throwError(() => new Error("down")),
             );
             linkViaMenu("unit-foundations");
@@ -1268,7 +1335,7 @@ describe("HierarchyTreeComponent (integration)", () => {
             }));
 
             it("also opens an inherited object inside a linked subtree", fakeAsync(() => {
-                loadLinkedSubtree.mockReturnValue(
+                loadAttachedSubtree.mockReturnValue(
                     of([
                         {
                             id: "unit-foundations/rel-1/inh",

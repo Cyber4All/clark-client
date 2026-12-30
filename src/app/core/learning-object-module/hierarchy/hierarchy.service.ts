@@ -5,8 +5,9 @@ import { map } from "rxjs/operators";
 import { HIERARCHY_ROUTES } from "./hierarchy.routes";
 import { LearningObject } from "@entity";
 
-/** Filters for searching released learning objects that can be linked to a parent. */
+/** Filters for searching learning objects that can be attached to a parent. */
 export interface HierarchyLinkCandidateQuery {
+    mode?: "editable" | "link";
     /** The learning object that would become the parent of the linked object. */
     parentId: string;
     /**
@@ -53,14 +54,13 @@ export class HierarchyService {
     }
 
     /**
-     * Search released learning objects, from any author, that may be linked as
-     * a read-only child of `query.parentId` (sc-40641). The server applies the
+     * Search the author’s editable objects or released objects from any author. The server applies the
      * eligibility rules before counting and paging.
      */
     searchLinkCandidates(
         query: HierarchyLinkCandidateQuery,
     ): Observable<HierarchyLinkCandidatePage> {
-        let params = new HttpParams().set("mode", "link");
+        let params = new HttpParams().set("mode", query.mode ?? "link");
         if (query.hierarchyRootId) {
             params = params.set("hierarchyRootId", query.hierarchyRootId);
         }

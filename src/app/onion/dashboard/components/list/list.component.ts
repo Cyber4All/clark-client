@@ -35,6 +35,10 @@ export class ListComponent {
     @Input() learningObjects: LearningObject[] = [];
     @Input() title: string;
 
+    trackById(_index: number, object: LearningObject): string {
+        return object.id;
+    }
+
     // Event emitters to relay actions to dashboard
     @Output() applyFilters: EventEmitter<any> = new EventEmitter();
     @Output() cancelCollectionSubmission: EventEmitter<LearningObject> =

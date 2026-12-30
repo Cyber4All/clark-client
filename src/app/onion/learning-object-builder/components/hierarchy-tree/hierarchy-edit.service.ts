@@ -6,7 +6,11 @@ import { LearningObject } from "@entity";
 import { HierarchyViewService } from "./hierarchy-view.service";
 import { HierarchyLoaderService } from "./hierarchy-loader.service";
 import { HierarchyNode, NewChildRequest } from "./hierarchy-tree.types";
-import { authorIdentity, builderIdentity } from "./hierarchy-node.mapper";
+import {
+    authorIdentity,
+    builderIdentity,
+    hierarchyDisplayName,
+} from "./hierarchy-node.mapper";
 import { canHaveChildren, isValidChildLength } from "./hierarchy-length.util";
 
 /**
@@ -77,7 +81,7 @@ export interface HierarchyCreateOutcome extends HierarchyEditOutcome {
 
 /** What a completed link changed: the outcome plus the linked node as it now appears. */
 export interface HierarchyLinkOutcome extends HierarchyEditOutcome {
-    /** The linked, read-only child, with its inherited subtree when it could be loaded. */
+    /** The attached child, with its inherited subtree when it could be loaded. */
     node: HierarchyNode;
 }
 
@@ -371,7 +375,7 @@ export class HierarchyEditService {
     }
 
     /**
-     * Link the released learning object `candidate` as a read-only child of
+     * Attach a released link or an editable object from the named author’s library to
      * the node `parentNodeId`, appended as its last child.
      *
      * Emits the linked node once it is saved. Errors with a
@@ -380,25 +384,35 @@ export class HierarchyEditService {
      * tree was restored).
      *
      * Refused as `invalid` when the parent is read-only or cannot hold the
-     * child's length, when the candidate is not released, and when the object
+     * child's length, when the candidate fails the mode check, and when the object
      * is already somewhere in the tree. That last rule also covers the parent
      * itself and its ancestors, so a link can never create a cycle.
      */
     link(
         parentNodeId: string,
         candidate: LearningObject,
+        library?: { username: string },
     ): Observable<HierarchyLinkOutcome> {
         return defer((): Observable<HierarchyLinkOutcome> => {
             const parent = this.viewService.getNode(parentNodeId);
             const root = this.viewService.tree[0];
             const childId = candidate?.id;
+            const eligible = library
+                ? !!library.username &&
+                  candidate?.author?.username === library.username &&
+                  [
+                      LearningObject.Status.UNRELEASED,
+                      LearningObject.Status.WAITING,
+                      LearningObject.Status.REVIEW,
+                  ].includes(candidate.status)
+                : candidate?.status === LearningObject.Status.RELEASED;
             if (
                 !parent ||
                 !root ||
                 !childId ||
                 !parent.editable ||
                 !canHaveChildren(parent.length) ||
-                candidate.status !== LearningObject.Status.RELEASED ||
+                !eligible ||
                 !isValidChildLength(parent.length, candidate.length) ||
                 this.viewService.containsLearningObject(childId)
             ) {
@@ -411,7 +425,7 @@ export class HierarchyEditService {
             const snapshot = this.viewService.tree;
             const parentId = learningObjectIdOf(parent);
             const outcome = {
-                name: candidate.name?.trim() || "Unnamed object",
+                name: hierarchyDisplayName(candidate.name),
                 parentName: parent.name?.trim() || "Unnamed object",
                 reloadRecommended: countLearningObject(snapshot, parentId) > 1,
             };
@@ -419,10 +433,10 @@ export class HierarchyEditService {
                 learningObjectId: childId,
                 ...builderIdentity(candidate),
                 ...authorIdentity(candidate),
-                name: candidate.name,
+                name: outcome.name,
                 length: candidate.length,
-                editable: false,
-                linkedRoot: true,
+                editable: !!library,
+                linkedRoot: !library,
             });
             if (!added) {
                 return this.refuse("invalid");
@@ -440,9 +454,10 @@ export class HierarchyEditService {
                 catchError((cause) => this.rollback(snapshot, false, cause)),
                 switchMap(() =>
                     this.loader
-                        .loadLinkedSubtree(
+                        .loadAttachedSubtree(
                             { id: childId, length: candidate.length },
                             added.id,
+                            !added.editable,
                         )
                         .pipe(
                             map((children): HierarchyLinkOutcome => {

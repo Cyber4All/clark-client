@@ -12,6 +12,7 @@ import { A11yModule } from "@angular/cdk/a11y";
 import { Subject, Subscription } from "rxjs";
 import { debounceTime, takeUntil } from "rxjs/operators";
 import { LearningObject, Topic } from "@entity";
+import { hierarchyDisplayName } from "../hierarchy-node.mapper";
 import { HierarchyService } from "../../../../../core/learning-object-module/hierarchy/hierarchy.service";
 import { TopicsService } from "../../../../../core/learning-object-module/topics/topics.service";
 import { LENGTH_ORDER, isValidChildLength } from "../hierarchy-length.util";
@@ -26,20 +27,17 @@ export const MIN_SEARCH_CHARACTERS = 3;
 export type LinkSearchState = "loading" | "ready" | "error";
 
 /**
- * Side panel for linking a released learning object as a read-only child
+ * Side panel for adding library objects or linking released objects
  * (sc-40641). Rendered in a CDK Overlay owned by `HierarchyTreeComponent`,
  * like the other Hierarchy dialogs.
  *
- * It searches released objects from every author through
+ * It searches eligible objects through
  * `HierarchyService.searchLinkCandidates` (the API already leaves out the
  * parent, its ancestors, everything already in the hierarchy, and lengths that
  * are invalid for the parent) with a text query and length and topic filters.
  * Choosing a result emits `link`; the tree saves it and reports back through
  * {@link markLinked} or {@link showLinkError}. The panel stays open after a
  * link so several objects can be linked in a row.
- *
- * Link-only for now: adding the author's own unreleased objects as editable
- * children (sc-40237) will extend this panel.
  */
 @Component({
     selector: "clark-hierarchy-link-drawer",
@@ -56,6 +54,8 @@ export type LinkSearchState = "loading" | "ready" | "error";
     ],
 })
 export class HierarchyLinkDrawerComponent implements OnInit, OnDestroy {
+    /** Search the signed-in author's editable objects instead of released links. */
+    @Input() fromLibrary = false;
     /** Id of the learning object that would become the parent. */
     @Input() parentId = "";
     /** Name of that parent, for the heading. */
@@ -67,13 +67,16 @@ export class HierarchyLinkDrawerComponent implements OnInit, OnDestroy {
     /** Signed-in username, used to mark the author's own released objects. */
     @Input() currentUsername = "";
     /** Fallback label when the parent has no name. */
-    @Input() unnamedLabel = "Unnamed object";
+    @Input() unnamedLabel = hierarchyDisplayName();
 
-    /** Emitted with the chosen released object. */
+    readonly displayName = hierarchyDisplayName;
+
+    /** Emitted with the chosen object. */
     @Output() link = new EventEmitter<LearningObject>();
     /** Emitted by the close button (the tree also closes on Escape and a backdrop click). */
     @Output() close = new EventEmitter<void>();
 
+    readonly minSearchCharacters = MIN_SEARCH_CHARACTERS;
     readonly form = new FormGroup({
         text: new FormControl<string>("", { nonNullable: true }),
         topic: new FormControl<string>("", { nonNullable: true }),
@@ -95,6 +98,8 @@ export class HierarchyLinkDrawerComponent implements OnInit, OnDestroy {
     loadingMore = false;
     /** True while the list is being refreshed after a link; paging waits for it. */
     refreshing = false;
+    /** The visible results belong to the previous filters. */
+    updating = false;
     /** Id of the result being saved; every Link button is locked meanwhile. */
     linkingId: string | null = null;
     /** Why the last link failed; cleared on the next attempt. */
@@ -151,26 +156,6 @@ export class HierarchyLinkDrawerComponent implements OnInit, OnDestroy {
         return !!text.trim() || !!topic || lengths.length > 0;
     }
 
-    /** Short status line for the results, also read out by screen readers. */
-    get summary(): string {
-        if (this.state === "loading") {
-            return "Searching released objects…";
-        }
-        if (this.state === "error") {
-            return "";
-        }
-        if (this.textTooShort) {
-            return `Type at least ${MIN_SEARCH_CHARACTERS} characters to search by name.`;
-        }
-        if (!this.total) {
-            return "";
-        }
-
-        return this.total === 1
-            ? "1 released object can be linked here"
-            : `${this.total} released objects can be linked here`;
-    }
-
     isLengthSelected(length: LearningObject.Length): boolean {
         return this.form.controls.lengths.value.includes(length);
     }
@@ -194,7 +179,7 @@ export class HierarchyLinkDrawerComponent implements OnInit, OnDestroy {
     }
 
     onLoadMore(): void {
-        if (!this.refreshing) {
+        if (!this.refreshing && !this.updating) {
             this.search("more");
         }
     }
@@ -231,7 +216,7 @@ export class HierarchyLinkDrawerComponent implements OnInit, OnDestroy {
     }
 
     onLink(candidate: LearningObject): void {
-        if (this.linkingId) {
+        if (this.linkingId || this.updating) {
             return;
         }
         this.linkError = "";
@@ -303,13 +288,17 @@ export class HierarchyLinkDrawerComponent implements OnInit, OnDestroy {
             ? Math.floor(this.candidates.length / LINK_PAGE_SIZE) + 1
             : 1;
         this.loadingMore = more;
+        // Keep matching rows mounted across searches. Reserve skeletons for
+        // the initial load and retries when there is no list to keep.
         this.refreshing = refresh;
-        if (mode === "new") {
+        this.updating = mode === "new" && this.state === "ready";
+        if (mode === "new" && !this.updating) {
             this.state = "loading";
         }
 
         this.searchSubscription = this.hierarchyService
             .searchLinkCandidates({
+                mode: this.fromLibrary ? "editable" : "link",
                 parentId: this.parentId,
                 hierarchyRootId: this.hierarchyRootId || undefined,
                 text: text.trim() || undefined,
@@ -336,10 +325,12 @@ export class HierarchyLinkDrawerComponent implements OnInit, OnDestroy {
                     this.state = "ready";
                     this.loadingMore = false;
                     this.refreshing = false;
+                    this.updating = false;
                 },
                 error: () => {
                     this.loadingMore = false;
                     this.refreshing = false;
+                    this.updating = false;
                     if (more) {
                         this.linkError =
                             "More results could not be loaded. Try again.";

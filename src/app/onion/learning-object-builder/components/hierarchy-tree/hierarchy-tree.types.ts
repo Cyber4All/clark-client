@@ -3,14 +3,8 @@ import { LearningObject } from "@entity";
 /**
  * View-model for a single node in the Builder Hierarchy tree.
  *
- * This is a feature-local presentation model for sc-40233. It intentionally
- * does NOT reuse the persisted `LearningObject` entity directly because the
- * tree needs presentation-only state (expanded, editable/linked) and, for this
- * story, is driven by mock/local data rather than real API responses.
- *
- * Later stories (sc-40236 wire create-new-child, sc-40237 wire link-existing)
- * replace the mock source that produces these nodes with real hierarchy data;
- * the shape here is the seam they attach to.
+ * Each occurrence carries its own expanded state and permissions, even
+ * when the learning object appears under several parents.
  */
 export interface HierarchyNode {
     /**
@@ -108,7 +102,8 @@ export type AddChildAction = "create-new" | "add-existing";
  * "add-child" Add Child Object action) can be added to the same menu structure
  * without identifier collision. `"move"` and `"remove"` (sc-40642) move or
  * unlink a child. `"add-child"` (sc-40236) creates a new learning object as a
- * child of the node. `"link-existing"` (sc-40641) searches released learning
+ * child of the node. `"add-from-library"` attaches an editable object.
+ * `"link-existing"` (sc-40641) searches released learning
  * objects and links one as a read-only child. `"edit-in-builder"` opens the
  * node's Builder in a new tab. `"view-details"` opens a read-only node's
  * public details page in a new tab.
@@ -117,6 +112,7 @@ export type NodeActionId =
     | "move"
     | "remove"
     | "add-child"
+    | "add-from-library"
     | "link-existing"
     | "edit-in-builder"
     | "view-details";

@@ -13,8 +13,7 @@ import { canHaveChildren, isValidChildLength } from "./hierarchy-length.util";
  * and `HierarchyEditService` (sc-40642) saves removes and moves around the
  * local changes made here. A newly created child is added with `addChild`
  * (sc-40236) once the API has saved it. A linked released object (sc-40641) is
- * added the same way, as a read-only node. Adding the author's own unreleased
- * object comes later (sc-40237).
+ * added the same way, as a read-only node. Library additions are editable (sc-40237).
  *
  * It is NOT provided in root; the Hierarchy page provides it so its lifetime
  * matches the tab, consistent with how builder state is scoped.

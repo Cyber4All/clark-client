@@ -188,3 +188,19 @@
         }
     }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    .dashboard-list__table .table__items,
+    .dashboard-list__table.empty {
+        animation: dashboard-result 160ms ease-out;
+    }
+}
+
+@keyframes dashboard-result {
+    from {
+        opacity: 0.6;
+    }
+    to {
+        opacity: 1;
+    }
+}

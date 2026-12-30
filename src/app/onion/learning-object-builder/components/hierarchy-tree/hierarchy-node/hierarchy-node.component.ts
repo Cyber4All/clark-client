@@ -249,7 +249,7 @@ export class HierarchyNodeComponent {
     /**
      * Action Menu items. All are always listed and are disabled, not hidden,
      * when they do not apply:
-     *   - Add Child Object and Link Released Object: editable nodes that can
+     *   - Create, add from drafts and link: editable nodes that can
      *     hold children.
      *   - Edit in Builder: editable nodes other than the root; opens a new tab.
      *   - View Details Page: read-only (linked or inherited) nodes; opens the
@@ -264,6 +264,12 @@ export class HierarchyNodeComponent {
                 id: "add-child",
                 label: "Add Child Object",
                 icon: "far fa-plus",
+                disabled: !this.canAddChild,
+            },
+            {
+                id: "add-from-library",
+                label: "Add from My Drafts",
+                icon: "far fa-books",
                 disabled: !this.canAddChild,
             },
             {

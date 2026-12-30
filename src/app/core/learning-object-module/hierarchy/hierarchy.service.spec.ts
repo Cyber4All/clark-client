@@ -20,6 +20,16 @@ describe("HierarchyService.searchLinkCandidates", () => {
 
     afterEach(() => http.verify());
 
+    it("requests the signed-in author's editable candidates", () => {
+        service
+            .searchLinkCandidates({ parentId: "parent-1", mode: "editable" })
+            .subscribe();
+        const req = http.expectOne((r) => r.url === url);
+        expect(req.request.params.get("mode")).toBe("editable");
+        expect(req.request.withCredentials).toBe(true);
+        req.flush({ objects: [], total: 0 });
+    });
+
     it("asks for released objects (link mode) with defaults for the page", () => {
         service.searchLinkCandidates({ parentId: "parent-1" }).subscribe();
 

@@ -173,12 +173,6 @@ $nano: #a45b57;
         padding: 12px 24px 24px;
     }
 
-    &__summary {
-        min-height: 21px;
-        margin: 0 0 8px;
-        color: $placeholder;
-    }
-
     &__note {
         margin: 0 0 8px;
 
@@ -352,5 +346,29 @@ $nano: #a45b57;
         &__results {
             padding: 8px 16px 16px;
         }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .link-drawer__button {
+        transition: opacity 120ms ease;
+
+        &:disabled {
+            transition-delay: 120ms;
+        }
+    }
+
+    .link-drawer__item,
+    .link-drawer__state {
+        animation: drawer-result 160ms ease-out;
+    }
+}
+
+@keyframes drawer-result {
+    from {
+        opacity: 0.6;
+    }
+    to {
+        opacity: 1;
     }
 }
