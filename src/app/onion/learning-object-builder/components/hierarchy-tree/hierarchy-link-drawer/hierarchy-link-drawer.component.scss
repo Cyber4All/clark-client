@@ -348,3 +348,27 @@ $nano: #a45b57;
         }
     }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    .link-drawer__button {
+        transition: opacity 120ms ease;
+
+        &:disabled {
+            transition-delay: 120ms;
+        }
+    }
+
+    .link-drawer__item,
+    .link-drawer__state {
+        animation: drawer-result 160ms ease-out;
+    }
+}
+
+@keyframes drawer-result {
+    from {
+        opacity: 0.6;
+    }
+    to {
+        opacity: 1;
+    }
+}

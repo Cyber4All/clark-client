@@ -98,6 +98,8 @@ export class HierarchyLinkDrawerComponent implements OnInit, OnDestroy {
     loadingMore = false;
     /** True while the list is being refreshed after a link; paging waits for it. */
     refreshing = false;
+    /** The visible results belong to the previous filters. */
+    updating = false;
     /** Id of the result being saved; every Link button is locked meanwhile. */
     linkingId: string | null = null;
     /** Why the last link failed; cleared on the next attempt. */
@@ -177,7 +179,7 @@ export class HierarchyLinkDrawerComponent implements OnInit, OnDestroy {
     }
 
     onLoadMore(): void {
-        if (!this.refreshing) {
+        if (!this.refreshing && !this.updating) {
             this.search("more");
         }
     }
@@ -214,7 +216,7 @@ export class HierarchyLinkDrawerComponent implements OnInit, OnDestroy {
     }
 
     onLink(candidate: LearningObject): void {
-        if (this.linkingId) {
+        if (this.linkingId || this.updating) {
             return;
         }
         this.linkError = "";
@@ -286,8 +288,11 @@ export class HierarchyLinkDrawerComponent implements OnInit, OnDestroy {
             ? Math.floor(this.candidates.length / LINK_PAGE_SIZE) + 1
             : 1;
         this.loadingMore = more;
+        // Keep matching rows mounted across searches. Reserve skeletons for
+        // the initial load and retries when there is no list to keep.
         this.refreshing = refresh;
-        if (mode === "new") {
+        this.updating = mode === "new" && this.state === "ready";
+        if (mode === "new" && !this.updating) {
             this.state = "loading";
         }
 
@@ -320,10 +325,12 @@ export class HierarchyLinkDrawerComponent implements OnInit, OnDestroy {
                     this.state = "ready";
                     this.loadingMore = false;
                     this.refreshing = false;
+                    this.updating = false;
                 },
                 error: () => {
                     this.loadingMore = false;
                     this.refreshing = false;
+                    this.updating = false;
                     if (more) {
                         this.linkError =
                             "More results could not be loaded. Try again.";

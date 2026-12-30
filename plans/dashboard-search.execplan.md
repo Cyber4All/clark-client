@@ -39,3 +39,13 @@ The existing dashboard smoke test cannot resolve a nested component's environmen
 
 ## Interfaces and Dependencies
 Preserve the existing authenticated search route, draftsOnly, status, text and limit query parameters and objects and total response.
+
+## Search transitions follow-up
+
+- Decision: Keep the existing debounce intervals. Reuse dashboard rows by object ID, keep the drawer results visible while updating, and fade in new rows only when motion is enabled.
+  Rationale: Replacing results with placeholders while typing causes unnecessary layout changes.
+  Date/Author: 2026-12-30 / Codex
+
+Validate the pending drawer state, stale responses and reduced-motion styles with focused tests and Angular compilation.
+
+- [x] (2026-12-30 16:11Z) Verified 414 focused tests, Angular compilation and both Sass files. Browser timing was not visually verified.

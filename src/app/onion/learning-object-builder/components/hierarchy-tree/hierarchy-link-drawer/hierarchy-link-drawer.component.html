@@ -5,7 +5,9 @@
     aria-labelledby="link-drawer-title"
     cdkTrapFocus
     [cdkTrapFocusAutoCapture]="true"
-    [attr.aria-busy]="state === 'loading' || !!linkingId">
+    [attr.aria-busy]="
+        state === 'loading' || updating || refreshing || !!linkingId
+    ">
     <header class="link-drawer__header">
         <div class="link-drawer__heading">
             <h2 class="link-drawer__title" id="link-drawer-title">
@@ -199,7 +201,7 @@
                 <button
                     type="button"
                     class="link-drawer__button link-drawer__button--primary"
-                    [disabled]="!!linkingId"
+                    [disabled]="!!linkingId || updating"
                     [attr.aria-label]="
                         (fromLibrary ? 'Add ' : 'Link ') +
                         displayName(candidate.name) +
@@ -224,7 +226,7 @@
             *ngIf="state === 'ready' && hasMore"
             type="button"
             class="link-drawer__button link-drawer__button--ghost link-drawer__more"
-            [disabled]="loadingMore || refreshing"
+            [disabled]="loadingMore || refreshing || updating"
             (click)="onLoadMore()">
             {{ loadingMore ? "Loading…" : "Show more" }}
         </button>

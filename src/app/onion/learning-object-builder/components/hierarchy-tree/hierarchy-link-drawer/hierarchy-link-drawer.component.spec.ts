@@ -373,6 +373,27 @@ describe("HierarchyLinkDrawerComponent", () => {
             expect(searchLinkCandidates).toHaveBeenCalledTimes(1);
         }));
 
+        it("keeps existing rows visible but inactive until replacement results arrive", fakeAsync(() => {
+            render();
+            const slow = new Subject<ReturnType<typeof page>>();
+            const first = el().querySelector(".link-drawer__item")!;
+            const button = first.querySelector("button")!;
+            searchLinkCandidates.mockReturnValueOnce(slow);
+            typeSearch("network");
+            expect(el().querySelector(".link-drawer__loading")).toBeNull();
+            expect(el().querySelector(".link-drawer__item")).toBe(first);
+            expect(button.disabled).toBe(true);
+            expect(
+                el().querySelector(".link-drawer")!.getAttribute("aria-busy"),
+            ).toBe("true");
+
+            slow.next(page(["a", "new"]));
+            fixture.detectChanges();
+            expect(names()).toEqual(["Released a", "Released new"]);
+            expect(el().querySelector(".link-drawer__item")).toBe(first);
+            expect(button.disabled).toBe(false);
+        }));
+
         it("ignores a slow answer to an old search", fakeAsync(() => {
             const slow = new Subject<ReturnType<typeof page>>();
             render();
